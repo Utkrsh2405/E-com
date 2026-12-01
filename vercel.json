@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "crons": [
+    { "path": "/api/cron/expire-orders", "schedule": "0 3 * * *" },
+    { "path": "/api/cron/abandoned", "schedule": "0 4 * * *" }
+  ]
+}

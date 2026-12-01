@@ -1,0 +1,45 @@
+# Deploying to Vercel
+
+## How the build works
+`npm install` runs `prisma generate` (postinstall). Vercel then runs `vercel-build`:
+`prisma generate && node scripts/migrate-deploy.mjs && next build`. Migrations are applied automatically on every deploy.
+If no database URL is set, migrations are skipped with a warning (the build still runs).
+
+## Environment variables
+| Variable | Required | Notes |
+|---|---|---|
+| `DATABASE_URL` | yes | Pooled Postgres URL, used at runtime (also reads `POSTGRES_PRISMA_URL` / `POSTGRES_URL`) |
+| `DIRECT_URL` | recommended | Non-pooled URL for migrations (also `POSTGRES_URL_NON_POOLING`). Falls back to `DATABASE_URL` |
+| `AUTH_SECRET` | yes | Random string |
+| `ENCRYPTION_KEY` | yes | 32 random bytes, base64. Do not change after saving integration keys |
+| `CRON_SECRET` | recommended | Vercel sends it as `Authorization: Bearer` to cron routes. Without it cron returns 503 |
+| `SETUP_TOKEN` | recommended | Protects `/setup` |
+| `BLOB_READ_WRITE_TOKEN` | yes* | Injected by Vercel Blob. *Or use `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_PUBLIC_URL` |
+| `NEXT_PUBLIC_SITE_URL` | no | Defaults to `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`. Set it when you add a custom domain |
+| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | no | Or `KV_REST_API_URL` / `KV_REST_API_TOKEN` (Vercel KV/Upstash integration). Shared rate limits |
+| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | no | Google login |
+
+Generate secrets: `npm run deploy:check -- --generate`. Check everything (incl. DB connection): `npm run deploy:check`.
+Auth.js trusts the host automatically on Vercel (`VERCEL` is set); elsewhere set `AUTH_TRUST_HOST=true`.
+
+## Cron jobs
+`vercel.json` schedules `/api/cron/expire-orders` (daily 03:00 UTC) and `/api/cron/abandoned` (daily 04:00 UTC).
+These daily defaults work on the free **Hobby** plan (Hobby rejects anything more frequent than once a day).
+On a **Pro** plan you can run them more often for faster stock release and abandoned-cart emails, e.g.
+`*/15 * * * *` for expire-orders and `0 * * * *` for abandoned.
+
+## Build environment
+Every variable above must be enabled for **Production**, **Preview** and the **Build** step in Vercel
+(Project > Settings > Environment Variables). The database connection is lazy, so a missing `DATABASE_URL`
+no longer crashes the build, but migrations are skipped and pages that read the database will fail at runtime.
+
+## Database notes
+Serverless instances each hold a small pool (max 5). Use the provider's pooled URL for `DATABASE_URL`.
+Seed an admin from the CLI if you prefer: `npm run db:seed:prod` (uses `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`).
+
+## Troubleshooting
+- **Build fails on migrate:** check `DIRECT_URL` (must be non-pooled) and that the DB is reachable; run `npm run deploy:check` locally.
+- **"File storage is not set up":** add Vercel Blob (Storage tab) or `S3_*` variables, then redeploy.
+- **Login redirect loops:** set `AUTH_SECRET`, and `NEXT_PUBLIC_SITE_URL` to your exact https domain; redeploy.
+- **Cron returns 503/401:** set `CRON_SECRET` and redeploy.
+- **Uploads vanish:** the Vercel filesystem is read-only/ephemeral; use Blob or S3.
