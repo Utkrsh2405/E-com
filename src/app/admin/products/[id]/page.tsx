@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/lib/guard";
+import { getPublicOrigin } from "@/lib/request-origin";
 import { getEditorFacets, getProduct } from "@/lib/products/queries";
 import { archiveProduct, deleteProduct, duplicateProduct } from "@/lib/products/actions";
 import { Alert, Badge, PageHeader } from "@/components/ui";
@@ -43,7 +44,7 @@ export default async function EditProductPage({
         key={p.updatedAt.getTime()}
         initial={toEditorState(p)}
         facets={facets}
-        origin={(process.env.NEXT_PUBLIC_SITE_URL ?? "https://yourstore.com").replace(/^https?:\/\//, "").replace(/\/$/, "")}
+        origin={(await getPublicOrigin()).replace(/^https?:\/\//, "").replace(/\/$/, "")}
         canManageMarkets={user.permissions.includes("markets:manage")}
         canUpload={user.permissions.includes("media:write")}
         justSaved={sp.saved === "1"}

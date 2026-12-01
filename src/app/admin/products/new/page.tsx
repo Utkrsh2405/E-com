@@ -1,4 +1,5 @@
 import { requirePermission } from "@/lib/guard";
+import { getPublicOrigin } from "@/lib/request-origin";
 import { getEditorFacets } from "@/lib/products/queries";
 import { PageHeader } from "@/components/ui";
 import ProductEditor from "@/components/admin/products/ProductEditor";
@@ -13,7 +14,7 @@ export default async function NewProductPage() {
       <ProductEditor
         initial={emptyState()}
         facets={facets}
-        origin={(process.env.NEXT_PUBLIC_SITE_URL ?? "https://yourstore.com").replace(/^https?:\/\//, "").replace(/\/$/, "")}
+        origin={(await getPublicOrigin()).replace(/^https?:\/\//, "").replace(/\/$/, "")}
         canManageMarkets={user.permissions.includes("markets:manage")}
         canUpload={user.permissions.includes("media:write")}
       />

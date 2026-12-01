@@ -54,7 +54,9 @@ export function ProviderCardView({
                 id={id(`cred-${c.key}`)}
                 name={`cred.${c.key}`}
                 type={c.secret ? "password" : "text"}
-                autoComplete="off"
+                autoComplete={c.secret ? "new-password" : "off"}
+                data-1p-ignore
+                data-lpignore="true"
                 defaultValue={c.secret ? "" : c.display}
                 placeholder={c.secret && c.isSet ? `${c.display} (leave blank to keep)` : ""}
                 aria-invalid={err(`cred.${c.key}`) ? true : undefined}
@@ -76,6 +78,9 @@ export function ProviderCardView({
                   id={id(`set-${f.key}`)}
                   name={`set.${f.key}`}
                   type={f.type === "number" ? "number" : "text"}
+                  autoComplete="off"
+                  data-1p-ignore
+                  data-lpignore="true"
                   min={f.type === "number" ? 0 : undefined}
                   defaultValue={p.settings[f.key] ?? ""}
                   aria-invalid={err(`set.${f.key}`) ? true : undefined}

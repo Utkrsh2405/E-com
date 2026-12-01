@@ -1,5 +1,5 @@
 "use server";
-import { getSiteUrl } from "@/lib/site-url";
+import { getPublicOrigin } from "@/lib/request-origin";
 
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
@@ -65,7 +65,8 @@ async function manageable(actor: ActorCtx, rawId: unknown): Promise<{ target: Ta
   return { target };
 }
 
-const originOf = () => getSiteUrl();
+// Links in invitation emails: the configured site URL when set, otherwise the address the admin is using right now.
+const originOf = () => getPublicOrigin();
 
 class Blocked extends Error {}
 
@@ -139,7 +140,7 @@ export async function inviteUser(_prev: FormState, formData: FormData): Promise<
 
   if (temp) return { ok: true, secret: temp, message: `User created. Share this temporary password with ${d.name} securely.` };
 
-  const base = originOf();
+  const base = await originOf();
   const invite = await sendMail({ to: d.email, ...inviteEmail(d.name, base ? `${base}/account/forgot-password` : undefined) });
   const otp = await sendOtpEmail(d.email, "RESET_PASSWORD");
   if (!invite.ok || otp !== "sent") {

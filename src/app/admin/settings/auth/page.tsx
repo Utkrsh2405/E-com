@@ -1,4 +1,5 @@
-import { getSiteUrl } from "@/lib/site-url";
+import { isPublicSiteUrl } from "@/lib/site-url";
+import { getRequestOrigin } from "@/lib/request-origin";
 import { Suspense } from "react";
 import { Alert, PageHeader } from "@/components/ui";
 import { Breadcrumbs } from "@/components/ui/content";
@@ -30,7 +31,8 @@ async function Content() {
     getAuthSettings(),
   ]);
   const initial = normalizeAuthSettings(row?.settingsJson);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL ? getSiteUrl() : undefined;
+  // The address you are using right now, so the redirect URIs below are always the ones that will work for this site.
+  const siteUrl = await getRequestOrigin();
   const google = providers.find((p) => p.provider === "google");
   const facebook = providers.find((p) => p.provider === "facebook");
 
@@ -91,9 +93,10 @@ async function Content() {
             </div>
           )}
         </div>
-        {!siteUrl && (
+        {!isPublicSiteUrl(siteUrl) && (
           <Alert tone="warning">
-            NEXT_PUBLIC_SITE_URL is not set, so the redirect URIs above use http://localhost:3000. Set it to your public https URL in production.
+            You are viewing this on {siteUrl}, so the redirect URIs above use that address. Open this page on your live https site to get the
+            addresses to paste into Google and Meta.
           </Alert>
         )}
       </section>
