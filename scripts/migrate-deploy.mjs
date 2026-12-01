@@ -38,5 +38,27 @@ for (const name of ["AUTH_SECRET", "ENCRYPTION_KEY"]) {
   if (!process.env[name]) console.warn(`[deploy] WARNING: ${name} is not set. The build can continue, but sign-in or saved API keys will not work until you add it.`);
 }
 
+// The host is not a secret (no user, password or path): it lets you confirm WHICH database this build uses.
+let host = "unknown";
+try {
+  host = new URL(url).host;
+} catch {}
+console.log(`[deploy] Database host: ${host}`);
+
 const r = spawnSync("npx", ["prisma", "migrate", "deploy"], { stdio: "inherit", shell: true });
+if ((r.status ?? 1) !== 0) {
+  console.error(`
+============================================================================
+ MIGRATION FAILED against database host: ${host}
+
+ If the error above was P3005 ("The database schema is not empty"), this
+ database already contains tables that were NOT created by this store
+ (for example another app's data). The store needs its OWN EMPTY database.
+
+ Fix: create a NEW empty database (e.g. a new Neon project), connect THAT one
+ to this Vercel project (remove the old connection first), then Redeploy.
+ Do not baseline or reset a database that holds someone else's data.
+============================================================================
+`);
+}
 process.exit(r.status ?? 1);
