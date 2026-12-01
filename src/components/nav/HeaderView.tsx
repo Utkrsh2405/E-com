@@ -40,7 +40,7 @@ function DesktopNav({ cfg, items }: { cfg: HeaderConfig; items: NavItem[] }) {
             <li key={`${it.label}|${it.href}`} className={`group ${mega ? "" : "relative"}`}>
               <NavLink href={it.href} label={it.label} className="inline-flex min-h-10 items-center hover:opacity-70" />
               {mega ? (
-                <div className="absolute inset-x-0 top-full z-40 hidden border-y border-neutral-200 bg-[var(--hdr-bg,#fff)] text-[var(--hdr-fg,#171717)] shadow-lg group-focus-within:block group-hover:block">
+                <div className="absolute inset-x-0 top-full z-40 hidden border-y border-neutral-200 bg-[var(--hdr-bg,var(--background))] text-[var(--hdr-fg,var(--foreground))] shadow-lg group-focus-within:block group-hover:block">
                   <div className="mx-auto grid max-w-6xl gap-8 p-6 normal-case tracking-normal" style={{ gridTemplateColumns: `repeat(${mega.columns.length + (mega.promo ? 1 : 0)}, minmax(0, 1fr))` }}>
                     {mega.columns.map((col, ci) => (
                       <div key={ci}>
@@ -66,7 +66,7 @@ function DesktopNav({ cfg, items }: { cfg: HeaderConfig; items: NavItem[] }) {
                   </div>
                 </div>
               ) : it.children?.length ? (
-                <ul className="absolute left-0 z-40 hidden min-w-44 rounded border border-neutral-200 bg-[var(--hdr-bg,#fff)] p-2 text-[var(--hdr-fg,#171717)] shadow group-focus-within:block group-hover:block">
+                <ul className="absolute left-0 z-40 hidden min-w-44 rounded border border-neutral-200 bg-[var(--hdr-bg,var(--background))] p-2 text-[var(--hdr-fg,var(--foreground))] shadow group-focus-within:block group-hover:block">
                   {it.children.map((c) => (
                     <li key={`${c.label}|${c.href}`}>
                       <NavLink href={c.href} label={c.label} className="block rounded px-2 py-1.5 text-sm normal-case hover:bg-black/5" />
@@ -104,7 +104,8 @@ export function HeaderView({ config: cfg, items, slots = {}, preview = false }: 
   const navNode = <DesktopNav cfg={cfg} items={items} />;
   const overlay = cfg.transparentOverHero;
   const pos = overlay ? "absolute inset-x-0 top-0 z-30" : cfg.sticky ? "sticky top-0 z-30" : "relative z-30";
-  const surface = overlay ? "bg-transparent" : cfg.style.bg ? "" : "bg-white";
+  // Default surface follows the site theme (light or dark) instead of a fixed white, so the menu text is always readable.
+  const surface = overlay ? "bg-transparent" : cfg.style.bg ? "" : "bg-[var(--background)] text-[var(--foreground)]";
   const border = cfg.style.border && !overlay ? "border-b border-neutral-200" : "";
 
   return (

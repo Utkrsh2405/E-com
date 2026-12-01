@@ -6,9 +6,21 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 /** Only validated #rrggbb values ever reach inline styles. */
 export const safeColor = (c: string | undefined): string | undefined => (c && HEX.test(c) ? c : undefined);
 
+/** Readable text colour (near-black or white) for a #rrggbb background, by relative luminance. */
+export function readableOn(bg: string): string {
+  const n = parseInt(bg.slice(1), 16);
+  const lin = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  const lum = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  return lum > 0.4 ? "#171717" : "#ffffff";
+}
+
 export function headerCssVars(cfg: HeaderConfig): CSSProperties {
   const bg = safeColor(cfg.style.bg);
-  const fg = safeColor(cfg.style.fg);
+  // A custom background without a custom text colour must not inherit the page's (possibly dark-mode) text colour.
+  const fg = safeColor(cfg.style.fg) ?? (bg ? readableOn(bg) : undefined);
   const vars: Record<string, string> = {};
   if (bg) vars["--hdr-bg"] = bg;
   if (fg) vars["--hdr-fg"] = fg;

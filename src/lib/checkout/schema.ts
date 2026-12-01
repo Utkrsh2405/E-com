@@ -53,7 +53,9 @@ export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
 /** Input for the live quote (no PII beyond what pricing needs). */
 export const quoteSchema = z.object({
-  country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/),
+  // Optional: a first-time visitor has not chosen a country yet. priceCheckout then uses the visitor's detected market
+  // (cookie / geo header / language / primary market) instead of rejecting the request.
+  country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).optional(),
   state: text(100).optional(),
   postalCode: text(12).optional(),
   shippingRateId: z.string().trim().max(64).optional(),

@@ -61,7 +61,7 @@ export function MobileMenu({ items, style, extra }: { items: NavItem[]; style: H
         {open ? <CloseIcon /> : <MenuIcon />}
       </button>
       {open ? (
-        <nav id={id} aria-label="Mobile" className={`absolute z-40 max-h-[80vh] overflow-y-auto border-neutral-200 bg-[var(--hdr-bg,#fff)] p-4 text-[var(--hdr-fg,#171717)] shadow-lg ${panel}`}>
+        <nav id={id} aria-label="Mobile" className={`absolute z-40 max-h-[80vh] overflow-y-auto border-neutral-200 bg-[var(--hdr-bg,var(--background))] p-4 text-[var(--hdr-fg,var(--foreground))] shadow-lg ${panel}`}>
           <ul className="space-y-1 text-base">
             {items.map((it) => (
               <li key={`${it.label}|${it.href}`}>
