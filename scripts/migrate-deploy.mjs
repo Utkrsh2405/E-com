@@ -4,7 +4,7 @@
 //   pages are generated, so continuing would only produce a confusing wall of errors later in the build.
 import { spawnSync } from "node:child_process";
 
-const url = process.env.DIRECT_URL ?? process.env.POSTGRES_URL_NON_POOLING ?? process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+const url = process.env.DIRECT_URL ?? process.env.DATABASE_URL_UNPOOLED ?? process.env.POSTGRES_URL_NON_POOLING ?? process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 const onHost = Boolean(process.env.VERCEL || process.env.CI);
 
 if (!url) {

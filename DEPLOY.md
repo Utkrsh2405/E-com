@@ -9,7 +9,11 @@ If no database URL is set, migrations are skipped with a warning (the build stil
 | Variable | Required | Notes |
 |---|---|---|
 | `DATABASE_URL` | yes | Pooled Postgres URL, used at runtime (also reads `POSTGRES_PRISMA_URL` / `POSTGRES_URL`) |
-| `DIRECT_URL` | recommended | Non-pooled URL for migrations (also `POSTGRES_URL_NON_POOLING`). Falls back to `DATABASE_URL` |
+| `DIRECT_URL` | recommended | Non-pooled URL for migrations (also `DATABASE_URL_UNPOOLED` / `POSTGRES_URL_NON_POOLING`). Falls back to `DATABASE_URL` |
+
+**Using Vercel's Neon integration (Storage > Neon > Connect)?** Leave the "Custom Environment Variable Prefix" box EMPTY.
+It then injects `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` / `POSTGRES_URL_NON_POOLING` (direct) automatically,
+so you do not need to add `DATABASE_URL` or `DIRECT_URL` by hand. A prefix such as `STORAGE` renames them and the app will not find them.
 | `AUTH_SECRET` | yes | Random string |
 | `ENCRYPTION_KEY` | yes | 32 random bytes, base64. Do not change after saving integration keys |
 | `CRON_SECRET` | recommended | Vercel sends it as `Authorization: Bearer` to cron routes. Without it cron returns 503 |
