@@ -3,6 +3,7 @@ import { Breadcrumbs } from "@/components/ui/content";
 import { requirePermission } from "@/lib/guard";
 import { loadIntegrations } from "../load";
 import ProviderCard from "../provider-card";
+import { PaymentTester } from "./payment-tester";
 
 export default async function PaymentSettingsPage() {
   await requirePermission("integrations:manage");
@@ -16,6 +17,7 @@ export default async function PaymentSettingsPage() {
           <ProviderCard key={p.provider} p={p} />
         ))}
       </div>
+      <PaymentTester />
     </div>
   );
 }

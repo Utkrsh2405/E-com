@@ -15,6 +15,7 @@ import { isStaffRoles } from "@/lib/auth/permissions-core";
 import { isMethodAllowed } from "@/lib/auth/policy";
 import { resolveSocialSignIn } from "@/lib/auth/accounts";
 import { verifyOtp } from "@/lib/auth/otp";
+import { errorRedirect } from "@/lib/auth/portal";
 
 // Compared against when the account is missing/inactive so response time does not reveal valid emails.
 const DUMMY_HASH = "$2b$12$jsLZlEpeVSPbxDrDPLnLCur5hWFnCSvUp5KRSFXnCVjVuQGPdJ7gy";
@@ -94,6 +95,7 @@ async function buildConfig(): Promise<NextAuthConfig> {
 
   return {
     session: { strategy: "jwt", maxAge: 60 * 60 * 8 },
+    // Customer portal is the default for Auth.js-initiated redirects; staff failures are routed to /admin-login by errorRedirect().
     pages: { signIn: "/login", error: "/login" },
     providers,
     callbacks: {
@@ -111,7 +113,7 @@ async function buildConfig(): Promise<NextAuthConfig> {
           settings,
         });
         if (res.ok) return true;
-        return `${res.staff ? "/login" : "/account/login"}?error=${res.code}`;
+        return errorRedirect(res.staff, res.code);
       },
       // Inject roles + permissions into the JWT so every check is DB-free.
       async jwt({ token, user, account }) {

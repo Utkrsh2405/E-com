@@ -14,7 +14,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   // so cacheComponents does not try to prerender (and fail the build on) that unstable value.
   await connection();
   const session = await auth();
-  if (!session?.user || session.user.role === "CUSTOMER") redirect("/login");
+  if (!session?.user || session.user.role === "CUSTOMER") redirect("/admin-login");
   const groups = visibleNav(session.user.permissions ?? []);
   return (
     <>

@@ -11,13 +11,21 @@ export async function requestIp(): Promise<string> {
   return clientIp(await headers());
 }
 
-/** Fixed landing target after a successful sign-in; optional same-origin ?next= is validated. */
-export async function landingFor(email: string, next: unknown): Promise<string> {
+/** True when the account (primary + extra roles) is staff. Unknown emails are not staff. */
+export async function isStaffEmail(email: string): Promise<boolean> {
   const u = await db.user.findUnique({
     where: { email: email.toLowerCase() },
     select: { role: { select: { name: true } }, extraRoles: { select: { role: { select: { name: true } } } } },
   });
-  const staff = !!u && isStaffRoles([u.role.name, ...u.extraRoles.map((e) => e.role.name)]);
+  return !!u && isStaffRoles([u.role.name, ...u.extraRoles.map((e) => e.role.name)]);
+}
+
+/**
+ * Fixed landing target after a successful sign-in; optional same-origin ?next= is validated.
+ * Both portals share this: staff always land inside /admin (even when they signed in at /login), customers never do.
+ */
+export async function landingFor(email: string, next: unknown): Promise<string> {
+  const staff = await isStaffEmail(email);
   const fallback = staff ? "/admin" : "/account";
   const target = safeNextPath(next, fallback);
   // Staff only ever land inside the admin area; customers never get sent into it.

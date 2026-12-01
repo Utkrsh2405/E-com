@@ -44,9 +44,8 @@ export const razorpayFactory: PaymentAdapterFactory = ({ credentials }) => {
             orderId: order.id,
             amount: input.amountPaise,
             currency: input.currency,
-            name: input.customer.name ?? "",
-            email: input.customer.email,
-            contact: input.customer.phone ?? "",
+            // Customer details are passed as `prefill` by the checkout window. Razorpay's top-level `name` is the
+            // MERCHANT's name (shown in the pay window); leaving it out shows your Razorpay business name.
           },
         },
       };

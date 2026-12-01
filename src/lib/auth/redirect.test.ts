@@ -17,7 +17,7 @@ test("rejects open-redirect vectors", () => {
 });
 
 test("rejects auth pages / api and overlong values", () => {
-  for (const bad of ["/login", "/login?x=1", "/api/auth/signout", "/account/login", "/account/signup"]) {
+  for (const bad of ["/login", "/login?x=1", "/api/auth/signout", "/account/login", "/account/signup", "/signup", "/admin-login"]) {
     assert.equal(safeNextPath(bad, "/f"), "/f");
   }
   assert.equal(safeNextPath("/a".repeat(400), "/f"), "/f");

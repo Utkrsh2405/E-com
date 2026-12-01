@@ -12,12 +12,12 @@ import {
 //
 // Caching decision: decrypted OAuth secrets must never be written to Next's 'use cache' store (it serializes
 // return values into a shared cache that may be persisted/remote). So:
-//  - getAuthSettings() (has secrets) keeps a SHORT in-process memory cache (30s) and is invalidated by
+//  - getAuthSettings() (has secrets) keeps a SHORT in-process memory cache (5s) and is invalidated by
 //    clearAuthSettingsCache() when settings are saved (same process) - other instances converge within the TTL.
 //  - getPublicAuthSettings() (no secrets) uses 'use cache' + cacheTag('auth-settings') and is invalidated by
 //    revalidateTag('auth-settings', 'max').
 
-const TTL_MS = 30_000;
+const TTL_MS = 5_000;
 let memo: { at: number; value: ResolvedAuthSettings } | null = null;
 
 export function clearAuthSettingsCache(): void {

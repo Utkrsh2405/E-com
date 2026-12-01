@@ -38,7 +38,7 @@ export async function saveIntegration(_prev: IntegrationFormState, formData: For
     isActive: formData.get("isActive") === "on",
   });
   if (!parsedHead.success) return { error: "Invalid request" };
-  const { category, provider, isActive } = parsedHead.data;
+  const { category, provider, isActive: formActive } = parsedHead.data;
   const def = getProviderDef(category, provider);
   if (!def) return { error: "Unknown provider" };
 
@@ -80,6 +80,12 @@ export async function saveIntegration(_prev: IntegrationFormState, formData: For
   }
   if (Object.keys(fieldErrors).length) return { error: "Please fix the highlighted fields", fieldErrors };
 
+  // AUTH social providers have no separate switch: saving a complete set of credentials activates them; the
+  // per-portal "Show button" switches under Sign-in & accounts decide visibility.
+  const isActive =
+    category === "AUTH"
+      ? def.credentials.every((f) => !f.required || !!merged[f.key]) && def.settings.every((f) => !f.required || settings[f.key] !== undefined)
+      : formActive;
   if (isActive && category === "EMAIL" && provider === "console" && process.env.NODE_ENV === "production") {
     return { error: "The developer console driver cannot be activated in production. Configure a real email provider." };
   }
@@ -128,6 +134,7 @@ export async function saveIntegration(_prev: IntegrationFormState, formData: For
   if (category === "AUTH") {
     clearAuthSettingsCache();
     revalidateTag("auth-settings", "max");
+    for (const path of ["/login", "/signup", "/admin-login", "/account/login", "/account/signup"]) revalidatePath(path);
   } else if (category === "ANALYTICS") {
     revalidateTag("ads-config", "max");
     revalidatePath("/", "layout");

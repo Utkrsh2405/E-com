@@ -29,7 +29,7 @@ export function SignupForm({ minPasswordLength, next }: { minPasswordLength: num
       </Button>
       <p className="text-center text-xs text-muted">
         Already have an account?{" "}
-        <Link href="/account/login" className="font-medium text-accent hover:underline">
+        <Link href="/login" className="font-medium text-accent hover:underline">
           Sign in
         </Link>
       </p>

@@ -10,6 +10,7 @@ import { getAuthSettings } from "@/lib/auth/settings";
 import { buildRedirectUri, normalizeAuthSettings } from "@/lib/auth/settings-validate";
 import { loadIntegrations } from "../load";
 import ProviderCard from "../provider-card";
+import type { ProviderView } from "../load";
 import AuthSettingsForm from "./auth-settings-form";
 
 export default function AuthSettingsPage() {
@@ -21,6 +22,14 @@ export default function AuthSettingsPage() {
 }
 
 const link = "text-accent underline";
+
+// Credentials count as saved when the vault row is complete, or when env vars supply them (no vault credentials).
+function statusOf(p: ProviderView | undefined, resolvedOk: boolean) {
+  const saved = !!p && p.credentials.every((c) => !c.required || c.isSet) && p.settingFields.every((f) => !f.required || !!p.settings[f.key]);
+  if (saved) return { credentialsSaved: true, providerActive: p.isActive };
+  const vaultEmpty = !p || !p.credentials.some((c) => c.isSet);
+  return { credentialsSaved: vaultEmpty && resolvedOk, providerActive: vaultEmpty && resolvedOk };
+}
 
 async function Content() {
   await requirePermission("integrations:manage");
@@ -43,7 +52,19 @@ async function Content() {
         <PageHeader title="Sign-in & accounts" description="Control how customers and staff sign in, and connect Google and Meta login." />
       </div>
 
-      <AuthSettingsForm initial={initial} mailConfigured={!!mail} googleConfigured={!!resolved.google} metaConfigured={!!resolved.facebook} />
+      {(() => {
+        const g = statusOf(google, !!resolved.google);
+        const m = statusOf(facebook, !!resolved.facebook);
+        return (
+          <AuthSettingsForm
+            key={`${g.credentialsSaved}${g.providerActive}${m.credentialsSaved}${m.providerActive}${!!mail}`}
+            initial={initial}
+            mailConfigured={!!mail}
+            google={g}
+            meta={m}
+          />
+        );
+      })()}
 
       <section aria-labelledby="social" className="space-y-4">
         <div>
@@ -70,7 +91,7 @@ async function Content() {
                 </li>
                 <li>Create credentials &gt; OAuth client ID &gt; Web application.</li>
                 <li>Paste the redirect URI above under Authorized redirect URIs.</li>
-                <li>Copy the Client ID and Client secret into this card and turn it on.</li>
+                <li>Copy the Client ID and Client secret into this card and save. Then turn on the Google switch above.</li>
               </ol>
             </div>
           )}
@@ -88,7 +109,7 @@ async function Content() {
                 </li>
                 <li>Add the Facebook Login product, then open its Settings.</li>
                 <li>Paste the redirect URI above under Valid OAuth Redirect URIs.</li>
-                <li>Copy the App ID and App secret (App settings &gt; Basic) into this card and turn it on.</li>
+                <li>Copy the App ID and App secret (App settings &gt; Basic) into this card and save. Then turn on the Facebook switch above.</li>
               </ol>
             </div>
           )}

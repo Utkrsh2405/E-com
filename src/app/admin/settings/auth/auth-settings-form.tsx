@@ -5,36 +5,64 @@ import { Alert, Button, Card, CardBody, CardHeader, Field, Input, Switch } from 
 import { FormMsg } from "@/components/ui/content";
 import { DomainChips } from "@/components/admin/settings/DomainChips";
 import type { AuthMethodSettings } from "@/lib/auth/settings-types";
+import { visibilityReason, type Visibility } from "@/lib/auth/visibility";
+import { LoginPreview } from "@/components/auth/login-preview";
 import { saveAuthSettings } from "./actions";
 
-type Props = { initial: AuthMethodSettings; mailConfigured: boolean; googleConfigured: boolean; metaConfigured: boolean };
+type ProviderStatus = { credentialsSaved: boolean; providerActive: boolean };
+type Props = { initial: AuthMethodSettings; mailConfigured: boolean; google: ProviderStatus; meta: ProviderStatus };
 
-function Row({ label, hint, cust, staff }: { label: string; hint: string; cust: ReactNode; staff: ReactNode }) {
+function Line({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
-    <tr className="border-t border-border">
-      <th scope="row" className="px-5 py-3 text-left align-top font-medium text-text">
-        {label}
-        <span className="block text-[12px] font-normal text-muted">{hint}</span>
-      </th>
-      <td className="px-5 py-3 text-center align-middle">{cust}</td>
-      <td className="px-5 py-3 text-center align-middle">{staff}</td>
-    </tr>
+    <div className="flex items-start justify-between gap-4 border-t border-border px-5 py-3">
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-text">{label}</p>
+        {hint}
+      </div>
+      <div className="shrink-0 pt-0.5">{children}</div>
+    </div>
   );
 }
 
-export default function AuthSettingsForm({ initial, mailConfigured, googleConfigured, metaConfigured }: Props) {
+const toneCls = { success: "text-success", danger: "text-danger", warning: "text-warning", muted: "text-muted" } as const;
+function Status({ v }: { v: Visibility }) {
+  return (
+    <span className={`mt-0.5 block text-[12px] ${toneCls[v.tone]}`} role="status">
+      {v.text}
+    </span>
+  );
+}
+
+export default function AuthSettingsForm({ initial, mailConfigured, google, meta }: Props) {
   const [state, action, pending] = useActionState(saveAuthSettings, undefined);
   const [c, setC] = useState(initial.customerMethods);
+  const [signup, setSignup] = useState(initial.allowCustomerSignup);
   const [s, setS] = useState({ emailOtp: initial.staffMethods.emailOtp, google: initial.staffMethods.google, meta: initial.staffMethods.meta });
   const [verify, setVerify] = useState(initial.requireEmailVerification);
   const err = (k: string) => state?.fieldErrors?.[k];
+
+  const vis = (st: ProviderStatus, on: boolean, portal: "customer" | "staff") => visibilityReason({ ...st, methodOn: on, portal, mailConfigured });
+  const cg = vis(google, c.google, "customer");
+  const cm = vis(meta, c.meta, "customer");
+  const sg = vis(google, s.google, "staff");
+  const sm = vis(meta, s.meta, "staff");
+  const otp = (on: boolean, portal: "customer" | "staff") =>
+    visibilityReason({ ...google, methodOn: on, portal, mailConfigured, method: "emailOtp" });
+  const cOtp = otp(c.emailOtp, "customer");
+  const sOtp = otp(s.emailOtp, "staff");
+
+  // One-click hint: credentials are saved and active but the customer switch is still off.
+  const quick = (st: ProviderStatus, on: boolean, key: "google" | "meta") =>
+    st.credentialsSaved && st.providerActive && !on ? (
+      <button type="submit" name="quick" value={key} className="mt-1 block text-[12px] font-medium text-accent underline">
+        Show the button on /login
+      </button>
+    ) : null;
 
   const warnings: string[] = [];
   if ((c.emailOtp || s.emailOtp || verify) && !mailConfigured) {
     warnings.push("Email codes (or email verification) are enabled but no email provider is active. Codes cannot be delivered: configure one under Email.");
   }
-  if ((c.google || s.google) && !googleConfigured) warnings.push("Google sign-in is enabled but Google credentials are not configured below.");
-  if ((c.meta || s.meta) && !metaConfigured) warnings.push("Meta sign-in is enabled but Meta app credentials are not configured below.");
 
   return (
     <form action={action} className="space-y-6">
@@ -48,52 +76,71 @@ export default function AuthSettingsForm({ initial, mailConfigured, googleConfig
         </Alert>
       )}
 
-      <Card>
-        <CardHeader title="Sign-in methods" description="Choose how customers (storefront) and staff (admin) can sign in." />
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-surface-muted/60 text-[12px] uppercase tracking-wide text-muted">
-                <th className="px-5 py-2 text-left font-medium">Method</th>
-                <th className="px-5 py-2 text-center font-medium">Customers</th>
-                <th className="px-5 py-2 text-center font-medium">Staff</th>
-              </tr>
-            </thead>
-            <tbody>
-              <Row
-                label="Password"
-                hint="Email and password."
-                cust={<Switch name="cust.password" checked={c.password} onChange={(e) => setC({ ...c, password: e.target.checked })} aria-label="Customers: password" />}
-                staff={<span className="text-[12px] text-muted">Always on (break-glass)</span>}
-              />
-              <Row
-                label="Email code"
-                hint="One-time 6-digit code sent by email."
-                cust={<Switch name="cust.emailOtp" checked={c.emailOtp} onChange={(e) => setC({ ...c, emailOtp: e.target.checked })} aria-label="Customers: email code" />}
-                staff={<Switch name="staff.emailOtp" checked={s.emailOtp} onChange={(e) => setS({ ...s, emailOtp: e.target.checked })} aria-label="Staff: email code" />}
-              />
-              <Row
-                label="Google"
-                hint="Continue with Google."
-                cust={<Switch name="cust.google" checked={c.google} onChange={(e) => setC({ ...c, google: e.target.checked })} aria-label="Customers: Google" />}
-                staff={<Switch name="staff.google" checked={s.google} onChange={(e) => setS({ ...s, google: e.target.checked })} aria-label="Staff: Google" />}
-              />
-              <Row
-                label="Meta"
-                hint="Continue with Facebook."
-                cust={<Switch name="cust.meta" checked={c.meta} onChange={(e) => setC({ ...c, meta: e.target.checked })} aria-label="Customers: Meta" />}
-                staff={<Switch name="staff.meta" checked={s.meta} onChange={(e) => setS({ ...s, meta: e.target.checked })} aria-label="Staff: Meta" />}
-              />
-            </tbody>
-          </table>
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_300px]">
+        <div className="space-y-6">
+          <Card>
+            <CardHeader title="Customer sign-in (/login and /signup)" description="What shoppers see. Each Google/Facebook switch is the one switch for its button." />
+            <Line label="Allow new customers to sign up" hint={<span className="block text-[12px] text-muted">Shows the sign-up link and lets new people register.</span>}>
+              <Switch name="allowCustomerSignup" checked={signup} onChange={(e) => setSignup(e.target.checked)} aria-label="Allow new customers to sign up" />
+            </Line>
+            <Line label="Email + password">
+              <Switch name="cust.password" checked={c.password} onChange={(e) => setC({ ...c, password: e.target.checked })} aria-label="Customers: email and password" />
+            </Line>
+            <Line label="Email one-time code" hint={<Status v={cOtp} />}>
+              <Switch name="cust.emailOtp" checked={c.emailOtp} onChange={(e) => setC({ ...c, emailOtp: e.target.checked })} aria-label="Customers: email one-time code" />
+            </Line>
+            <Line
+              label="Show Continue with Google button"
+              hint={
+                <>
+                  <Status v={cg} />
+                  {quick(google, c.google, "google")}
+                </>
+              }
+            >
+              <Switch name="cust.google" checked={c.google} onChange={(e) => setC({ ...c, google: e.target.checked })} aria-label="Show Continue with Google button for customers" />
+            </Line>
+            <Line
+              label="Show Continue with Facebook button"
+              hint={
+                <>
+                  <Status v={cm} />
+                  {quick(meta, c.meta, "meta")}
+                </>
+              }
+            >
+              <Switch name="cust.meta" checked={c.meta} onChange={(e) => setC({ ...c, meta: e.target.checked })} aria-label="Show Continue with Facebook button for customers" />
+            </Line>
+          </Card>
+
+          <Card>
+            <CardHeader title="Staff sign-in (/admin-login)" description="Admins and team members. Staff accounts are never created by social sign-in." />
+            <Line label="Email + password" hint={<span className="block text-[12px] text-muted">Always on so you can never lock yourself out.</span>}>
+              <Switch checked disabled readOnly aria-label="Staff: email and password (always on)" />
+            </Line>
+            <Line label="Email one-time code" hint={<Status v={sOtp} />}>
+              <Switch name="staff.emailOtp" checked={s.emailOtp} onChange={(e) => setS({ ...s, emailOtp: e.target.checked })} aria-label="Staff: email one-time code" />
+            </Line>
+            <Line label="Show Continue with Google" hint={<Status v={sg} />}>
+              <Switch name="staff.google" checked={s.google} onChange={(e) => setS({ ...s, google: e.target.checked })} aria-label="Staff: Continue with Google" />
+            </Line>
+            <Line label="Show Continue with Facebook" hint={<Status v={sm} />}>
+              <Switch name="staff.meta" checked={s.meta} onChange={(e) => setS({ ...s, meta: e.target.checked })} aria-label="Staff: Continue with Facebook" />
+            </Line>
+          </Card>
         </div>
-      </Card>
+
+        <div className="lg:sticky lg:top-4">
+          <p className="mb-2 text-[12px] font-medium uppercase tracking-wide text-muted">Customer login preview</p>
+          <LoginPreview state={{ password: c.password, emailOtp: cOtp.visible, googleVisible: cg.visible, metaVisible: cm.visible, signup }} />
+          <p className="mt-2 text-center text-[12px] text-muted">Updates as you flip the switches. Save to publish.</p>
+        </div>
+      </div>
 
       <Card>
         <CardHeader title="Accounts and security" />
         <CardBody className="space-y-5">
           <div className="flex flex-wrap gap-x-8 gap-y-3">
-            <Switch name="allowCustomerSignup" defaultChecked={initial.allowCustomerSignup} label="Allow customers to create accounts" />
             <Switch name="requireEmailVerification" checked={verify} onChange={(e) => setVerify(e.target.checked)} label="Require email verification before first login" />
           </div>
           <Field

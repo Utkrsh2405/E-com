@@ -112,7 +112,7 @@ export async function finishSetup(_prev: FinishState, formData: FormData): Promi
   try {
     await signIn("credentials", { email: v.email, password: v.password, redirect: false });
   } catch {
-    redirect("/login?setup=done");
+    redirect("/admin-login?setup=done");
   }
   redirect("/admin");
 }

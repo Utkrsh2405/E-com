@@ -22,7 +22,11 @@ export function ProviderCardView({
 }) {
   const err = (k: string) => state?.fieldErrors?.[k];
   const id = (k: string) => `${p.provider}-${k}`;
-  const configured = p.credentials.some((c) => c.isSet);
+  const isAuth = p.category === "AUTH";
+  // Social login cards have no switch of their own: saving complete credentials activates them and the
+  // "Show button" switches in Sign-in & accounts control visibility.
+  const configured = isAuth ? p.credentials.every((c) => !c.required || c.isSet) && p.settingFields.every((f) => !f.required || !!p.settings[f.key]) : p.credentials.some((c) => c.isSet);
+  const connected = isAuth ? configured && p.isActive : p.isActive;
   return (
     <Card>
       <form action={action} className="flex h-full flex-col">
@@ -32,13 +36,13 @@ export function ProviderCardView({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-[15px] font-semibold text-text">{p.label}</h2>
-              <Badge tone={p.isActive ? "success" : configured ? "warning" : "neutral"}>
-                {p.isActive ? "Active" : configured ? "Configured, off" : "Not connected"}
+              <Badge tone={connected ? "success" : configured ? "warning" : "neutral"}>
+                {isAuth ? (connected ? "Connected" : configured ? "Saved, press Save to activate" : "Not connected") : p.isActive ? "Active" : configured ? "Configured, off" : "Not connected"}
               </Badge>
             </div>
             <p className="mt-0.5 text-[13px] text-muted">{p.description}</p>
           </div>
-          <Switch name="isActive" defaultChecked={p.isActive} aria-label={`${p.label} active`} />
+          {!isAuth && <Switch name="isActive" defaultChecked={p.isActive} aria-label={`${p.label} active`} />}
         </div>
         <CardBody className="flex-1 space-y-4">
           {p.credentials.map((c) => (
@@ -91,7 +95,7 @@ export function ProviderCardView({
         </CardBody>
         <div className="flex flex-wrap items-center gap-3 border-t border-border bg-surface-muted/50 px-5 py-3">
           <Button type="submit" size="sm" loading={pending}>
-            {pending ? "Saving..." : "Save"}
+            {pending ? "Saving..." : isAuth ? "Save credentials" : "Save"}
           </Button>
           {state?.ok && <span className="text-[13px] font-medium text-success">Saved</span>}
           {state?.error && (

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { requestReset, resetPassword, type ResetRequestState, type ResetState } from "./actions";
 import { Alert, Button, ButtonLink, Field, Input } from "@/components/ui";
+import { backToSignIn } from "@/lib/auth/portal";
 import { OtpInput, PasswordInput, StrengthMeter, useCountdown } from "@/app/login/_components/fields";
 
-export function ForgotForm({ minPasswordLength }: { minPasswordLength: number }) {
+export function ForgotForm({ minPasswordLength, portal = "customer" }: { minPasswordLength: number; portal?: "staff" | "customer" }) {
   const [req, reqAction, reqPending] = useActionState<ResetRequestState, FormData>(requestReset, { step: "email" });
   const [res, resAction, resPending] = useActionState<ResetState, FormData>(resetPassword, {});
   const [code, setCode] = useState("");
@@ -17,7 +18,7 @@ export function ForgotForm({ minPasswordLength }: { minPasswordLength: number })
     return (
       <div className="space-y-5">
         <Alert tone="success">Your password was updated. Sign in with your new password.</Alert>
-        <ButtonLink href="/account/login?reset=1" variant="primary" size="lg" className="w-full">
+        <ButtonLink href={backToSignIn(portal, "reset=1")} variant="primary" size="lg" className="w-full">
           Go to sign in
         </ButtonLink>
       </div>
@@ -35,7 +36,7 @@ export function ForgotForm({ minPasswordLength }: { minPasswordLength: number })
           {reqPending ? "Sending…" : "Send reset code"}
         </Button>
         <p className="text-center text-sm text-muted">
-          <Link href="/account/login" className="font-medium text-accent hover:underline">
+          <Link href={backToSignIn(portal)} className="font-medium text-accent hover:underline">
             Back to sign in
           </Link>
         </p>

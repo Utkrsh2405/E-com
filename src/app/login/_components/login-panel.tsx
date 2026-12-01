@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { login, requestLoginCode, verifyLoginCode, type CodeState, type LoginState } from "../actions";
 import { Alert, Button, Field, Input, cn } from "@/components/ui";
+import { portalQuery } from "@/lib/auth/portal";
 import { OtpInput, PasswordInput, useCountdown } from "./fields";
 
 type Props = { portal: "staff" | "customer"; password: boolean; emailOtp: boolean; next?: string };
@@ -33,7 +34,7 @@ export function LoginPanel({ portal, password, emailOtp, next }: Props) {
         </div>
       )}
       {password && tab === "password" && <PasswordForm portal={portal} next={next} />}
-      {emailOtp && tab === "code" && <CodeForm next={next} />}
+      {emailOtp && tab === "code" && <CodeForm portal={portal} next={next} />}
     </div>
   );
 }
@@ -42,6 +43,7 @@ function PasswordForm({ portal, next }: { portal: "staff" | "customer"; next?: s
   const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
   return (
     <form action={action} className="space-y-5">
+      <input type="hidden" name="portal" value={portal} />
       {next && <input type="hidden" name="next" value={next} />}
       <div aria-live="polite">
         {state.error && (
@@ -56,24 +58,24 @@ function PasswordForm({ portal, next }: { portal: "staff" | "customer"; next?: s
         )}
       </div>
       <Field label="Email" htmlFor="email">
-        <Input id="email" name="email" type="email" autoComplete="username" required maxLength={254} placeholder="you@company.com" />
+        <Input id="email" name="email" type="email" autoComplete="username" required maxLength={254} placeholder={portal === "staff" ? "you@company.com" : "you@example.com"} />
       </Field>
       <Field label="Password" htmlFor="password">
         <PasswordInput id="password" name="password" autoComplete="current-password" />
       </Field>
       <div className="flex justify-end">
-        <Link href="/account/forgot-password" className="text-sm font-medium text-accent hover:underline">
+        <Link href={`/account/forgot-password${portalQuery(portal)}`} className="text-sm font-medium text-accent hover:underline">
           Forgot password?
         </Link>
       </div>
       <Button type="submit" size="lg" loading={pending} className="w-full">
-        {pending ? "Signing in…" : portal === "staff" ? "Sign in" : "Sign in to your account"}
+        {pending ? "Signing in…" : portal === "staff" ? "Sign in to admin" : "Sign in"}
       </Button>
     </form>
   );
 }
 
-function CodeForm({ next }: { next?: string }) {
+function CodeForm({ portal, next }: { portal: "staff" | "customer"; next?: string }) {
   const [req, reqAction, reqPending] = useActionState<CodeState, FormData>(requestLoginCode, { step: "email" });
   const [ver, verAction, verPending] = useActionState<LoginState, FormData>(verifyLoginCode, {});
   const [code, setCode] = useState("");
@@ -82,9 +84,10 @@ function CodeForm({ next }: { next?: string }) {
   if (req.step === "email") {
     return (
       <form action={reqAction} className="space-y-5">
+        <input type="hidden" name="portal" value={portal} />
         <div aria-live="polite">{req.error && <Alert tone="danger">{req.error}</Alert>}</div>
         <Field label="Email" htmlFor="otp-email" hint="We will email you a 6-digit sign-in code.">
-          <Input id="otp-email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder="you@company.com" />
+          <Input id="otp-email" name="email" type="email" autoComplete="email" required maxLength={254} placeholder={portal === "staff" ? "you@company.com" : "you@example.com"} />
         </Field>
         <Button type="submit" size="lg" loading={reqPending} className="w-full">
           {reqPending ? "Sending…" : "Email me a code"}
@@ -96,6 +99,7 @@ function CodeForm({ next }: { next?: string }) {
   return (
     <div className="space-y-5">
       <form action={verAction} className="space-y-5">
+        <input type="hidden" name="portal" value={portal} />
         <input type="hidden" name="email" value={req.email} />
         <input type="hidden" name="code" value={code} />
         {next && <input type="hidden" name="next" value={next} />}
@@ -109,6 +113,7 @@ function CodeForm({ next }: { next?: string }) {
         </Button>
       </form>
       <form action={reqAction} className="text-center text-sm text-muted">
+        <input type="hidden" name="portal" value={portal} />
         <input type="hidden" name="email" value={req.email} />
         <button
           type="submit"

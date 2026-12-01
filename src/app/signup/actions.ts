@@ -75,7 +75,7 @@ export async function signup(_prev: SignupState, formData: FormData): Promise<Si
   try {
     await signIn("credentials", { email, password, redirect: false });
   } catch (e) {
-    if (e instanceof AuthError) redirect("/account/login");
+    if (e instanceof AuthError) redirect("/login");
     throw e;
   }
   redirect(safeNextPath(formData.get("next"), "/account"));

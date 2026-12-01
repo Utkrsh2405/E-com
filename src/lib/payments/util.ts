@@ -32,7 +32,26 @@ export async function providerJson<T = Record<string, unknown>>(
     body = null;
   }
   if (!res.ok) {
-    throw new Error(`${provider} API error (HTTP ${res.status})`);
+    const why = providerReason(body);
+    throw new Error(`${provider} API error (HTTP ${res.status})${why ? `: ${why}` : ""}`);
   }
   return body as T;
+}
+
+/**
+ * The provider's own explanation of a failure (Razorpay: error.description, Stripe: error.message, Cashfree: message).
+ * Safe for server logs: control characters stripped, long token-like strings redacted, length capped. Never shown to customers.
+ */
+export function providerReason(body: unknown): string {
+  if (!body || typeof body !== "object") return "";
+  const o = body as Record<string, unknown>;
+  const e = (o.error && typeof o.error === "object" ? (o.error as Record<string, unknown>) : {}) as Record<string, unknown>;
+  const raw = [e.description, e.message, o.message, e.code, o.code].find((v) => typeof v === "string" && v.trim()) as string | undefined;
+  if (!raw) return "";
+  return raw
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/[A-Za-z0-9_\-]{24,}/g, "[redacted]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
 }

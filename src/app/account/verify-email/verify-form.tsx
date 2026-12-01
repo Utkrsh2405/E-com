@@ -19,7 +19,7 @@ export function VerifyForm({ pendingEmail }: { pendingEmail?: string }) {
     return (
       <div className="space-y-5">
         <Alert tone="success">Your email is verified. You can sign in now.</Alert>
-        <ButtonLink href="/account/login?verified=1" variant="primary" size="lg" className="w-full">
+        <ButtonLink href="/login?verified=1" variant="primary" size="lg" className="w-full">
           Go to sign in
         </ButtonLink>
       </div>

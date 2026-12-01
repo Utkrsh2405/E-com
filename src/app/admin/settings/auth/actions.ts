@@ -50,8 +50,8 @@ export async function saveAuthSettings(_prev: AuthFormState, fd: FormData): Prom
     requireEmailVerification: on("requireEmailVerification"),
     custPassword: on("cust.password"),
     custOtp: on("cust.emailOtp"),
-    custGoogle: on("cust.google"),
-    custMeta: on("cust.meta"),
+    custGoogle: on("cust.google") || fd.get("quick") === "google",
+    custMeta: on("cust.meta") || fd.get("quick") === "meta",
     staffOtp: on("staff.emailOtp"),
     staffGoogle: on("staff.google"),
     staffMeta: on("staff.meta"),
@@ -96,6 +96,7 @@ export async function saveAuthSettings(_prev: AuthFormState, fd: FormData): Prom
 
   clearAuthSettingsCache();
   revalidateTag("auth-settings", "max");
+  for (const path of ["/login", "/signup", "/admin-login", "/account/login", "/account/signup"]) revalidatePath(path);
   revalidatePath("/admin/settings", "layout");
   return { ok: true };
 }

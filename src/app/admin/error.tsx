@@ -12,7 +12,7 @@ export default function AdminError({ reset }: { error: Error & { digest?: string
           You may not have permission to view this page, or your session may have expired.
         </Alert>
         <div className="flex flex-wrap gap-2">
-          <ButtonLink href="/login" variant="primary">Sign in again</ButtonLink>
+          <ButtonLink href="/admin-login" variant="primary">Sign in again</ButtonLink>
           <ButtonLink href="/admin" variant="secondary">Back to admin</ButtonLink>
           <Button variant="ghost" onClick={() => reset()}>Retry</Button>
         </div>

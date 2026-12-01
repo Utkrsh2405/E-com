@@ -52,7 +52,7 @@ export function GuestWishlist() {
   return (
     <>
       <p className="mb-4 text-sm text-muted">
-        Saved on this device. <Link href="/login?callbackUrl=/wishlist" className="underline">Sign in</Link> to keep it across devices.
+        Saved on this device. <Link href="/login?next=/wishlist" className="underline">Sign in</Link> to keep it across devices.
       </p>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
         {cards.map((p) => (

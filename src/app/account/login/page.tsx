@@ -1,15 +1,21 @@
 import { Suspense } from "react";
-import { CustomerShell } from "@/app/login/_components/customer-shell";
-import { LoginView } from "@/app/login/_components/login-view";
+import { redirect } from "next/navigation";
+import { safeNextPath } from "@/lib/auth/redirect";
 
-export const metadata = { title: "Sign in", robots: { index: false } };
+export const metadata = { robots: { index: false } };
 
-export default function CustomerLoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
+async function Go({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+  const { next } = await searchParams;
+  const n = safeNextPath(Array.isArray(next) ? next[0] : next, "");
+  redirect(n ? `/login?next=${encodeURIComponent(n)}` : "/login");
+  return null;
+}
+
+/** Legacy URL kept as a redirect to /login (validated ?next= preserved). */
+export default function LegacyLogin({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
   return (
-    <CustomerShell title="Welcome back" subtitle="Sign in to see your orders and details.">
-      <Suspense fallback={<div className="h-64 animate-pulse rounded-lg bg-surface-muted" aria-hidden="true" />}>
-        <LoginView portal="customer" searchParams={searchParams} />
-      </Suspense>
-    </CustomerShell>
+    <Suspense fallback={null}>
+      <Go searchParams={searchParams} />
+    </Suspense>
   );
 }
