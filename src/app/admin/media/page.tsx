@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/guard";
 import { PageHeader } from "@/components/ui";
@@ -20,12 +21,15 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
   return (
     <div>
       <PageHeader title="Media library" description="Upload and manage images used across your store." />
-      {!isStorageConfigured() && (
+      {!(await isStorageConfigured()) && (
         <div role="alert" className="mb-4 rounded-md border border-amber-400 bg-amber-50 p-4 text-sm text-amber-900">
           <p className="font-semibold">{STORAGE_SETUP_MESSAGE}</p>
           <p className="mt-1">
-            In Vercel: Storage tab, create a Blob store and connect it to this project (adds BLOB_READ_WRITE_TOKEN), then redeploy. Or set S3_BUCKET,
-            S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY (plus S3_ENDPOINT, S3_REGION, S3_PUBLIC_URL for R2, Supabase or Spaces).
+            Enter your bucket details (Amazon S3, Cloudflare R2, Supabase, DigitalOcean Spaces, Backblaze B2, MinIO) or a Vercel Blob token in{" "}
+            <Link href="/admin/settings/storage" className="font-medium underline">
+              Settings, Storage
+            </Link>
+            . No redeploy needed.
           </p>
         </div>
       )}

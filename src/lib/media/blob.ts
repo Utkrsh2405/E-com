@@ -50,7 +50,7 @@ export class VercelBlobDriver implements StorageDriver {
     } catch {
       throw new StorageError("Blob upload failed (network or timeout)");
     }
-    if (!res.ok) throw new StorageError(`Blob upload failed (HTTP ${res.status})`);
+    if (!res.ok) throw new StorageError(`Blob upload failed (HTTP ${res.status})`, res.status);
     const data = (await res.json().catch(() => null)) as { url?: unknown } | null;
     const url = typeof data?.url === "string" && data.url.startsWith("https://") ? data.url : this.url(key);
     this.urls.set(key, url);

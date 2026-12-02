@@ -5,6 +5,8 @@ import { StatusChip, type Status } from "@/components/admin/settings/StatusChip"
 import { db } from "@/lib/db";
 import { listWebhooks } from "@/lib/events/webhooks";
 import { requirePermission } from "@/lib/guard";
+import { isConfigured } from "@/lib/media/config";
+import { getStorageEnv } from "@/lib/media/runtime-config";
 
 type Row = { provider: string; category: string; isActive: boolean; settingsJson: unknown; updatedAt: Date };
 
@@ -34,6 +36,8 @@ export default async function SettingsIndex() {
   const social = active("AUTH").filter((r) => r.provider === "google" || r.provider === "facebook");
   const gsc = active("ANALYTICS").some((r) => r.provider === "google_search_console");
   const analytics = [...active("ADS"), ...active("ANALYTICS").filter((r) => r.provider !== "google_search_console")];
+
+  const storageOn = isConfigured(await getStorageEnv().catch(() => process.env));
 
   const cards: Card[] = [
     {
@@ -72,6 +76,11 @@ export default async function SettingsIndex() {
       href: "/admin/settings/ai", title: "AI", desc: "Provider keys and defaults for all AI suggestions.",
       d: "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z",
       status: ai.length ? "connected" : "off", updated: latest(cat("AI")),
+    },
+    {
+      href: "/admin/settings/storage", title: "Storage", desc: "Bucket for uploaded images: S3, R2, Supabase, Spaces, B2, MinIO or Vercel Blob.",
+      d: "M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+      status: storageOn ? "connected" : "off", label: storageOn ? undefined : "Not set up", updated: null,
     },
     {
       href: "/admin/webhooks", title: "Webhooks", desc: "Send order and customer events to your own systems.",

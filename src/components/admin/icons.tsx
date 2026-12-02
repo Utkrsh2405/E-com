@@ -24,6 +24,8 @@ const PATHS = {
   logout: "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11",
   close: "M6 6l12 12M18 6 6 18",
   chevron: "m9 6 6 6-6 6",
+  chevronsLeft: "m11 17-5-5 5-5m7 10-5-5 5-5",
+  chevronDown: "m6 9 6 6 6-6",
   arrow: "M5 12h14m-6-6 6 6-6 6",
   external: "M14 4h6v6m0-6-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
   code: "m8 8-4 4 4 4m8-8 4 4-4 4m-3-10-2 12",

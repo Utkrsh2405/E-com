@@ -44,7 +44,7 @@ export async function POST(req: Request) {
 
   let storage: StorageDriver;
   try {
-    storage = getStorage();
+    storage = await getStorage();
   } catch (e) {
     if (isStorageNotConfigured(e)) return NextResponse.json({ error: STORAGE_SETUP_MESSAGE, code: "StorageNotConfigured" }, { status: 503 });
     throw e;

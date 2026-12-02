@@ -44,7 +44,9 @@ export function QuickCell({ variantId, kind, value, onSaved, disabled }: {
       <input
         aria-label={kind === "price" ? "Price" : "Stock"}
         inputMode={kind === "price" ? "decimal" : "numeric"}
-        disabled={disabled || busy}
+        disabled={disabled}
+        readOnly={busy}
+        aria-busy={busy || undefined}
         value={draft ?? shown}
         aria-invalid={invalid || err ? true : undefined}
         onChange={(e) => setDraft(e.target.value)}

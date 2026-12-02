@@ -7,6 +7,9 @@ import { UserMenu } from "@/components/admin/UserMenu";
 import { ThemeScript } from "@/components/admin/ThemeSwitch";
 import { visibleNav } from "@/components/admin/nav";
 
+// Sets the sidebar rail state on <html> before first paint (localStorage, then cookie) to avoid a layout jump.
+const RAIL_SCRIPT = `try{var v=localStorage.getItem("admin-sidebar-collapsed");if(v===null){var m=document.cookie.match(/(?:^|; )admin-sidebar-collapsed=([01])/);v=m?m[1]:null}if(v==="1")document.documentElement.setAttribute("data-sb","c")}catch(e){}`;
+
 // Session access is runtime data, so with cacheComponents it must sit inside a Suspense boundary.
 // Wrapping the whole shell also covers every admin page below it (params, searchParams, auth).
 async function AdminShell({ children }: { children: React.ReactNode }) {
@@ -19,6 +22,7 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <>
     <ThemeScript />
+    <script dangerouslySetInnerHTML={{ __html: RAIL_SCRIPT }} />
     <AdminFrame
       groups={groups}
       userMenu={<UserMenu email={session.user.email ?? ""} name={session.user.name} role={session.user.role} image={session.user.image} />}

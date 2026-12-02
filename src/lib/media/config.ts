@@ -47,5 +47,12 @@ export function publicUrlPrefixes(env: Env = process.env): string[] {
 /** True only for local upload paths or URLs under a configured public prefix (no arbitrary hosts). */
 export function isOwnPublicUrl(url: string | null | undefined, env: Env = process.env): boolean {
   if (!url || url.includes("..") || url.startsWith("//")) return false;
+  let decoded = url;
+  try {
+    decoded = decodeURIComponent(url);
+  } catch {
+    return false;
+  }
+  if (decoded.includes("..") || decoded.includes("\\")) return false;
   return publicUrlPrefixes(env).some((p) => url.startsWith(p));
 }

@@ -18,7 +18,7 @@ so you do not need to add `DATABASE_URL` or `DIRECT_URL` by hand. A prefix such 
 | `ENCRYPTION_KEY` | yes | 32 random bytes, base64. Do not change after saving integration keys |
 | `CRON_SECRET` | recommended | Vercel sends it as `Authorization: Bearer` to cron routes. Without it cron returns 503 |
 | `SETUP_TOKEN` | recommended | Protects `/setup` |
-| `BLOB_READ_WRITE_TOKEN` | yes* | Injected by Vercel Blob. *Or use `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_PUBLIC_URL` |
+| `BLOB_READ_WRITE_TOKEN` | optional* | Injected by Vercel Blob. *Or use `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_PUBLIC_URL` |
 | `NEXT_PUBLIC_SITE_URL` | no | Defaults to `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`. Set it when you add a custom domain |
 | `UPSTASH_REDIS_REST_URL` / `_TOKEN` | no | Or `KV_REST_API_URL` / `KV_REST_API_TOKEN` (Vercel KV/Upstash integration). Shared rate limits |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | no | Google login |
@@ -43,7 +43,11 @@ Seed an admin from the CLI if you prefer: `npm run db:seed:prod` (uses `SEED_ADM
 
 ## Troubleshooting
 - **Build fails on migrate:** check `DIRECT_URL` (must be non-pooled) and that the DB is reachable; run `npm run deploy:check` locally.
-- **"File storage is not set up":** add Vercel Blob (Storage tab) or `S3_*` variables, then redeploy.
+- **"File storage is not set up":** open Admin > Settings > Storage and enter your bucket details (or add Vercel Blob / `S3_*` variables and redeploy).
 - **Login redirect loops:** set `AUTH_SECRET`, and `NEXT_PUBLIC_SITE_URL` to your exact https domain; redeploy.
 - **Cron returns 503/401:** set `CRON_SECRET` and redeploy.
 - **Uploads vanish:** the Vercel filesystem is read-only/ephemeral; use Blob or S3.
+
+## File storage (bucket)
+
+Easiest: Admin > Settings > Storage. Pick a provider (Amazon S3, Cloudflare R2, Supabase, DigitalOcean Spaces, Backblaze B2, MinIO, or a Vercel Blob token), enter the bucket, keys and optional public URL / folder prefix, press **Test connection**, then **Save**. Keys are encrypted at rest (same vault key as integrations) and never shown again. Saved settings override environment variables; remove them to fall back to `BLOB_READ_WRITE_TOKEN` or `S3_*` (`S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_ENDPOINT`, `S3_REGION`, `S3_PUBLIC_URL`, `S3_PATH_PREFIX`, `S3_FORCE_PATH_STYLE`). Changes apply within about 30 seconds on every server instance.

@@ -135,7 +135,7 @@ export async function importImageFromUrl(rawUrl: string, alt: string | null, fol
     /* keep default */
   }
   const key = `${prefix}${hash}-${sanitizeFilename(name, ALLOWED_MIME[mime])}`;
-  const storage = getStorage();
+  const storage = await getStorage();
   const { url } = await storage.put(key, buffer, mime);
   const dims = imageSize(buffer, mime);
   try {

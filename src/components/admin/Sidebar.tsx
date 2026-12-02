@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { cn } from "@/components/ui/cn";
 import { Icon } from "./icons";
 import type { NavGroup } from "./nav";
@@ -14,6 +14,73 @@ function activeHref(pathname: string, groups: NavGroup[]): string | null {
     for (const i of g.items)
       if ((pathname === i.href || pathname.startsWith(i.href + "/")) && (!best || i.href.length > best.length)) best = i.href;
   return best;
+}
+
+const SB_KEY = "admin-sidebar-collapsed";
+const GROUPS_KEY = "admin-sidebar-groups";
+
+function subscribeGroups(cb: () => void) {
+  window.addEventListener("admin-sbg-change", cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener("admin-sbg-change", cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+const subscribeNever = () => () => {};
+const readGroups = () => {
+  try {
+    return localStorage.getItem(GROUPS_KEY) ?? "[]";
+  } catch {
+    return "[]";
+  }
+};
+function parseGroups(raw: string): string[] {
+  try {
+    const v = JSON.parse(raw);
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+function writeGroups(next: string[]) {
+  try {
+    localStorage.setItem(GROUPS_KEY, JSON.stringify(next));
+  } catch {}
+  window.dispatchEvent(new Event("admin-sbg-change"));
+}
+
+function subscribeRail(cb: () => void) {
+  window.addEventListener("admin-sb-change", cb);
+  return () => window.removeEventListener("admin-sb-change", cb);
+}
+const railSnapshot = () => document.documentElement.getAttribute("data-sb") === "c";
+
+/** Collapsed-rail state lives on <html data-sb> (set by an inline script before paint, so no flash). */
+export function useRailCollapsed() {
+  const collapsed = useSyncExternalStore(subscribeRail, railSnapshot, () => false);
+  // The inline script does not run on soft navigations into /admin, so apply the stored value once on mount.
+  useEffect(() => {
+    try {
+      if (!document.documentElement.hasAttribute("data-sb") && localStorage.getItem(SB_KEY) === "1") {
+        document.documentElement.setAttribute("data-sb", "c");
+        window.dispatchEvent(new Event("admin-sb-change"));
+      }
+    } catch {}
+  }, []);
+  const toggle = useCallback(() => {
+    const next = !railSnapshot();
+    if (next) document.documentElement.setAttribute("data-sb", "c");
+    else document.documentElement.removeAttribute("data-sb");
+    try {
+      localStorage.setItem(SB_KEY, next ? "1" : "0");
+    } catch {}
+    try {
+      document.cookie = `${SB_KEY}=${next ? "1" : "0"}; path=/; max-age=31536000; samesite=lax`;
+    } catch {}
+    window.dispatchEvent(new Event("admin-sb-change"));
+  }, []);
+  return { collapsed, toggle };
 }
 
 export function BrandMark() {
@@ -28,6 +95,35 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
   const pathname = usePathname();
   const current = activeHref(pathname, groups);
   const ref = useRef<HTMLElement>(null);
+  const { collapsed, toggle } = useRailCollapsed();
+  const rawGroups = useSyncExternalStore(subscribeGroups, readGroups, () => "[]");
+  const closedGroups = useMemo(() => parseGroups(rawGroups), [rawGroups]);
+  const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
+  const currentGroup = groups.find((g) => g.items.some((i) => i.href === current))?.label;
+
+  // The group holding the current page is re-opened on load and whenever navigation enters it.
+  useEffect(() => {
+    if (!currentGroup) return;
+    const closed = parseGroups(readGroups());
+    if (closed.includes(currentGroup)) writeGroups(closed.filter((x) => x !== currentGroup));
+  }, [currentGroup]);
+  const toggleGroup = (label: string) => {
+    const closed = parseGroups(readGroups());
+    writeGroups(closed.includes(label) ? closed.filter((x) => x !== label) : [...closed, label]);
+  };
+
+  // Ctrl/Cmd+B toggles the desktop rail (ignored while typing so editor "bold" keeps working).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "b") return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      e.preventDefault();
+      toggle();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [toggle]);
 
   // Mobile drawer: Escape closes, Tab is trapped inside, focus moves in and is restored on close.
   useEffect(() => {
@@ -75,15 +171,15 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
         id="admin-sidebar"
         aria-label="Admin"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-surface transition-transform duration-200",
+          "admin-aside fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-surface transition-transform duration-200",
           open ? "translate-x-0" : "max-lg:invisible max-lg:-translate-x-full",
           "lg:translate-x-0",
         )}
       >
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
-          <Link href="/admin" onClick={onClose} className="flex items-center gap-2.5 rounded-lg">
+        <div className="sb-head flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
+          <Link href="/admin" onClick={onClose} title="Store Admin" className="flex items-center gap-2.5 rounded-lg">
             <BrandMark />
-            <span className="text-[15px] font-semibold tracking-tight text-text">Store Admin</span>
+            <span className="sb-label text-[15px] font-semibold tracking-tight text-text">Store Admin</span>
           </Link>
           <button
             type="button"
@@ -93,13 +189,37 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
           >
             <Icon name="close" />
           </button>
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!collapsed}
+            aria-controls="admin-sidebar"
+            title={`${collapsed ? "Expand" : "Collapse"} sidebar (Ctrl+B)`}
+            className="sb-toggle hidden h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-surface-muted hover:text-text lg:flex"
+          >
+            <Icon name="chevronsLeft" className={cn("h-[18px] w-[18px]", mounted && "transition-transform", collapsed && "rotate-180")} />
+          </button>
         </div>
 
-        <nav aria-label="Admin navigation" className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
-          {groups.map((g) => (
-            <div key={g.label}>
-              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">{g.label}</p>
-              <ul className="space-y-0.5">
+        <nav aria-label="Admin navigation" className="flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-3 py-4">
+          {groups.map((g, gi) => {
+            const isOpen = !closedGroups.includes(g.label);
+            const listId = `sb-group-${gi}`;
+            return (
+            <div key={g.label} className="sb-group">
+              <button
+                type="button"
+                onClick={() => toggleGroup(g.label)}
+                aria-expanded={isOpen}
+                aria-controls={listId}
+                className="sb-group-btn mb-1 flex h-7 w-full items-center justify-between rounded-md px-3 text-[11px] font-semibold uppercase tracking-wider text-muted hover:text-text"
+              >
+                <span>{g.label}</span>
+                <Icon name="chevronDown" className={cn("h-3.5 w-3.5 transition-transform", !isOpen && "-rotate-90")} />
+              </button>
+              <div className="sb-divider mx-2 my-1 hidden border-t border-border" aria-hidden="true" />
+              <ul id={listId} hidden={!isOpen} className="sb-items space-y-0.5">
                 {g.items.map((i) => {
                   const active = i.href === current;
                   return (
@@ -108,6 +228,7 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
                         href={i.href}
                         onClick={onClose}
                         aria-current={active ? "page" : undefined}
+                        title={i.label}
                         className={cn(
                           "group relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
                           active
@@ -117,14 +238,15 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
                       >
                         {active && <span className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r bg-accent" aria-hidden="true" />}
                         <Icon name={i.icon} className={cn("h-[18px] w-[18px] shrink-0", active ? "text-accent" : "text-muted group-hover:text-text")} />
-                        <span className="truncate">{i.label}</span>
+                        <span className="sb-label truncate">{i.label}</span>
                       </Link>
                     </li>
                   );
                 })}
               </ul>
             </div>
-          ))}
+            );
+          })}
         </nav>
 
         <div className="shrink-0 border-t border-border p-3">
@@ -132,10 +254,11 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
             href="/"
             target="_blank"
             rel="noopener"
+            title="View storefront"
             className="flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted transition-colors hover:bg-surface-muted hover:text-text"
           >
             <Icon name="external" />
-            <span>View storefront</span>
+            <span className="sb-label">View storefront</span>
           </Link>
         </div>
       </aside>

@@ -109,3 +109,49 @@ test("public URL allow-list", () => {
   assert.ok(!isOwnPublicUrl(null, env));
   assert.deepEqual(publicUrlPrefixes({}), ["/uploads/"]);
 });
+
+import { mergeStorageEnv } from "./merge";
+import { normalizePathPrefix, validateStorageUrl } from "./endpoint";
+
+test("mergeStorageEnv: saved S3 settings override env and feed the pure helpers", () => {
+  const env = mergeStorageEnv(
+    { BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_abc_x", NODE_ENV: "production" },
+    { bucket: "b", accessKeyId: "k", secretAccessKey: "s", endpoint: "https://acc.r2.cloudflarestorage.com", publicUrl: "https://cdn.x.com", forcePathStyle: true, pathPrefix: "store/" },
+  );
+  assert.equal(resolveDriverName(env), "s3");
+  assert.equal(isConfigured(env), true);
+  assert.equal(s3ConfigFromEnv(env)?.pathPrefix, "store/");
+  assert.ok(isOwnPublicUrl("https://cdn.x.com/a.png", env));
+  assert.ok(!isOwnPublicUrl("https://evil.com/a.png", env));
+});
+
+test("mergeStorageEnv: no saved settings keeps env; blob token path; incomplete S3 ignored", () => {
+  const base = { NODE_ENV: "production", S3_BUCKET: "e", S3_ACCESS_KEY_ID: "k", S3_SECRET_ACCESS_KEY: "s" };
+  assert.equal(mergeStorageEnv(base, null), base);
+  assert.equal(resolveDriverName(mergeStorageEnv({ NODE_ENV: "production" }, { blobToken: "vercel_blob_rw_abc_x" })), "blob");
+  assert.equal(mergeStorageEnv(base, { bucket: "b" }).S3_BUCKET, "e");
+});
+
+test("validateStorageUrl: https only, no creds, no private hosts in production", () => {
+  const prod = { production: true };
+  assert.deepEqual(validateStorageUrl("https://a.r2.cloudflarestorage.com/", prod), { ok: true, value: "https://a.r2.cloudflarestorage.com" });
+  assert.equal(validateStorageUrl("http://example.com", prod).ok, false);
+  assert.equal(validateStorageUrl("https://u:p@example.com", prod).ok, false);
+  assert.equal(validateStorageUrl("https://169.254.169.254", prod).ok, false);
+  assert.equal(validateStorageUrl("https://10.0.0.5", prod).ok, false);
+  assert.equal(validateStorageUrl("https://localhost:9000", prod).ok, false);
+  assert.equal(validateStorageUrl("ftp://example.com", prod).ok, false);
+});
+
+test("validateStorageUrl: http localhost allowed only outside production", () => {
+  assert.equal(validateStorageUrl("http://localhost:9000", { production: false }).ok, true);
+  assert.equal(validateStorageUrl("http://127.0.0.1:9000", { production: false }).ok, true);
+  assert.equal(validateStorageUrl("http://example.com", { production: false }).ok, false);
+  assert.equal(validateStorageUrl("http://localhost:9000", { production: true }).ok, false);
+});
+
+test("normalizePathPrefix", () => {
+  assert.deepEqual(normalizePathPrefix(" /store/media/ "), { ok: true, value: "store/media/" });
+  assert.deepEqual(normalizePathPrefix(""), { ok: true, value: "" });
+  assert.equal(normalizePathPrefix("a/../b").ok, false);
+});

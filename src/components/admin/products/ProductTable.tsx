@@ -25,8 +25,8 @@ export type ProductRowDTO = {
   variants: { id: string; sku: string; pricePaise: number; stock: number }[];
 };
 
-const statusTone = (s: string): BadgeTone => (s === "ACTIVE" ? "success" : s === "ARCHIVED" ? "warning" : "neutral");
 const stockTone: Record<string, BadgeTone> = { out: "danger", low: "warning", ok: "success" };
+const stockText: Record<string, string> = { out: "text-danger", low: "text-warning", ok: "text-muted" };
 
 function SortTh({ label, sort, params, className }: { label: string; sort: ProductSort; params: ListParams; className?: string }) {
   const active = params.sort === sort;
@@ -90,7 +90,28 @@ export function ProductTable({ rows, total, params, collections, canWrite }: {
           <button type="button" className="text-accent underline" onClick={() => setAllMatching(true)}>Select all {total} matching (max 500 per action)</button>
         </p>
       )}
-      <TableWrap>
+      <ul className="space-y-2 md:hidden">
+        {rows.map((p) => {
+          const stock = p.variants.reduce((n, v) => n + v.stock, 0);
+          const lv = stockLevel(stock);
+          const prices = p.variants.map((v) => v.pricePaise);
+          return (
+            <li key={p.id} className="flex gap-3 rounded-xl border border-border bg-surface p-3">
+              {canWrite && <input type="checkbox" aria-label={`Select ${p.title}`} className="mt-1 accent-[var(--accent)]" checked={sel.has(p.id)} onChange={() => toggle(p.id)} />}
+              {p.thumb ? <img src={p.thumb} alt={p.thumbAlt} loading="lazy" className="h-14 w-14 rounded-lg border border-border object-cover" /> : <div className="h-14 w-14 rounded-lg border border-dashed border-border" />}
+              <div className="min-w-0 flex-1">
+                <Link href={`/admin/products/${p.id}`} className="block truncate font-medium">{p.title}</Link>
+                <div className="text-xs text-muted">{p.status.charAt(0) + p.status.slice(1).toLowerCase()}{p.vendor ? ` · ${p.vendor}` : ""}</div>
+                <div className="mt-1 flex items-center justify-between text-sm">
+                  <span className="tabular-nums">{prices.length ? `₹${paiseToRupees(Math.min(...prices))}${Math.max(...prices) > Math.min(...prices) ? "+" : ""}` : "-"}</span>
+                  <span className={cn("text-xs", stockText[lv])}>{stock} in stock</span>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <TableWrap className="hidden md:block">
         <Table>
           <THead>
             <Tr className="hover:bg-transparent">
@@ -98,9 +119,9 @@ export function ProductTable({ rows, total, params, collections, canWrite }: {
               <Th className="w-14"><span className="sr-only">Image</span></Th>
               <SortTh label="Product" sort="title" params={params} />
               <SortTh label="Status" sort="status" params={params} />
+              <Th className="text-right">Variants</Th>
               <SortTh label="Inventory" sort="stock" params={params} className="text-right" />
               <SortTh label="Price" sort="price" params={params} className="text-right" />
-              <SortTh label="Vendor" sort="vendor" params={params} />
               <Th>Tags</Th>
               <SortTh label="Updated" sort="updated" params={params} />
             </Tr>
@@ -116,21 +137,33 @@ export function ProductTable({ rows, total, params, collections, canWrite }: {
               const stock = single ? (ov.stock ?? single.stock) : sum;
               const level = stockLevel(stock);
               return (
-                <Tr key={p.id} className={cn(sel.has(p.id) && "bg-accent/5")}>
+                <Tr key={p.id} className={cn("group", sel.has(p.id) && "bg-accent/5")}>
                   {canWrite && <Td><input type="checkbox" aria-label={`Select ${p.title}`} className="accent-[var(--accent)]" checked={sel.has(p.id)} onChange={() => toggle(p.id)} /></Td>}
                   <Td>
-                    {p.thumb ? <img src={p.thumb} alt={p.thumbAlt} loading="lazy" className="h-10 w-10 rounded-md border border-border object-cover" /> : <div className="flex h-10 w-10 items-center justify-center rounded-md border border-dashed border-border text-[10px] text-muted" title="No image">none</div>}
+                    {p.thumb ? <img src={p.thumb} alt={p.thumbAlt} loading="lazy" className="h-11 w-11 rounded-lg border border-border object-cover" /> : <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-dashed border-border text-[10px] text-muted" title="No image">none</div>}
                   </Td>
                   <Td className="min-w-56">
-                    <Link href={`/admin/products/${p.id}`} className="font-medium text-text hover:text-accent hover:underline">{p.title}</Link>
-                    <div className="text-xs text-muted">{p.variants.length > 1 ? `${p.variants.length} variants` : single?.sku}{p.productType ? ` - ${p.productType}` : ""}</div>
+                    <div className="flex items-center gap-2">
+                      <Link href={`/admin/products/${p.id}`} className="font-medium text-text hover:text-accent hover:underline">{p.title}</Link>
+                      <span className="flex gap-2 text-xs opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                        <Link href={`/admin/products/${p.id}`} className="text-accent hover:underline">Edit</Link>
+                        <Link href={`/products/${p.slug}`} target="_blank" className="text-muted hover:text-text hover:underline">View</Link>
+                      </span>
+                    </div>
+                    <div className="text-xs text-muted">{single?.sku ?? `${p.variants.length} variants`}{p.productType ? ` · ${p.productType}` : ""}{p.vendor ? ` · ${p.vendor}` : ""}</div>
                   </Td>
-                  <Td><Badge tone={statusTone(p.status)}>{p.status.charAt(0) + p.status.slice(1).toLowerCase()}</Badge></Td>
+                  <Td>
+                    <span className="inline-flex items-center gap-1.5 text-xs">
+                      <span aria-hidden="true" className={cn("h-2 w-2 rounded-full", p.status === "ACTIVE" ? "bg-success" : p.status === "ARCHIVED" ? "bg-warning" : "bg-muted")} />
+                      {p.status.charAt(0) + p.status.slice(1).toLowerCase()}
+                    </span>
+                  </Td>
+                  <Td className="text-right tabular-nums text-muted">{p.variants.length}</Td>
                   <Td className="text-right">
                     {single && canWrite ? (
                       <div className="flex items-center justify-end gap-2">
                         <QuickCell variantId={single.id} kind="stock" value={stock} onSaved={(v) => setOverride((o) => ({ ...o, [p.id]: { ...o[p.id], stock: v } }))} />
-                        <Badge tone={stockTone[level]}>{level === "out" ? "Out" : level === "low" ? "Low" : "OK"}</Badge>
+                        <span className={cn("text-xs font-medium", stockText[level])}>{level === "out" ? "Out" : level === "low" ? "Low" : ""}</span>
                       </div>
                     ) : (
                       <Badge tone={stockTone[level]}>{stock} in stock</Badge>
@@ -143,14 +176,13 @@ export function ProductTable({ rows, total, params, collections, canWrite }: {
                       `₹${paiseToRupees(min)}${max > min ? ` - ₹${paiseToRupees(max)}` : ""}`
                     ) : "-"}
                   </Td>
-                  <Td className="text-muted">{p.vendor ?? "-"}</Td>
                   <Td className="max-w-40">
                     <div className="flex flex-wrap gap-1">
                       {p.tags.slice(0, 3).map((t) => <span key={t} className="rounded bg-surface-muted px-1.5 py-0.5 text-[11px] text-muted">{t}</span>)}
                       {p.tags.length > 3 && <span className="text-[11px] text-muted">+{p.tags.length - 3}</span>}
                     </div>
                   </Td>
-                  <Td className="whitespace-nowrap text-xs text-muted">{new Date(p.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}{p.imageCount === 0 && <div className="text-warning">No images</div>}</Td>
+                  <Td className="whitespace-nowrap text-xs text-muted">{new Date(p.updatedAt).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })}{p.imageCount === 0 && <div className="text-warning">No images</div>}</Td>
                 </Tr>
               );
             })}

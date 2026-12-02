@@ -318,7 +318,7 @@ export async function removeUserAvatar(_prev: FormState, formData: FormData): Pr
   if ("error" in m) return m.error;
   const key = avatarKeyFromUrl(m.target.image, m.target.id);
   await db.user.update({ where: { id: m.target.id }, data: { image: null } });
-  if (key) await getStorage().delete(key).catch(() => {});
+  if (key) await getStorage().then((st) => st.delete(key)).catch(() => {});
   await audit(actor.id, "user.avatar_removed", { type: "User", id: m.target.id });
   revalidatePath(`/admin/users/${m.target.id}`);
   revalidatePath("/admin/users");
@@ -356,7 +356,7 @@ export async function deleteUser(_prev: FormState, formData: FormData): Promise<
     return fail(e instanceof Blocked ? e.message : "Could not delete the user. Deactivate instead.");
   }
   const key = avatarKeyFromUrl(target.image, target.id);
-  if (key) await getStorage().delete(key).catch(() => {});
+  if (key) await getStorage().then((st) => st.delete(key)).catch(() => {});
   await audit(actor.id, "user.deleted", { type: "User", id: target.id }, { roles: target.roleNames });
   revalidatePath("/admin/users");
   return { ok: true, message: "User deleted." };

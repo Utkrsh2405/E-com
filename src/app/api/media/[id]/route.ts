@@ -53,7 +53,7 @@ export async function DELETE(req: Request, { params }: Ctx) {
   if (used > 0 && new URL(req.url).searchParams.get("force") !== "1")
     return NextResponse.json({ error: `Used by ${used} product(s)`, usedBy: used }, { status: 409 });
   await db.mediaAsset.delete({ where: { id } });
-  await getStorage().delete(asset.key).catch(() => {});
+  await getStorage().then((s) => s.delete(asset.key)).catch(() => {});
   await audit(g.user.id, "media.delete", { type: "MediaAsset", id }, { key: asset.key, usedBy: used });
   revalidatePath("/admin/media");
   return NextResponse.json({ ok: true });

@@ -79,6 +79,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/settings/ids", label: "IDs generator", icon: "code", permission: "settings:manage", description: "SKU and product ID rules" },
       { href: "/admin/settings/api-keys", label: "API keys", icon: "key", permission: "api-keys:manage", description: "Keys for the public API" },
       { href: "/admin/settings/ads", label: "Ads", icon: "megaphone", permission: "integrations:manage", description: "Ad and tracking pixels" },
+      { href: "/admin/settings/storage", label: "Storage", icon: "image", permission: "integrations:manage", description: "Connect an image bucket (S3, R2, Blob)" },
       { href: "/admin/settings/ai", label: "AI", icon: "cpu", permission: "integrations:manage", description: "AI provider settings" },
       { href: "/admin/plugins", label: "Plugins", icon: "plug", permission: "plugins:manage", description: "Extend your store" },
       { href: "/admin/webhooks", label: "Webhooks", icon: "webhook", permission: "integrations:manage", description: "Event notifications" },

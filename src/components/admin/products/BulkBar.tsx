@@ -70,9 +70,10 @@ export function BulkBar({ ids, allMatching, total, filter, collections, onDone, 
   const needsText = op === "addTags" || op === "removeTags" || op === "vendor" || op === "productType";
   const needsCol = op === "addToCollection" || op === "removeFromCollection";
   return (
-    <div className="sticky top-0 z-10 mb-3 space-y-2 rounded-lg border border-accent/40 bg-surface p-3 shadow-sm" role="region" aria-label="Bulk actions">
+    <div className="sticky top-2 z-20 mb-3 space-y-2 rounded-xl border border-accent/40 bg-surface p-3 shadow-lg motion-safe:animate-[bulk-in_.18s_ease-out]" role="region" aria-label="Bulk actions">
+      <style>{"@keyframes bulk-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}"}</style>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium">{count} selected</span>
+        <span className="rounded-full bg-accent-soft px-2.5 py-1 text-sm font-medium">{count} selected</span>
         <Select aria-label="Bulk action" value={op} onChange={(e) => { setOp(e.target.value as Op); setText(""); }} className="h-9 w-56">
           {LABELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </Select>

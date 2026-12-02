@@ -3,7 +3,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/guard";
 import { limitBy } from "@/lib/rate-limit";
-import { getStorage, isOwnPublicUrl, isStorageNotConfigured, STORAGE_SETUP_MESSAGE, type StorageDriver } from "@/lib/media";
+import { getStorage, isOwnPublicUrlRuntime, isStorageNotConfigured, STORAGE_SETUP_MESSAGE, type StorageDriver } from "@/lib/media";
 import { AVATAR_MAX_BYTES, avatarKeyFromUrl, newAvatarKey, sniffImageType } from "@/lib/users/avatar";
 
 const json = (body: Record<string, unknown>, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
 
   let storage: StorageDriver;
   try {
-    storage = getStorage();
+    storage = await getStorage();
   } catch (e) {
     if (isStorageNotConfigured(e)) return json({ error: STORAGE_SETUP_MESSAGE, code: "StorageNotConfigured" }, 503);
     throw e;
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     return json({ error: "Could not store the image. Try again." }, 502);
   }
   await db.user.update({ where: { id: user.id }, data: { image: url } });
-  const oldKey = isOwnPublicUrl(user.image) ? avatarKeyFromUrl(user.image, user.id) : null;
+  const oldKey = (await isOwnPublicUrlRuntime(user.image)) ? avatarKeyFromUrl(user.image, user.id) : null;
   if (oldKey && oldKey !== key) await storage.delete(oldKey).catch(() => {});
   await audit(user.id, "account.avatar_changed", { type: "User", id: user.id }).catch(() => {});
   return json({ ok: true, url });
@@ -79,9 +79,9 @@ export async function DELETE(req: Request) {
   const user = await currentUser();
   if (!user) return json({ error: "Not signed in" }, 401);
   if (!(await limitBy("avatar:user", user.id, 10, 600))) return json({ error: "Too many requests." }, 429);
-  const oldKey = isOwnPublicUrl(user.image) ? avatarKeyFromUrl(user.image, user.id) : null;
+  const oldKey = (await isOwnPublicUrlRuntime(user.image)) ? avatarKeyFromUrl(user.image, user.id) : null;
   await db.user.update({ where: { id: user.id }, data: { image: null } });
-  if (oldKey) await Promise.resolve().then(() => getStorage().delete(oldKey)).catch(() => {});
+  if (oldKey) await Promise.resolve().then(() => getStorage().then((s) => s.delete(oldKey))).catch(() => {});
   await audit(user.id, "account.avatar_removed", { type: "User", id: user.id }).catch(() => {});
   return json({ ok: true });
 }

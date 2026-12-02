@@ -6,7 +6,7 @@ export interface StorageDriver {
   url(key: string): string;
 }
 
-export const STORAGE_SETUP_MESSAGE = "File storage is not set up. Add a Vercel Blob store or S3 bucket - see DEPLOY.md";
+export const STORAGE_SETUP_MESSAGE = "File storage is not set up. Add your bucket details in Admin > Settings > Storage (or set env vars) - see DEPLOY.md";
 
 /** Thrown when no storage backend is configured in production. Routes translate it to HTTP 503. */
 export class StorageNotConfigured extends Error {
@@ -19,7 +19,7 @@ export class StorageNotConfigured extends Error {
 
 /** Remote storage call failed. Message never contains credentials. */
 export class StorageError extends Error {
-  constructor(message: string) {
+  constructor(message: string, readonly status?: number) {
     super(message);
     this.name = "StorageError";
   }
