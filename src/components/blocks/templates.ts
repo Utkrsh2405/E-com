@@ -242,6 +242,52 @@ export const TEMPLATES: SectionTemplate[] = [
       ),
     ],
   },
+  {
+    id: "social-proof",
+    name: "Social proof",
+    description: "Key numbers, a review slider and a row of brand logos.",
+    category: "Content",
+    build: () => [
+      n("StatsCounters", { heading: "Trusted by thousands" }),
+      n("TestimonialSlider", {}),
+      n("LogoCloud", { heading: "As seen in" }),
+    ],
+  },
+  {
+    id: "pricing-page",
+    name: "Pricing page",
+    description: "Pricing plans, a comparison table and common questions.",
+    category: "Commerce",
+    build: () => [
+      n("PricingTable", { heading: "Simple pricing", subheading: "Pick the plan that fits you." }),
+      n("ComparisonTable", { heading: "How we compare" }),
+      n("Accordion", { heading: "Good to know", openFirst: true }),
+    ],
+  },
+  {
+    id: "sale-launch",
+    name: "Sale launch",
+    description: "Countdown, discount code, a featured product and trust icons.",
+    category: "Commerce",
+    build: () => [
+      n("CountdownTimer", { heading: "Sale ends in", subheading: "Do not miss our biggest offer of the season." }),
+      n("CouponBanner", {}),
+      n("ProductSpotlight", { badge: "Best seller", cta: { label: "Shop now", href: "/products" } }),
+      n("TrustBadges", {}),
+    ],
+  },
+  {
+    id: "about-story",
+    name: "About us story",
+    description: "Video with text, how-it-works steps, the team and a contact map.",
+    category: "Content",
+    build: () => [
+      n("VideoTextSplit", { heading: "Our story" }),
+      n("Timeline", { heading: "How it works" }),
+      n("TeamMembers", { heading: "Meet the team" }),
+      n("ContactMap", {}),
+    ],
+  },
 ];
 
 export function getTemplate(id: string): SectionTemplate | undefined {

@@ -21,7 +21,7 @@ import { useSelection } from "@/components/admin/page-editor/useSelection";
 import { withStyle, type CollectionOption } from "@/components/admin/page-editor/util";
 import { blockIssues } from "@/components/admin/page-editor/validate";
 import { Button, cn } from "@/components/ui";
-import { AddPanel, AddSectionGallery, BlockPicker, ConfirmDialog, HelpDrawer, HistoryDrawer, Inspector, LayersPanel, PageSettingsPanel, PresetsPanel, PublishPanel, StarterChooser, ThemePanel, Tour, preload } from "@/components/admin/page-editor/lazy";
+import { AddPanel, AddSectionGallery, BlockPicker, ConfirmDialog, SectionDesigner, HelpDrawer, HistoryDrawer, Inspector, LayersPanel, PageSettingsPanel, PresetsPanel, PublishPanel, StarterChooser, ThemePanel, Tour, preload } from "@/components/admin/page-editor/lazy";
 import { niceName } from "@/components/admin/page-editor/simple/outline";
 import { SectionsOutline } from "@/components/admin/page-editor/simple/SectionsOutline";
 import { useInsertFlash } from "@/components/admin/page-editor/canvas/useInsertFlash";
@@ -83,6 +83,8 @@ export function PageEditor({ id, type, slug, isPublished, hasDraft, initialBlock
   const [panel, setPanel] = useState<RightPanel>(null);
   const [preview, setPreview] = useState(false);
   const [pickerAt, setPickerAt] = useState<DropSpot | null>(null);
+  /** Section designer dialog; `spot` is where "Insert into page" lands (undefined = default position). */
+  const [designerAt, setDesignerAt] = useState<{ spot?: DropSpot } | null>(null);
   const [products, setProducts] = useState<Record<string, ProductCardData[]>>({});
   const [theme, setTheme] = useState<ThemeSettings>(initialTheme);
   const [savedTheme, setSavedTheme] = useState<ThemeSettings>(initialTheme);
@@ -545,7 +547,7 @@ export function PageEditor({ id, type, slug, isPublished, hasDraft, initialBlock
                 {leftTab === "layers" ? (
                   <LayersPanel tree={blocks} sel={sel} errors={errorCounts} flags={flags} ops={ops} onAdd={() => setLeftTab("add")} onRename={rename} />
                 ) : (
-                  <AddPanel disabled={disabledTypes} canEditCode={canEditCode} onPickType={pickType} onPickTemplate={pickTemplate} />
+                  <AddPanel disabled={disabledTypes} canEditCode={canEditCode} onPickType={pickType} onPickTemplate={pickTemplate} onDesign={() => setDesignerAt({})} />
                 )}
               </div>
             </aside>
@@ -648,7 +650,7 @@ export function PageEditor({ id, type, slug, isPublished, hasDraft, initialBlock
         </div>
       </div>
       {pickerAt && simple && (
-        <AddSectionGallery disabled={disabledTypes} onPick={(t) => ops.addType(t, pickerAt)} onClose={() => setPickerAt(null)} heading={pickerAt.parentId ? "Add inside this section" : "Add a section"} hint={addHint} />
+        <AddSectionGallery disabled={disabledTypes} onPick={(t) => ops.addType(t, pickerAt)} onClose={() => setPickerAt(null)} heading={pickerAt.parentId ? "Add inside this section" : "Add a section"} hint={addHint} onDesign={() => setDesignerAt({ spot: pickerAt })} />
       )}
       {pickerAt && !simple && (
         <BlockPicker
@@ -657,9 +659,11 @@ export function PageEditor({ id, type, slug, isPublished, hasDraft, initialBlock
           heading={pickerAt.parentId ? "Add a block inside this section" : "Add a block here"}
           onPickType={(t) => ops.addType(t, pickerAt)}
           onPickTemplate={(b, n) => ops.insertTemplate(b, n, pickerAt)}
+          onDesign={() => setDesignerAt({ spot: pickerAt })}
           onClose={() => setPickerAt(null)}
         />
       )}
+      {designerAt && <SectionDesigner canEditCode={canEditCode} onInsert={(b, n) => ops.insertTemplate(b, n, designerAt.spot)} onClose={() => setDesignerAt(null)} />}
       {panel === "theme" && <ThemePanel initial={theme} onClose={closePanel} onPreview={setTheme} onSaved={themeSaved} onToast={onToast} />}
       {panel === "settings" && <PageSettingsPanel pageId={id} onClose={closePanel} onToast={onToast} />}
       {publishOpen && (

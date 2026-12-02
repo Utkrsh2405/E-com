@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
     // Keeps Turbopack's persistent dev cache from growing without bound (it had reached 3 GB, which slows startup).
     turbopackGc: { rootTtlMs: 24 * 60 * 60 * 1000 },
   },
+  async rewrites() {
+    // Google Search Console HTML-file verification: /google<hex>.html is served by a route handler that validates the name.
+    return [{ source: "/:file(google[0-9a-f]{8,32}\\.html)", destination: "/api/gsc-verify/:file" }];
+  },
   async headers() {
     const isProd = process.env.NODE_ENV === "production";
     return [

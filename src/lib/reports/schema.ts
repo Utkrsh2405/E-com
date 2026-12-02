@@ -1,5 +1,8 @@
 import { z } from "zod";
 import {
+  CHART_TYPES,
+  isChartType,
+  type ChartType,
   DEFAULT_LIMIT,
   MAX_DIMENSIONS,
   MAX_LIMIT,
@@ -29,6 +32,7 @@ export const definitionSchema = z
     dimensions: z.array(z.string()).max(MAX_DIMENSIONS, `At most ${MAX_DIMENSIONS} dimensions`).default([]),
     filters: filtersSchema.default({ excludeCancelled: true, paymentMethods: [], collectionSlugs: [], utmSources: [] }),
     limit: z.number().int().min(1).max(MAX_LIMIT).default(DEFAULT_LIMIT),
+    chart: z.enum(CHART_TYPES).optional(),
     /** Optional rolling window (days). When set, dateRange is recomputed relative to today on load. */
     preset: z
       .number()
@@ -62,6 +66,7 @@ export interface ReportDefinition {
   dimensions: DimensionId[];
   filters: z.infer<typeof filtersSchema>;
   limit: number;
+  chart?: ChartType;
   preset?: number | null;
 }
 
@@ -112,6 +117,7 @@ export function definitionFromParams(src: ParamSource): ParseResult {
       utmSources: csv(str(src.get("utmSources"))),
     },
     limit: Number(str(src.get("limit")) || DEFAULT_LIMIT),
+    chart: isChartType(str(src.get("chart"))) ? str(src.get("chart")) : undefined,
     preset,
   });
 }

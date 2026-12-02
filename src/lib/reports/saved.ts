@@ -15,7 +15,7 @@ export interface SavedRow {
 
 export function definitionToSaved(def: ReportDefinition) {
   return {
-    filters: { dateRange: def.dateRange, preset: def.preset ?? null, filters: def.filters, limit: def.limit },
+    filters: { dateRange: def.dateRange, preset: def.preset ?? null, filters: def.filters, limit: def.limit, chart: def.chart ?? "auto" },
     metrics: def.metrics,
     dimensions: def.dimensions,
   };
@@ -35,6 +35,7 @@ export function savedToDefinitionInput(
     dimensions: row.dimensions,
     filters: f.filters ?? undefined,
     limit: f.limit ?? undefined,
+    chart: typeof f.chart === "string" ? f.chart : undefined,
     preset,
   };
 }

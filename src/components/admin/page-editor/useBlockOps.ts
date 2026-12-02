@@ -82,13 +82,23 @@ export function useBlockOps({ getTree, commit, undo, sel, canEditCode, isLocked,
   }, [getTree]);
 
   const insertBlocks = useCallback(
-    (blocks: Block[], spot?: DropSpot, label = "block") => {
+    (blocks: Block[], spot?: DropSpot, label = "block"): boolean => {
       const spots = spot ? [spot, { parentId: null, index: getTree().length }] : defaultSpots();
       const r = tryChain(spots, { kind: "insert", blocks });
-      if (!r.ok) return fail(r.error);
-      if (!argsRef.current.canEditCode && codeCount(r.res.tree) > codeCount(getTree())) return fail("Custom code needs the pages:code permission");
-      if (codeCount(r.res.tree) > MAX_CUSTOM_CODE_BLOCKS) return fail(`At most ${MAX_CUSTOM_CODE_BLOCKS} Custom code blocks per page`);
+      if (!r.ok) {
+        fail(r.error);
+        return false;
+      }
+      if (!argsRef.current.canEditCode && codeCount(r.res.tree) > codeCount(getTree())) {
+        fail("Custom code needs the pages:code permission");
+        return false;
+      }
+      if (codeCount(r.res.tree) > MAX_CUSTOM_CODE_BLOCKS) {
+        fail(`At most ${MAX_CUSTOM_CODE_BLOCKS} Custom code blocks per page`);
+        return false;
+      }
       land(r.res.tree, r.res.ids.slice(0, 1), `Added ${label}`);
+      return true;
     },
     [defaultSpots, tryChain, fail, land, getTree],
   );
@@ -105,11 +115,14 @@ export function useBlockOps({ getTree, commit, undo, sel, canEditCode, isLocked,
   );
 
   const insertTemplate = useCallback(
-    (blocks: Block[], name: string, spot?: DropSpot) => {
+    (blocks: Block[], name: string, spot?: DropSpot): boolean => {
       const s = sanitizeBlocks(blocks, argsRef.current.canEditCode);
-      if (!s.ok) return fail(s.error);
+      if (!s.ok) {
+        fail(s.error);
+        return false;
+      }
       if (s.strippedCode) push({ kind: "info", text: "Custom code was left out (needs the pages:code permission)" });
-      insertBlocks(s.blocks, spot, name);
+      return insertBlocks(s.blocks, spot, name);
     },
     [insertBlocks, fail, push],
   );

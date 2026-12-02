@@ -14,7 +14,7 @@ import { loadPaymentAdapter } from "@/lib/orders/registry-helpers";
 import { checkoutSchema, normalizePhone, parseUtm, quoteSchema } from "./schema";
 import { emitOrderCreated } from "@/lib/events/emitters";
 import { onOrderConfirmed } from "@/lib/tracking/order-events";
-import { successPath } from "./token";
+import { ORDER_COOKIE_NAME, ORDER_COOKIE_TTL_SECONDS, signOrderCookie, successCleanPath, successPath } from "./token";
 import { clientIp, limitBy } from "@/lib/rate-limit";
 import { priceCheckout } from "./pricing";
 import { isRealMarket, lookupPincode, redeemDiscountsTx, redeemGiftCardTx } from "./deps";
@@ -36,6 +36,21 @@ async function baseUrl(): Promise<string> {
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   return `${proto}://${host}`;
+}
+
+/**
+ * Lets the buyer open the confirmation page for THIS order. Set inside the Server Action so it is already present when
+ * Next renders the redirect target in the same request (going through /checkout/confirm?t= first would render the success
+ * page before the browser has received that route's Set-Cookie, and the page would show a 404 right after a successful order).
+ */
+async function grantOrderAccess(orderId: string): Promise<void> {
+  (await cookies()).set(ORDER_COOKIE_NAME, signOrderCookie(orderId), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: successCleanPath(orderId),
+    maxAge: ORDER_COOKIE_TTL_SECONDS,
+  });
 }
 
 const codBaseCapPaise = () => Number(process.env.COD_MAX_PAISE ?? 5_000_000); // default INR 50,000
@@ -319,7 +334,8 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   if (isCod || free) {
     onOrderConfirmed(order.id, { fromBuyerRequest: true, allowPending: true });
     await clearCart();
-    redirect(successPath(order.id));
+    await grantOrderAccess(order.id);
+    redirect(successCleanPath(order.id));
   }
 
   // Online payment: provider call happens outside the DB transaction; amount + currency are the MARKET ones.
@@ -361,7 +377,8 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       },
     };
   }
-  redirect(successPath(order.id));
+  await grantOrderAccess(order.id);
+  redirect(successCleanPath(order.id));
 }
 
 // ───────────── India pincode auto-fill ─────────────

@@ -22,6 +22,8 @@ type Props = {
   initialTab?: PickerTab;
   /** Compact single-column layout for the sidebar. */
   compact?: boolean;
+  /** Opens the drag-and-drop section designer. */
+  onDesign?: () => void;
 };
 
 const TABS: { id: PickerTab; label: string }[] = [
@@ -70,7 +72,7 @@ const Chips = ({ items, value, onChange, label }: { items: string[]; value: stri
 );
 
 /** Tabs (Blocks | Templates | Saved) shared by the sidebar "Add" panel and the insert-here dialog. */
-export function PickerBody({ disabled, canEditCode, draggable, onPickType, onPickTemplate, initialTab = "blocks", compact }: Props) {
+export function PickerBody({ disabled, canEditCode, draggable, onPickType, onPickTemplate, initialTab = "blocks", compact, onDesign }: Props) {
   const [tab, setTab] = useState<PickerTab>(initialTab);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
@@ -101,6 +103,18 @@ export function PickerBody({ disabled, canEditCode, draggable, onPickType, onPic
 
   return (
     <div className="flex h-full min-h-0 flex-col">
+      {onDesign && (
+        <div className="border-b border-border p-3">
+          <button
+            type="button"
+            onClick={onDesign}
+            className="flex w-full items-center gap-2 rounded-lg border-2 border-dashed border-accent bg-accent-soft/40 px-3 py-2 text-left text-sm font-semibold text-text hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <Icon name="plus" className="h-4 w-4 shrink-0 text-accent" />
+            Design your own section
+          </button>
+        </div>
+      )}
       <div role="tablist" aria-label="Add" className="flex border-b border-border">
         {TABS.map((t) => (
           <button

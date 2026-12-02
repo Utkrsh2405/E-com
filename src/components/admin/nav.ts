@@ -74,6 +74,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/settings/email", label: "Email", icon: "mail", permission: "integrations:manage", description: "Email provider for codes and notifications" },
       { href: "/admin/settings/auth", label: "Sign-in", icon: "key", permission: "integrations:manage", description: "Google, Facebook, email code and password login" },
       { href: "/admin/settings/analytics", label: "Analytics", icon: "chart", permission: "integrations:manage", description: "Google Analytics, Meta Pixel and Microsoft Clarity" },
+      { href: "/admin/settings/search-console", label: "Search Console", icon: "search", permission: "integrations:manage", description: "Verify your site with Google Search Console" },
       { href: "/admin/settings/notifications", label: "Notifications", icon: "mail", permission: "settings:manage", description: "Notification email templates" },
       { href: "/admin/settings/ids", label: "IDs generator", icon: "code", permission: "settings:manage", description: "SKU and product ID rules" },
       { href: "/admin/settings/api-keys", label: "API keys", icon: "key", permission: "api-keys:manage", description: "Keys for the public API" },

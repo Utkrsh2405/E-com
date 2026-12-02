@@ -9,6 +9,8 @@ import { CustomCode as CustomCodeFrame } from "./custom-code";
 import { FEATURE_ICONS, FeatureIconSvg } from "./icons";
 import { Markdown } from "./markdown";
 import { ButtonBlock, Divider, Heading, ImageBlock, Section, TextBlock, VideoBlock } from "./new-blocks";
+import { AccordionBlock, BenefitsStrip, BlogPostsGrid, ComparisonTable, ContactMap, LogoCloud, NewsletterSignup, PricingTable, ProductSpotlight, StatsCounters, TeamMembers, Timeline, TrustBadges, VideoTextSplit } from "./more-blocks";
+import { BeforeAfter, CountdownTimer, CouponBanner, ImageHotspots, MarqueeTicker, SocialFeed, TabsBlock, TestimonialSlider } from "./advanced-blocks";
 import { optionalUrlField, parseVideoUrl, safeHref } from "./safe";
 import {
   ASPECT_CSS,
@@ -876,6 +878,29 @@ export const BLOCK_REGISTRY: Record<string, BlockDef<never>> = {
   Button: ButtonBlock,
   Divider,
   Video: VideoBlock,
+  // advanced sections
+  StatsCounters,
+  PricingTable,
+  LogoCloud,
+  TeamMembers,
+  Timeline,
+  ComparisonTable,
+  NewsletterSignup,
+  Accordion: AccordionBlock,
+  ProductSpotlight,
+  BlogPostsGrid,
+  ContactMap,
+  VideoTextSplit,
+  TrustBadges,
+  BenefitsStrip,
+  CountdownTimer,
+  MarqueeTicker,
+  Tabs: TabsBlock,
+  BeforeAfter,
+  ImageHotspots,
+  SocialFeed,
+  TestimonialSlider,
+  CouponBanner,
 } as unknown as Record<string, BlockDef<never>>;
 
 export const BLOCK_TYPES = Object.keys(BLOCK_REGISTRY);

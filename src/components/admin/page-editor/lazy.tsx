@@ -17,6 +17,7 @@ const loadLayers = () => import("@/components/admin/page-editor/LayersPanel").th
 const loadBlockPicker = () => import("@/components/admin/page-editor/BlockPicker").then((m) => m.BlockPicker);
 const loadAddPanel = () => import("@/components/admin/page-editor/BlockPicker").then((m) => m.AddPanel);
 const loadGallery = () => import("@/components/admin/page-editor/simple/AddSectionGallery").then((m) => m.AddSectionGallery);
+const loadDesigner = () => import("@/components/admin/page-editor/designer/SectionDesigner").then((m) => m.SectionDesigner);
 const loadTheme = () => import("@/components/admin/page-editor/ThemePanel").then((m) => m.ThemePanel);
 const loadSettings = () => import("@/components/admin/page-editor/PageSettingsPanel").then((m) => m.PageSettingsPanel);
 const loadPresets = () => import("@/components/admin/page-editor/simple/PresetsPanel").then((m) => m.PresetsPanel);
@@ -32,6 +33,7 @@ export const LayersPanel = dynamic(loadLayers, { loading: () => <PanelSkeleton /
 export const BlockPicker = dynamic(loadBlockPicker, { loading: Nothing });
 export const AddPanel = dynamic(loadAddPanel, { loading: () => <PanelSkeleton /> });
 export const AddSectionGallery = dynamic(loadGallery, { loading: Nothing });
+export const SectionDesigner = dynamic(loadDesigner, { loading: Nothing });
 export const ThemePanel = dynamic(loadTheme, { loading: Nothing });
 export const PageSettingsPanel = dynamic(loadSettings, { loading: Nothing });
 export const PresetsPanel = dynamic(loadPresets, { loading: () => <PanelSkeleton /> });
@@ -49,6 +51,7 @@ export const preload = {
   picker: () => {
     void loadBlockPicker();
     void loadGallery();
+    void loadDesigner();
   },
   theme: () => void loadTheme(),
   settings: () => void loadSettings(),

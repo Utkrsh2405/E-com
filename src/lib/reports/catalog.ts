@@ -6,7 +6,11 @@ export const MAX_DIMENSIONS = 2;
 export const MAX_LIMIT = 1000;
 export const DEFAULT_LIMIT = 100;
 
-export type ValueFormat = "money" | "int" | "text" | "date";
+export type ValueFormat = "money" | "int" | "text" | "date" | "percent" | "decimal";
+
+export const CHART_TYPES = ["auto", "line", "area", "bar", "hbar", "donut"] as const;
+export type ChartType = (typeof CHART_TYPES)[number];
+export const isChartType = (s: unknown): s is ChartType => typeof s === "string" && (CHART_TYPES as readonly string[]).includes(s);
 
 export interface MetricDef {
   label: string;
@@ -44,6 +48,47 @@ export const METRICS = {
     available: true,
   },
   units: { label: "Units", description: "Total quantity sold.", format: "int", available: true },
+  customers: {
+    label: "Customers",
+    description: "Distinct logged-in/known customers who ordered (guest orders without a customer record are not counted).",
+    format: "int",
+    available: true,
+  },
+  avg_unit_price: {
+    label: "Avg selling price",
+    description: "Gross sales divided by units sold.",
+    format: "money",
+    available: true,
+  },
+  units_per_order: {
+    label: "Units per order",
+    description: "Units divided by distinct orders.",
+    format: "decimal",
+    available: true,
+  },
+  sku_count: { label: "Distinct SKUs", description: "Number of different SKUs sold.", format: "int", available: true },
+  fulfilled_orders: { label: "Fulfilled orders", description: "Orders with status FULFILLED.", format: "int", available: true },
+  pending_orders: { label: "Pending orders", description: "Orders with status PENDING or PAID (not yet fulfilled).", format: "int", available: true },
+  refunded_orders: { label: "Refunded orders", description: "Orders with status REFUNDED.", format: "int", available: true },
+  cancelled_orders: {
+    label: "Cancelled orders",
+    description: "Orders with status CANCELLED. Untick 'Exclude cancelled orders' or this will be zero.",
+    format: "int",
+    available: true,
+  },
+  refund_rate: { label: "Refund rate", description: "Refunded value as a percentage of gross sales.", format: "percent", available: true },
+  profit: {
+    label: "Gross profit",
+    description: "(price - cost) x quantity, only for items whose variant has a cost price set.",
+    format: "money",
+    available: true,
+  },
+  margin: {
+    label: "Gross margin",
+    description: "Profit as a percentage of sales, only over items whose variant has a cost price set.",
+    format: "percent",
+    available: true,
+  },
   aov: {
     label: "Average order value",
     description: "Gross sales divided by distinct orders in the group.",
@@ -81,7 +126,19 @@ export const METRICS = {
 } as const satisfies Record<string, MetricDef>;
 
 export const DIMENSIONS = {
-  date: { label: "Date (day, UTC)", description: "Order creation day." },
+  date: { label: "Day (UTC)", description: "Order creation day." },
+  week: { label: "Week", description: "ISO week of the order (UTC)." },
+  month: { label: "Month", description: "Order creation month (UTC)." },
+  weekday: { label: "Day of week", description: "Mon to Sun (UTC)." },
+  hour: { label: "Hour of day", description: "00-23 (UTC)." },
+  product: { label: "Product", description: "Product title as ordered." },
+  vendor: { label: "Vendor", description: "Product vendor; '(none)' when empty." },
+  product_type: { label: "Product type", description: "Product type; '(none)' when empty." },
+  order_status: { label: "Order status", description: "Current order status." },
+  order_source: { label: "Order source", description: "web, draft or api." },
+  country: { label: "Shipping country", description: "From Order.shippingAddress; '(none)' when absent." },
+  city: { label: "Shipping city", description: "From Order.shippingAddress; '(none)' when absent." },
+  discount_code: { label: "Discount code", description: "First discount code on the order; '(none)' when no code was used." },
   collection: {
     label: "Collection",
     description: "Collection slug. A product in several collections is counted in each (rows can overlap).",
@@ -145,4 +202,8 @@ export function lastDaysRange(n: number, now = new Date()): { from: string; to: 
   return { from, to };
 }
 
-export const RANGE_PRESETS = [7, 30, 90, 365] as const;
+export const RANGE_PRESETS = [1, 7, 14, 30, 60, 90, 180, 365] as const;
+
+/** Dimensions that are time buckets: sorted ascending and plotted as lines/areas. */
+export const TIME_DIMENSIONS: readonly DimensionId[] = ["date", "week", "month", "weekday", "hour"];
+export const isTimeDimension = (d: string): boolean => (TIME_DIMENSIONS as readonly string[]).includes(d);

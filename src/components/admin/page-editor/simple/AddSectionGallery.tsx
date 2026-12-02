@@ -20,6 +20,8 @@ type Props = {
   heading?: string;
   /** Plain-words hint shown under the title, e.g. "It will be added after Big banner." */
   hint?: string;
+  /** Opens the drag-and-drop section designer. */
+  onDesign?: () => void;
 };
 
 function Card({ i, off, onPick, compact }: { i: Item; off?: string; onPick: () => void; compact?: boolean }) {
@@ -41,7 +43,7 @@ function Card({ i, off, onPick, compact }: { i: Item; off?: string; onPick: () =
 }
 
 /** "What do you want to add?" gallery: search, a Popular row, then everything by group. */
-export function AddSectionGallery({ disabled, onPick, onClose, heading = "Add a section", hint }: Props) {
+export function AddSectionGallery({ disabled, onPick, onClose, heading = "Add a section", hint, onDesign }: Props) {
   const [q, setQ] = useState("");
   const items = useMemo(() => {
     const seen = new Set<string>();
@@ -83,6 +85,22 @@ export function AddSectionGallery({ disabled, onPick, onClose, heading = "Add a 
         </label>
       </div>
       <div className="space-y-6 p-4">
+        {onDesign && !searching && (
+          <button
+            type="button"
+            onClick={() => {
+              onDesign();
+              onClose();
+            }}
+            className="flex w-full items-center gap-3 rounded-xl border-2 border-dashed border-accent bg-accent-soft/40 p-4 text-left hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <Ico name="plus" className="h-6 w-6 shrink-0 text-accent" />
+            <span>
+              <span className="block text-base font-semibold text-text">Design your own section</span>
+              <span className="block text-sm text-muted">Drag and drop headings, pictures, buttons and columns to build a section from scratch.</span>
+            </span>
+          </button>
+        )}
         {searching ? (
           results.length ? (
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Search results">

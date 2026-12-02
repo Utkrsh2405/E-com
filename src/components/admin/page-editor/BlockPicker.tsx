@@ -13,6 +13,8 @@ type Common = {
   canEditCode: boolean;
   onPickType: (type: string) => void;
   onPickTemplate: (blocks: Block[], name: string) => void;
+  /** Opens the drag-and-drop section designer. */
+  onDesign?: () => void;
 };
 
 /** Sidebar "Add" panel: blocks, templates and saved sections as click-or-drag sources. */
@@ -52,6 +54,13 @@ export function BlockPicker({ onClose, ...p }: Common & { onClose: () => void; h
               p.onPickTemplate(b, n);
               onClose();
             }}
+            onDesign={
+              p.onDesign &&
+              (() => {
+                p.onDesign?.();
+                onClose();
+              })
+            }
           />
         </div>
       </div>

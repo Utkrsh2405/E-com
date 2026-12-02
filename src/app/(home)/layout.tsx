@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { SiteHeader } from "@/components/nav/SiteHeader";
 import { SiteFooter } from "@/components/nav/SiteFooter";
 import TrackingScripts from "@/components/tracking/tracking-scripts";
+import GscVerification from "@/components/tracking/GscVerification";
 import { ThemeStyle } from "@/components/blocks/ThemeStyle";
 import MarketingHost from "@/components/shop/growth/MarketingHost";
 import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
@@ -11,6 +12,9 @@ export default function HomeGroupLayout({ children }: { children: React.ReactNod
     <>
       <Suspense fallback={null}>
         <TrackingScripts />
+      </Suspense>
+      <Suspense fallback={null}>
+        <GscVerification />
       </Suspense>
       <Suspense fallback={null}>
         <ThemeStyle />

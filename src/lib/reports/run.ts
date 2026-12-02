@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import {
   DIMENSIONS,
   METRICS,
+  isTimeDimension,
   parseIsoDate,
   type DimensionId,
   type MetricId,
@@ -25,10 +26,33 @@ const METRIC_SQL: Record<Exclude<MetricId, "sessions" | "conversion_rate" | "roa
   orders: Prisma.sql`COUNT(DISTINCT o."id")::float8`,
   units: Prisma.sql`COALESCE(SUM(oi."quantity"), 0)::float8`,
   aov: Prisma.sql`COALESCE(ROUND(SUM(${LINE})::numeric / NULLIF(COUNT(DISTINCT o."id"), 0)), 0)::float8`,
+  customers: Prisma.sql`COUNT(DISTINCT o."customerId")::float8`,
+  avg_unit_price: Prisma.sql`COALESCE(ROUND(SUM(${LINE})::numeric / NULLIF(SUM(oi."quantity"), 0)), 0)::float8`,
+  units_per_order: Prisma.sql`COALESCE(SUM(oi."quantity")::numeric / NULLIF(COUNT(DISTINCT o."id"), 0), 0)::float8`,
+  sku_count: Prisma.sql`COUNT(DISTINCT oi."sku")::float8`,
+  fulfilled_orders: Prisma.sql`COUNT(DISTINCT CASE WHEN o."status" = 'FULFILLED' THEN o."id" END)::float8`,
+  pending_orders: Prisma.sql`COUNT(DISTINCT CASE WHEN o."status" IN ('PENDING','PAID') THEN o."id" END)::float8`,
+  refunded_orders: Prisma.sql`COUNT(DISTINCT CASE WHEN o."status" = 'REFUNDED' THEN o."id" END)::float8`,
+  cancelled_orders: Prisma.sql`COUNT(DISTINCT CASE WHEN o."status" = 'CANCELLED' THEN o."id" END)::float8`,
+  refund_rate: Prisma.sql`COALESCE(SUM(${REFUNDED_LINE})::numeric * 100 / NULLIF(SUM(${LINE}), 0), 0)::float8`,
+  profit: Prisma.sql`COALESCE(SUM(CASE WHEN pv."costPaise" IS NOT NULL THEN oi."quantity"::bigint * (oi."pricePaise" - pv."costPaise") END), 0)::float8`,
+  margin: Prisma.sql`COALESCE(SUM(CASE WHEN pv."costPaise" IS NOT NULL THEN oi."quantity"::bigint * (oi."pricePaise" - pv."costPaise") END)::numeric * 100 / NULLIF(SUM(CASE WHEN pv."costPaise" IS NOT NULL THEN ${LINE} END), 0), 0)::float8`,
 };
 
 const DIMENSION_SQL: Record<DimensionId, Prisma.Sql> = {
   date: Prisma.sql`to_char(o."createdAt", 'YYYY-MM-DD')`,
+  week: Prisma.sql`to_char(o."createdAt", 'IYYY-"W"IW')`,
+  month: Prisma.sql`to_char(o."createdAt", 'YYYY-MM')`,
+  weekday: Prisma.sql`to_char(o."createdAt", 'ID-Dy')`,
+  hour: Prisma.sql`to_char(o."createdAt", 'HH24')`,
+  product: Prisma.sql`oi."title"`,
+  vendor: Prisma.sql`COALESCE(NULLIF(p."vendor", ''), '(none)')`,
+  product_type: Prisma.sql`COALESCE(NULLIF(p."productType", ''), '(none)')`,
+  order_status: Prisma.sql`o."status"::text`,
+  order_source: Prisma.sql`o."source"`,
+  country: Prisma.sql`COALESCE(NULLIF(o."shippingAddress"->>'country', ''), '(none)')`,
+  city: Prisma.sql`COALESCE(NULLIF(o."shippingAddress"->>'city', ''), '(none)')`,
+  discount_code: Prisma.sql`COALESCE(NULLIF(o."discountCodes"[1], ''), '(none)')`,
   collection: Prisma.sql`COALESCE(c."slug", '(none)')`,
   sku: Prisma.sql`oi."sku"`,
   utm_source: Prisma.sql`COALESCE(NULLIF(o."utm"->>'utm_source', ''), '(none)')`,
@@ -48,6 +72,8 @@ export interface ReportColumn {
   label: string;
   kind: "dimension" | "metric";
   format: ValueFormat;
+  /** Dimension columns only: a time bucket. */
+  time?: boolean;
 }
 
 export interface ReportResult {
@@ -67,7 +93,8 @@ export function buildQuery(def: ReportDefinition, rowLimit: number): Prisma.Sql 
 
   const dimsOn = new Set<DimensionId>(def.dimensions);
   const collectionJoin = dimsOn.has("collection");
-  const variantJoin = collectionJoin;
+  const productJoin = dimsOn.has("vendor") || dimsOn.has("product_type");
+  const variantJoin = collectionJoin || productJoin || def.metrics.includes("profit") || def.metrics.includes("margin");
 
   const select = [
     ...def.dimensions.map((d) => Prisma.sql`${DIMENSION_SQL[d]} AS ${alias(d)}`),
@@ -95,11 +122,12 @@ export function buildQuery(def: ReportDefinition, rowLimit: number): Prisma.Sql 
     }
   }
 
-  const joins = variantJoin
-    ? Prisma.sql`LEFT JOIN "ProductVariant" pv ON pv."id" = oi."variantId"
-       LEFT JOIN "ProductCollection" pc ON pc."productId" = pv."productId"
+  const joins = Prisma.sql`${variantJoin ? Prisma.sql`LEFT JOIN "ProductVariant" pv ON pv."id" = oi."variantId"` : Prisma.empty}
+    ${productJoin ? Prisma.sql`LEFT JOIN "Product" p ON p."id" = pv."productId"` : Prisma.empty}
+    ${collectionJoin
+      ? Prisma.sql`LEFT JOIN "ProductCollection" pc ON pc."productId" = pv."productId"
        LEFT JOIN "Collection" c ON c."id" = pc."collectionId"`
-    : Prisma.empty;
+      : Prisma.empty}`;
 
   const groupBy = def.dimensions.length
     ? Prisma.sql`GROUP BY ${Prisma.join(def.dimensions.map((_, i) => Prisma.raw(String(i + 1))))}`
@@ -107,7 +135,7 @@ export function buildQuery(def: ReportDefinition, rowLimit: number): Prisma.Sql 
 
   // Date ascending for time series; otherwise biggest first metric.
   const orderBy = def.dimensions.length
-    ? def.dimensions[0] === "date"
+    ? isTimeDimension(def.dimensions[0])
       ? Prisma.sql`ORDER BY 1 ASC`
       : Prisma.sql`ORDER BY ${Prisma.raw(String(def.dimensions.length + 1))} DESC, 1 ASC`
     : Prisma.empty;
@@ -148,6 +176,7 @@ export async function runReport(def: ReportDefinition, opts: { maxRows?: number 
       label: DIMENSIONS[d].label,
       kind: "dimension" as const,
       format: (d === "date" ? "date" : "text") as ValueFormat,
+      time: isTimeDimension(d),
     })),
     ...def.metrics.map((m) => ({ key: m, label: METRICS[m].label, kind: "metric" as const, format: METRICS[m].format })),
   ];

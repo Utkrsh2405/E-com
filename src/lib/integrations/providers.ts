@@ -168,6 +168,15 @@ export const PROVIDERS: readonly ProviderDef[] = [
       { key: "requireConsent", label: "Require marketing consent", type: "select", options: ["true", "false"], required: true, hint: "Recommended: true. Clarity loads only after the visitor accepts cookies." },
     ],
   },
+  {
+    provider: "google_search_console", category: "ANALYTICS", label: "Google Search Console",
+    description: "Prove site ownership to Google with a meta tag or an HTML file. Google verifies on its side.",
+    credentials: [],
+    settings: [
+      { key: "meta_token", label: "HTML tag verification token", type: "text", pattern: "^[A-Za-z0-9_-]{20,100}$", hint: "The content value of the google-site-verification meta tag." },
+      { key: "html_file", label: "HTML file verification file name", type: "text", pattern: "^google[0-9a-f]{8,32}\\.html$", hint: "e.g. google0123456789abcdef.html" },
+    ],
+  },
 ];
 
 export function getProviderDef(category: string, provider: string): ProviderDef | undefined {

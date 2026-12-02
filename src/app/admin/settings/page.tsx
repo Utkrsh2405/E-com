@@ -32,7 +32,8 @@ export default async function SettingsIndex() {
   const email = active("EMAIL");
   const ai = active("AI");
   const social = active("AUTH").filter((r) => r.provider === "google" || r.provider === "facebook");
-  const analytics = [...active("ADS"), ...active("ANALYTICS")];
+  const gsc = active("ANALYTICS").some((r) => r.provider === "google_search_console");
+  const analytics = [...active("ADS"), ...active("ANALYTICS").filter((r) => r.provider !== "google_search_console")];
 
   const cards: Card[] = [
     {
@@ -60,6 +61,12 @@ export default async function SettingsIndex() {
       d: "M4 20V10M10 20V4M16 20v-7M22 20H2",
       status: !analytics.length ? "off" : active("ADS").some((r) => (r.settingsJson as { test_event_code?: string } | null)?.test_event_code) ? "test" : "connected",
       updated: latest([...cat("ADS"), ...cat("ANALYTICS")]),
+    },
+    {
+      href: "/admin/settings/search-console", title: "Google Search Console", desc: "Verify site ownership and submit your sitemap to Google.",
+      d: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5",
+      status: gsc ? "connected" : "off", label: gsc ? "Verification on" : undefined,
+      updated: latest(cat("ANALYTICS").filter((r) => r.provider === "google_search_console")),
     },
     {
       href: "/admin/settings/ai", title: "AI", desc: "AI provider keys for report generation.",

@@ -7,6 +7,8 @@ export function formatValue(format: ValueFormat, v: string | number): string {
   if (typeof v === "string") return v;
   if (format === "money") return inr.format(v / 100);
   if (format === "int") return int.format(v);
+  if (format === "percent") return `${v.toFixed(1)}%`;
+  if (format === "decimal") return v.toFixed(2);
   return String(v);
 }
 
