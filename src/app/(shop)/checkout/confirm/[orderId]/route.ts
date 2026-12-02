@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { CART_COOKIE } from "@/lib/cart/cookie";
+import { CART_META_COOKIE } from "@/lib/cart/meta";
 import {
   ORDER_COOKIE_NAME,
   ORDER_COOKIE_TTL_SECONDS,
@@ -25,6 +27,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ orderId: st
       path,
       maxAge: ORDER_COOKIE_TTL_SECONDS,
     });
+    // The buyer is back from the payment provider: the cart has served its purpose.
+    for (const name of [CART_COOKIE, CART_META_COOKIE]) res.cookies.set(name, "", { path: "/", maxAge: 0 });
   }
   // Invalid/expired token: still redirect; the page authorizes via an existing cookie or 404s.
   return res;

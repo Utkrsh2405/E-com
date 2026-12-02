@@ -363,7 +363,9 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     where: { orderId: order.id, provider: d.paymentMethod, status: "INITIATED" },
     data: { providerRef: result.providerRef },
   });
-  await clearCart();
+  // Online payments keep the cart until the buyer comes back paid: clearing it here would re-render /checkout with an
+  // empty cart (unmounting the payment launcher) and lose the cart if the buyer closes the payment window. The
+  // /checkout/confirm handler clears the cart when the buyer returns with a valid order token.
 
   if (result.action.type === "redirect") redirect(result.action.url);
   if (result.action.type === "sdk") {
@@ -377,6 +379,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       },
     };
   }
+  await clearCart();
   await grantOrderAccess(order.id);
   redirect(successCleanPath(order.id));
 }
