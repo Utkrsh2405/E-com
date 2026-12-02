@@ -1,3 +1,4 @@
+import { publicWhere } from "@/lib/blog/visibility";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import { DEFAULT_ROBOTS_BODY, EMPTY_SEO_DEFAULTS, ROBOTS_SLUG, SEO_DEFAULTS_SLUG, normalizePath, type SeoDefaults } from "./schema";
@@ -57,7 +58,7 @@ export async function getSitemapRows(): Promise<SitemapRow[]> {
   const [products, collections, posts, pages] = await Promise.all([
     db.product.findMany({ where: { status: "ACTIVE" }, select: { slug: true, updatedAt: true }, take: 10000 }),
     db.collection.findMany({ select: { slug: true, updatedAt: true }, take: 5000 }),
-    db.blogPost.findMany({ where: { publishedAt: { not: null, lte: new Date() } }, select: { slug: true, publishedAt: true }, take: 10000 }),
+    db.blogPost.findMany({ where: { ...publicWhere(new Date()), noindex: false }, select: { slug: true, publishedAt: true }, take: 10000 }),
     db.pageLayout.findMany({
       where: { type: "CUSTOM_PAGE", isPublished: true, slug: { not: null } },
       select: { slug: true, updatedAt: true },

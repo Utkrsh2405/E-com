@@ -20,7 +20,7 @@ export async function loadRawEntries(): Promise<RawEntry[]> {
         take: MAX_PER_TYPE,
       }),
       db.collection.findMany({ select: { slug: true, updatedAt: true }, take: MAX_PER_TYPE }),
-      db.blogPost.findMany({ where: { publishedAt: { not: null, lte: new Date() } }, select: { slug: true, publishedAt: true }, take: MAX_PER_TYPE }),
+      db.blogPost.findMany({ where: { status: { in: ["PUBLISHED", "SCHEDULED"] }, noindex: false, publishedAt: { not: null, lte: new Date() } }, select: { slug: true, publishedAt: true }, take: MAX_PER_TYPE }),
       db.pageLayout.findMany({ where: { type: "CUSTOM_PAGE", isPublished: true, slug: { not: null } }, select: { slug: true, updatedAt: true }, take: MAX_PER_TYPE }),
     ]);
     const base = siteUrl();

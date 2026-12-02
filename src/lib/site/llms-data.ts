@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
+import { publicWhere } from "@/lib/blog/visibility";
 import { getSeoDefaults } from "@/lib/seo/data";
 import { siteUrl } from "@/lib/seo/schema";
 import { getSetting, settingTag } from "@/lib/settings/store";
@@ -41,7 +42,7 @@ export async function loadLlmsInput(opts: { productLimit: number }): Promise<Llm
         take: opts.productLimit,
       }),
       db.pageLayout.findMany({ where: { type: "CUSTOM_PAGE", isPublished: true, slug: { not: null } }, select: { slug: true }, take: 200 }),
-      db.blogPost.findMany({ where: { publishedAt: { not: null, lte: new Date() } }, select: { title: true, slug: true }, orderBy: { publishedAt: "desc" }, take: 20 }),
+      db.blogPost.findMany({ where: { ...publicWhere(new Date()), noindex: false }, select: { title: true, slug: true }, orderBy: { publishedAt: "desc" }, take: 20 }),
     ]);
     let fmt: ((minor: number) => string) | null = null;
     try {

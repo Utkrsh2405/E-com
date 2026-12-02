@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { isSafeUrl } from "./schema";
+import { headingId, plainText } from "./seo";
 
 /**
  * Tiny, safe markdown renderer. Supports: # / ## / ### headings, paragraphs,
@@ -43,6 +44,7 @@ function renderInline(text: string, keyPrefix: string, depth = 0): ReactNode[] {
 const HEADING = /^(#{1,3})\s+(.+)$/;
 const UL = /^\s*[-*]\s+(.+)$/;
 const OL = /^\s*\d+[.)]\s+(.+)$/;
+const IMG = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
 
 export function renderMarkdown(src: string): ReactNode[] {
   const lines = src.replace(/\r\n?/g, "\n").split("\n");
@@ -50,6 +52,7 @@ export function renderMarkdown(src: string): ReactNode[] {
   let para: string[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   let k = 0;
+  const usedIds = new Set<string>();
 
   const flushPara = () => {
     if (!para.length) return;
@@ -71,20 +74,29 @@ export function renderMarkdown(src: string): ReactNode[] {
       flushList();
       continue;
     }
+    const img = IMG.exec(line.trim());
+    if (img && isSafeUrl(img[2]) && !img[2].startsWith("#") && !img[2].startsWith("mailto:")) {
+      flushPara();
+      flushList();
+      // eslint-disable-next-line @next/next/no-img-element
+      blocks.push(<img key={`i${k++}`} src={img[2]} alt={img[1]} loading="lazy" className="h-auto max-w-full rounded-lg" />);
+      continue;
+    }
     const h = HEADING.exec(line);
     if (h) {
       flushPara();
       flushList();
       const key = `h${k++}`;
       const content = renderInline(h[2].trim(), key);
+      const id = headingId(plainText(h[2]), usedIds);
       // Page title is the h1, so body headings start at h2.
       blocks.push(
         h[1].length === 1 ? (
-          <h2 key={key}>{content}</h2>
+          <h2 key={key} id={id}>{content}</h2>
         ) : h[1].length === 2 ? (
-          <h3 key={key}>{content}</h3>
+          <h3 key={key} id={id}>{content}</h3>
         ) : (
-          <h4 key={key}>{content}</h4>
+          <h4 key={key} id={id}>{content}</h4>
         ),
       );
       continue;

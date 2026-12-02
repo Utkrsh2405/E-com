@@ -405,14 +405,38 @@ enum PageType {
   CUSTOM_PAGE
 }
 
+enum BlogStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+}
+
 model BlogPost {
-  id          String    @id @default(cuid())
-  title       String
-  slug        String    @unique
-  body        String
-  publishedAt DateTime?
-  createdAt   DateTime  @default(now())
+  id               String     @id @default(cuid())
+  title            String
+  slug             String     @unique
+  body             String
+  excerpt          String?
+  featuredImage    String?
+  featuredImageAlt String?
+  authorName       String?
+  category         String?
+  tags             String[]   @default([])
+  status           BlogStatus @default(DRAFT)
+  publishedAt      DateTime?
+  seoTitle         String?
+  seoDescription   String?
+  seoKeywords      String[]   @default([])
+  canonicalUrl     String?
+  ogImage          String?
+  noindex          Boolean    @default(false)
+  readingMinutes   Int        @default(1)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @default(now()) @updatedAt
+
   @@index([publishedAt])
+  @@index([status, publishedAt])
+  @@index([category])
 }
 
 model NavigationMenu {

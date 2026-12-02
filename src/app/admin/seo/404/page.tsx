@@ -1,3 +1,4 @@
+import { publicWhere } from "@/lib/blog/visibility";
 import { Badge, EmptyState, PageHeader, Table, TableWrap, TBody, Td, Th, THead, Tr } from "@/components/ui";
 import { rowActionDanger } from "@/components/ui/content";
 import { db } from "@/lib/db";
@@ -12,7 +13,7 @@ export default async function NotFoundMonitorPage() {
     db.notFoundLog.findMany({ orderBy: [{ hits: "desc" }, { lastSeenAt: "desc" }], take: 200 }),
     db.product.findMany({ where: { status: "ACTIVE" }, select: { slug: true }, take: 2000 }),
     db.collection.findMany({ select: { slug: true }, take: 1000 }),
-    db.blogPost.findMany({ where: { publishedAt: { not: null } }, select: { slug: true }, take: 1000 }),
+    db.blogPost.findMany({ where: publicWhere(new Date()), select: { slug: true }, take: 1000 }),
     db.redirectRule.findMany({ select: { fromPath: true }, take: 5000 }),
   ]);
   const have = new Set(redirects.map((r) => r.fromPath));
