@@ -18,7 +18,8 @@
     "vercel-build": "prisma generate && node scripts/migrate-deploy.mjs && next build",
     "db:migrate:deploy": "prisma migrate deploy",
     "deploy:check": "node scripts/check-env.mjs",
-    "db:seed:prod": "tsx prisma/seed.ts"
+    "db:seed:prod": "tsx prisma/seed.ts",
+    "db:baseline": "node scripts/baseline-db.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
