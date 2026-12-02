@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { decryptJson, encryptJson } from "@/lib/crypto";
+import { AI_PROVIDERS, listConfiguredAiProviders } from "@/lib/ai/client";
+import { setAiFeatureFlags, setDefaultProvider, type AiFeatureFlags } from "@/lib/ai/assist";
+import { AI_FEATURES } from "@/lib/ai/tasks";
 import { audit, requirePermission } from "@/lib/guard";
 import { getProviderDef, providersFor, type IntegrationFormState, type SettingField } from "@/lib/integrations/providers";
 
@@ -98,5 +101,25 @@ export async function saveAiIntegration(_prev: IntegrationFormState, formData: F
   });
 
   revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+// ───────────── Admin-wide AI preferences (default provider + per-area switches) ─────────────
+export type AiPrefsState = { ok?: boolean; error?: string } | undefined;
+
+const prefsSchema = z.object({ defaultProvider: z.enum(AI_PROVIDERS) });
+
+export async function saveAiPreferences(_prev: AiPrefsState, formData: FormData): Promise<AiPrefsState> {
+  const user = await requirePermission("integrations:manage");
+  const parsed = prefsSchema.safeParse({ defaultProvider: formData.get("defaultProvider") });
+  if (!parsed.success) return { error: "Choose a default provider" };
+  if (!(await listConfiguredAiProviders()).includes(parsed.data.defaultProvider)) {
+    return { error: "That provider is not configured and active. Save its API key first." };
+  }
+  const flags = Object.fromEntries(AI_FEATURES.map((f) => [f, formData.get(`feature.${f}`) === "on"])) as AiFeatureFlags;
+  await setDefaultProvider(parsed.data.defaultProvider);
+  await setAiFeatureFlags(flags);
+  await audit(user.id, "ai.preferences.save", undefined, { defaultProvider: parsed.data.defaultProvider, features: flags });
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }

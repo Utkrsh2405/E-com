@@ -1,13 +1,24 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
-import { cn } from "@/components/ui";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { cn, Button } from "@/components/ui";
+import { AiSparkle, useAi } from "@/components/ai";
+import { ToneSelect } from "./BlogAi";
 import { MarkdownBody } from "@/lib/blog/render";
 import { readingMinutes, wordCount } from "@/lib/blog/seo";
 import { MediaPicker } from "@/components/admin/page-editor/lazy-media";
 
 type Edit = { value: string; start: number; end: number };
 type Mode = "write" | "split" | "preview";
+type Rewrite = "improve" | "shorten" | "expand" | "simplify" | "friendlier" | "fix_grammar";
+const REWRITE_LABELS: Record<Rewrite, string> = {
+  improve: "Improve",
+  shorten: "Shorten",
+  expand: "Expand",
+  simplify: "Simplify",
+  friendlier: "Change tone",
+  fix_grammar: "Fix grammar",
+};
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "write", label: "Write" },
@@ -54,18 +65,109 @@ export default function MarkdownEditor({
   value,
   onChange,
   error,
+  aiEnabled = false,
+  onExcerpt,
+  currentExcerpt = "",
 }: {
   id: string;
   name: string;
   value: string;
   onChange: (v: string) => void;
   error?: string;
+  aiEnabled?: boolean;
+  onExcerpt?: (excerpt: string) => void;
+  currentExcerpt?: string;
 }) {
   const ta = useRef<HTMLTextAreaElement>(null);
   const pending = useRef<{ start: number; end: number } | null>(null);
   const [mode, setMode] = useState<Mode>("write");
   const [picking, setPicking] = useState(false);
   const words = wordCount(value);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [sel, setSel] = useState({ start: 0, end: 0 });
+  const [tone, setTone] = useState<"professional" | "friendly" | "luxury" | "playful">("professional");
+  const [last, setLast] = useState<{ kind: string; rewrite?: Rewrite } | null>(null);
+  const rewriteAi = useAi("blog.rewrite");
+  const continueAi = useAi("blog.continue");
+  const summaryAi = useAi("blog.excerpt");
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // The text the current AI request was made against; Apply is blocked once the body no longer matches.
+  const [base, setBase] = useState<string | null>(null);
+  const stale = base !== null && base !== value;
+  const busy = rewriteAi.pending || continueAi.pending || summaryAi.pending;
+  const aiError = rewriteAi.error || continueAi.error || summaryAi.error;
+  const selected = value.slice(sel.start, sel.end);
+
+  const closeAi = () => {
+    setAiOpen(false);
+    wrapRef.current?.querySelector("button")?.focus();
+  };
+  useEffect(() => {
+    if (aiOpen) dialogRef.current?.focus();
+  }, [aiOpen]);
+  useEffect(() => {
+    if (!aiOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setAiOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [aiOpen]);
+
+  const openAi = () => {
+    setBase(null);
+    const el = ta.current;
+    if (el) setSel({ start: el.selectionStart, end: el.selectionEnd });
+    rewriteAi.reset();
+    continueAi.reset();
+    summaryAi.reset();
+    setLast(null);
+    setAiOpen(true);
+  };
+  const doRewrite = (instruction: Rewrite) => {
+    setLast({ kind: "rewrite", rewrite: instruction });
+    setBase(value);
+    continueAi.reset();
+    summaryAi.reset();
+    void rewriteAi.run({ instruction, text: selected.slice(0, 6000), tone });
+  };
+  const doContinue = () => {
+    setLast({ kind: "continue" });
+    setBase(value);
+    rewriteAi.reset();
+    summaryAi.reset();
+    void continueAi.run({ content: value.slice(0, sel.end).slice(-8000), tone });
+  };
+  const doSummary = () => {
+    setLast({ kind: "summary" });
+    setBase(value);
+    rewriteAi.reset();
+    continueAi.reset();
+    void summaryAi.run({ title: "", content: (selected || value).slice(0, 12_000), tone });
+  };
+  const rerun = () => {
+    if (last?.kind === "rewrite" && last.rewrite) doRewrite(last.rewrite);
+    else if (last?.kind === "continue") doContinue();
+    else if (last?.kind === "summary") doSummary();
+  };
+  const result =
+    last?.kind === "rewrite" ? rewriteAi.data?.text : last?.kind === "continue" ? continueAi.data?.text : last?.kind === "summary" ? summaryAi.data?.excerpt : undefined;
+  const applyResult = () => {
+    if (!result || stale) return;
+    if (last?.kind === "summary") {
+      if (currentExcerpt.trim() && !window.confirm("Replace the existing excerpt?")) return;
+      onExcerpt?.(result);
+    } else if (last?.kind === "rewrite") {
+      pending.current = { start: sel.start, end: sel.start + result.length };
+      onChange(value.slice(0, sel.start) + result + value.slice(sel.end));
+    } else {
+      const ins = `${sel.end > 0 && value[sel.end - 1] !== "\n" ? "\n\n" : ""}${result}\n`;
+      pending.current = { start: sel.end + ins.length, end: sel.end + ins.length };
+      onChange(value.slice(0, sel.end) + ins + value.slice(sel.end));
+    }
+    closeAi();
+  };
 
   useLayoutEffect(() => {
     const p = pending.current;
@@ -173,6 +275,55 @@ export default function MarkdownEditor({
               {t.icon}
             </button>
           ))}
+        </div>
+        <div ref={wrapRef} className="relative ml-1">
+          <AiSparkle enabled={aiEnabled} label="Write with AI" onClick={openAi} disabled={mode === "preview"} />
+          {aiOpen && aiEnabled && (
+            <div
+              role="dialog"
+              aria-label="Write with AI"
+              ref={dialogRef}
+              tabIndex={-1}
+              onKeyDown={(e) => e.key === "Escape" && closeAi()}
+              className="absolute left-0 top-full z-30 mt-2 w-[min(24rem,88vw)] rounded-xl border border-border bg-surface p-3 shadow-lg outline-none"
+            >
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-[13px] font-semibold text-text">Write with AI</p>
+                <div className="flex items-center gap-1">
+                  <ToneSelect value={tone} onChange={setTone} />
+                  <button type="button" aria-label="Close" onClick={closeAi} className="rounded px-1.5 text-lg leading-none text-muted hover:text-text">x</button>
+                </div>
+              </div>
+              <p className="mb-2 text-xs text-muted">
+                {selected.trim() ? `Selection: ${selected.length.toLocaleString("en-IN")} characters` : "Select text to rewrite it, or continue from the cursor."}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {(Object.keys(REWRITE_LABELS) as Rewrite[]).map((k) => (
+                  <Button key={k} size="sm" variant="secondary" disabled={busy || !selected.trim()} onClick={() => doRewrite(k)}>
+                    {REWRITE_LABELS[k]}
+                  </Button>
+                ))}
+                <Button size="sm" variant="secondary" disabled={busy || !value.slice(0, sel.end).trim()} onClick={doContinue}>Continue writing</Button>
+                <Button size="sm" variant="secondary" disabled={busy || !value.trim() || !onExcerpt} onClick={doSummary}>Summarize to excerpt</Button>
+              </div>
+              <div aria-live="polite" className="mt-2">
+                {busy && <p className="text-sm text-muted">Thinking...</p>}
+                {aiError && !busy && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">{aiError}</p>}
+                {result && !busy && (
+                  <div className="rounded-lg border border-border bg-surface-muted p-2.5">
+                    <p className="max-h-52 overflow-auto whitespace-pre-wrap break-words text-sm text-text">{result}</p>
+                    {stale && <p role="alert" className="mt-2 text-xs text-danger">The text changed since this was generated. Regenerate to apply it.</p>}
+                    <div className="mt-2 flex gap-1.5">
+                      <Button size="sm" onClick={applyResult} disabled={stale}>{last?.kind === "rewrite" ? "Replace selection" : last?.kind === "summary" ? "Set excerpt" : "Insert"}</Button>
+                      <Button size="sm" variant="ghost" onClick={rerun}>Regenerate</Button>
+                      <Button size="sm" variant="ghost" onClick={closeAi}>Discard</Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <p className="mt-2 border-t border-border pt-2 text-xs text-muted">AI can be wrong. Review before applying.</p>
+            </div>
+          )}
         </div>
         <div role="group" aria-label="Editor view" className="ml-auto inline-flex rounded-lg border border-border bg-surface p-0.5">
           {MODES.map((m) => (

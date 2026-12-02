@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Button, Card, CardBody, CardHeader, Field, Input, Select, Switch, Textarea } from "@/components/ui";
 import { METAFIELD_TYPES, MAX_METAFIELDS, STATUSES, TEMPLATE_IDS, slugify } from "@/lib/products/schema";
+import { AiSeoSuggest } from "./AiSuggest";
 import type { EditorState, Metafield } from "./types";
 
 type P = { s: EditorState; set: (p: Partial<EditorState>) => void; fe: Record<string, string> };
@@ -28,13 +29,27 @@ export function ShippingCard({ s, set, fe }: P) {
   );
 }
 
-export function SeoCard({ s, set, fe, origin }: P & { origin: string }) {
+export function SeoCard({ s, set, fe, origin, aiEnabled = false }: P & { origin: string; aiEnabled?: boolean }) {
   const handle = s.slug || slugify(s.title);
   const title = s.seoTitle || s.title || "Product title";
   const desc = s.seoDescription || s.description.replace(/[#*_>\[\]()`-]/g, "").slice(0, 160) || "Add a meta description to control how this product appears in search results.";
   return (
     <Card>
-      <CardHeader title="Search listing" description="Preview how this product might appear on Google." />
+      <CardHeader
+        title="Search listing"
+        description="Preview how this product might appear on Google."
+        actions={
+          <AiSeoSuggest
+            task="product.seo"
+            enabled={aiEnabled}
+            title={s.title}
+            description={s.description}
+            existing={`${s.seoTitle}${s.seoDescription}`}
+            onApply={(r) => set({ seoTitle: r.seoTitle.slice(0, 120), seoDescription: r.metaDescription.slice(0, 320) })}
+            onTags={(tags) => set({ tags: Array.from(new Set([...s.tags, ...tags])).slice(0, 30) })}
+          />
+        }
+      />
       <CardBody className="space-y-4">
         <div className="rounded-lg border border-border bg-surface-muted p-4">
           <p className="truncate text-xs text-muted">{origin} &rsaquo; products &rsaquo; {handle}</p>

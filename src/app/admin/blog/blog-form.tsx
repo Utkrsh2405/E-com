@@ -10,6 +10,7 @@ import ImageField from "./_components/ImageField";
 import MarkdownEditor from "./_components/MarkdownEditor";
 import SeoPanel from "./_components/SeoPanel";
 import TagInput from "./_components/TagInput";
+import { AltTextSuggest, AutoSeoCard, OutlineButton, TitleSuggest } from "./_components/BlogAi";
 
 export type BlogInitial = {
   id?: string;
@@ -69,7 +70,9 @@ export default function BlogForm({
   siteUrl,
   categories,
   tagSuggestions,
+  aiEnabled = false,
 }: {
+  aiEnabled?: boolean;
   initial?: BlogInitial;
   siteUrl: string;
   categories: string[];
@@ -298,6 +301,15 @@ export default function BlogForm({
               className="w-full border-0 border-b border-border bg-transparent px-0 pb-2 text-3xl font-semibold leading-tight text-text outline-none placeholder:text-muted/60 focus-visible:border-ring aria-[invalid=true]:border-danger"
             />
             {fe.title && <p role="alert" className="mt-1 text-[13px] text-danger">{fe.title}</p>}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <TitleSuggest enabled={aiEnabled} title={f.title} body={f.body} onApply={setTitle} />
+              <OutlineButton
+                enabled={aiEnabled}
+                title={f.title}
+                body={f.body}
+                onInsert={(md) => set({ body: f.body.trim() ? `${f.body.replace(/\s+$/, "")}\n\n${md}\n` : `${md}\n` })}
+              />
+            </div>
           </div>
 
           <div>
@@ -353,7 +365,7 @@ export default function BlogForm({
             </p>
           </div>
 
-          <MarkdownEditor id={`${uid}-body`} name="body" value={f.body} onChange={(v) => set({ body: v })} error={fe.body} />
+          <MarkdownEditor id={`${uid}-body`} name="body" value={f.body} onChange={(v) => set({ body: v })} error={fe.body} aiEnabled={aiEnabled} onExcerpt={(excerpt) => set({ excerpt })} currentExcerpt={f.excerpt} />
 
           <Field label="Excerpt" htmlFor={`${uid}-excerpt`} error={fe.excerpt} hint="Short summary shown on blog listings and used as a fallback meta description.">
             <Textarea
@@ -435,6 +447,7 @@ export default function BlogForm({
               />
               <input type="hidden" name="featuredImage" value={f.featuredImage} />
               {fe.featuredImage && <p role="alert" className="text-[13px] text-danger">{fe.featuredImage}</p>}
+              <AltTextSuggest enabled={aiEnabled} imageUrl={f.featuredImage} title={f.title} excerpt={f.excerpt} onApply={(alt) => set({ featuredImageAlt: alt })} />
               <Field label="Alt text" htmlFor={`${uid}-alt`} error={fe.featuredImageAlt} hint="Describe the image for screen readers and image search.">
                 <Input id={`${uid}-alt`} name="featuredImageAlt" value={f.featuredImageAlt} onChange={(e) => set({ featuredImageAlt: e.target.value })} disabled={!f.featuredImage} maxLength={LIMITS.alt} aria-invalid={fe.featuredImageAlt ? true : undefined} />
               </Field>
@@ -462,7 +475,16 @@ export default function BlogForm({
             </CardBody>
           </Card>
 
+          <AutoSeoCard
+            enabled={aiEnabled}
+            title={f.title}
+            body={f.body}
+            current={{ seoTitle: f.seoTitle, seoDescription: f.seoDescription, seoKeywords: f.seoKeywords, excerpt: f.excerpt, tags: f.tags, category: f.category }}
+            onApply={(p) => set(p)}
+          />
+
           <SeoPanel
+            aiEnabled={aiEnabled}
             f={{ ...f }}
             set={(p) => set(p)}
             siteUrl={siteUrl}

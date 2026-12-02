@@ -108,19 +108,19 @@ export const PROVIDERS: readonly ProviderDef[] = [
   },
   // ───────────── AI (BYOK; used by the admin AI report generator) ─────────────
   {
-    provider: "openai", category: "AI", label: "OpenAI", description: "Bring your own OpenAI API key for AI reports.",
+    provider: "openai", category: "AI", label: "OpenAI", description: "Bring your own OpenAI API key across the admin (blog, catalog, pages, reports).",
     credentials: [cred("api_key", "API key")],
-    settings: [{ key: "model", label: "Model", type: "text", pattern: "^[A-Za-z0-9._:-]{1,80}$", required: true, hint: "Suggested: gpt-4o-mini" }],
+    settings: [{ key: "model", label: "Model", type: "text", pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$", required: true, hint: "Suggested: gpt-4o-mini" }],
   },
   {
-    provider: "gemini", category: "AI", label: "Google Gemini", description: "Bring your own Gemini API key for AI reports.",
+    provider: "gemini", category: "AI", label: "Google Gemini", description: "Bring your own Gemini API key across the admin (blog, catalog, pages, reports).",
     credentials: [cred("api_key", "API key")],
-    settings: [{ key: "model", label: "Model", type: "text", pattern: "^[A-Za-z0-9._:-]{1,80}$", required: true, hint: "Suggested: gemini-2.0-flash" }],
+    settings: [{ key: "model", label: "Model", type: "text", pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$", required: true, hint: "Suggested: gemini-2.0-flash" }],
   },
   {
-    provider: "anthropic", category: "AI", label: "Anthropic", description: "Bring your own Anthropic API key for AI reports.",
+    provider: "anthropic", category: "AI", label: "Anthropic", description: "Bring your own Anthropic API key across the admin (blog, catalog, pages, reports).",
     credentials: [cred("api_key", "API key")],
-    settings: [{ key: "model", label: "Model", type: "text", pattern: "^[A-Za-z0-9._:-]{1,80}$", required: true, hint: "Suggested: claude-sonnet-4-5" }],
+    settings: [{ key: "model", label: "Model", type: "text", pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$", required: true, hint: "Suggested: claude-sonnet-4-5" }],
   },
   // ───────────── EMAIL (transactional: OTP codes, invites, receipts). Exactly one should be active. ─────────────
   {

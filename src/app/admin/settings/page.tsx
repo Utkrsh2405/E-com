@@ -69,7 +69,7 @@ export default async function SettingsIndex() {
       updated: latest(cat("ANALYTICS").filter((r) => r.provider === "google_search_console")),
     },
     {
-      href: "/admin/settings/ai", title: "AI", desc: "AI provider keys for report generation.",
+      href: "/admin/settings/ai", title: "AI", desc: "Provider keys and defaults for all AI suggestions.",
       d: "M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z",
       status: ai.length ? "connected" : "off", updated: latest(cat("AI")),
     },

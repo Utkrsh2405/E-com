@@ -29,6 +29,16 @@ import { definitionFromParams, parseDefinition, type ReportDefinition } from "@/
 import { savedToDefinitionInput } from "@/lib/reports/saved";
 import { PRESET_CATEGORIES, REPORT_PRESETS, getPreset, presetToDefinition } from "@/lib/reports/presets";
 import { PresetGallery } from "./preset-gallery";
+import { aiEnabledFor } from "@/lib/ai/assist";
+import { AiReportBox } from "./_components/ai-report-box";
+import { AiInsights } from "./_components/ai-insights";
+import { ExplainKpi } from "./_components/explain-kpi";
+import { NextReports } from "./_components/next-reports";
+import { defToQuery } from "./_components/def-query";
+
+// Only these grouping columns may be sent to the model; anything else (e.g. discount codes) is dropped.
+const AI_SAFE_DIMENSIONS = new Set(["date", "week", "month", "weekday", "hour", "product", "vendor", "product_type", "order_status", "order_source", "country", "state", "city", "collection", "utm_source", "utm_campaign", "payment_method"]);
+const aiColumns = <C extends { key: string; kind: string }>(cols: C[]) => cols.filter((c) => c.kind === "metric" || AI_SAFE_DIMENSIONS.has(c.key));
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -36,23 +46,6 @@ function toParams(sp: Record<string, string | string[] | undefined>) {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(sp)) for (const x of Array.isArray(v) ? v : v === undefined ? [] : [v]) p.append(k, x);
   return p;
-}
-
-function defToQuery(d: ReportDefinition, extra?: Record<string, string>): string {
-  const p = new URLSearchParams();
-  if (d.preset) p.set("preset", String(d.preset));
-  p.set("from", d.dateRange.from);
-  p.set("to", d.dateRange.to);
-  d.metrics.forEach((m) => p.append("metrics", m));
-  d.dimensions.forEach((m) => p.append("dimensions", m));
-  if (d.filters.excludeCancelled) p.set("excludeCancelled", "on");
-  if (d.filters.paymentMethods.length) p.set("paymentMethods", d.filters.paymentMethods.join(","));
-  if (d.filters.collectionSlugs.length) p.set("collectionSlugs", d.filters.collectionSlugs.join(","));
-  if (d.filters.utmSources.length) p.set("utmSources", d.filters.utmSources.join(","));
-  p.set("limit", String(d.limit));
-  if (d.chart) p.set("chart", d.chart);
-  for (const [k, v] of Object.entries(extra ?? {})) p.set(k, v);
-  return p.toString();
 }
 
 function defaultDefinition(): ReportDefinition {
@@ -84,6 +77,8 @@ async function ReportsView({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const params = toParams(sp);
 
+  const aiOn = await aiEnabledFor("reports").catch(() => false);
+  const slimPresets = REPORT_PRESETS.map((p) => ({ id: p.id, name: p.name, description: p.description, icon: p.icon, metrics: p.metrics as string[], dimensions: p.dimensions as string[] }));
   const saved = await db.savedReport.findMany({
     orderBy: { createdAt: "desc" },
     take: 200,
@@ -164,6 +159,8 @@ async function ReportsView({ searchParams }: { searchParams: SP }) {
         </div>
       )}
 
+      <AiReportBox enabled={aiOn} presets={slimPresets} />
+
       {saved.length > 0 && (
         <div className="mb-5 flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium uppercase tracking-wide text-muted">Saved</span>
@@ -233,10 +230,33 @@ async function ReportsView({ searchParams }: { searchParams: SP }) {
                       {delta === null ? (prevTotals ? "No prior data" : "") : `${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta).toFixed(1)}% vs previous`}
                     </p>
                     {spark && <div className="mt-1" dangerouslySetInnerHTML={{ __html: spark }} />}
+                    <ExplainKpi
+                      enabled={aiOn}
+                      label={METRICS[m].label}
+                      value={formatValue(METRICS[m].format, v)}
+                      previous={pv !== undefined && pv !== null ? formatValue(METRICS[m].format, pv) : null}
+                      period={`${def.dateRange.from} to ${def.dateRange.to}`}
+                    />
                   </div>
                 );
               })}
             </div>
+          )}
+
+          {hasData && (
+            <AiInsights
+              enabled={aiOn}
+              title={title}
+              columns={aiColumns(result.columns).map((c) => c.label)}
+              rows={(result.rows.length ? result.rows : totals ? [totals] : []).slice(0, 60).map((r) => {
+                const o: Record<string, string | number | null> = {};
+                for (const c of aiColumns(result.columns)) {
+                  const x = (r as Record<string, unknown>)[c.key];
+                  o[c.label.slice(0, 60)] = typeof x === "number" ? x : typeof x === "string" ? x.slice(0, 200) : null;
+                }
+                return o;
+              })}
+            />
           )}
 
           {chartSvg && (
@@ -286,6 +306,7 @@ async function ReportsView({ searchParams }: { searchParams: SP }) {
             </div>
           )}
           {!hasData && <Alert tone="info">No orders in this period yet.</Alert>}
+          {hasData && <NextReports presets={slimPresets} metrics={def.metrics} dimensions={def.dimensions} activeId={preset?.id} />}
         </section>
       )}
 

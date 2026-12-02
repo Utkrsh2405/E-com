@@ -7,6 +7,7 @@ import { LIMITS } from "@/lib/blog/schema";
 import { autoExcerpt, effectiveDescription, effectiveTitle, seoScore, serpPreview } from "@/lib/blog/seo";
 import ImageField from "./ImageField";
 import TagInput from "./TagInput";
+import { SeoFixButton, editToPatch } from "./BlogAi";
 
 export type SeoFields = {
   title: string;
@@ -49,7 +50,9 @@ export default function SeoPanel({
   set,
   siteUrl,
   errors,
+  aiEnabled = false,
 }: {
+  aiEnabled?: boolean;
   f: SeoFields;
   set: (patch: Partial<SeoFields>) => void;
   siteUrl: string;
@@ -198,6 +201,14 @@ export default function SeoPanel({
                     <span className="font-medium text-text">{c.label}</span>
                     <span className={cn("ml-2 text-xs", CHECK[c.status].text)}>{CHECK[c.status].label}</span>
                     <p className="text-xs text-muted">{c.tip}</p>
+                    {c.status !== "good" && (
+                      <SeoFixButton
+                        enabled={aiEnabled}
+                        check={c}
+                        post={{ title: f.title, metaDescription: f.seoDescription, excerpt: f.excerpt, content: f.body }}
+                        onApplyEdit={(e) => set(editToPatch(e, f.body, f.seoKeywords))}
+                      />
+                    )}
                   </div>
                 </li>
               ))}

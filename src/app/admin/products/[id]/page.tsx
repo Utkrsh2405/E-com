@@ -3,6 +3,7 @@ import { requirePermission } from "@/lib/guard";
 import { getPublicOrigin } from "@/lib/request-origin";
 import { getEditorFacets, getProduct } from "@/lib/products/queries";
 import { archiveProduct, deleteProduct, duplicateProduct } from "@/lib/products/actions";
+import { aiEnabledFor } from "@/lib/ai/assist";
 import { Alert, Badge, PageHeader } from "@/components/ui";
 import ProductEditor from "@/components/admin/products/ProductEditor";
 import { ConfirmSubmit } from "@/components/admin/products/ConfirmSubmit";
@@ -47,6 +48,7 @@ export default async function EditProductPage({
         origin={(await getPublicOrigin()).replace(/^https?:\/\//, "").replace(/\/$/, "")}
         canManageMarkets={user.permissions.includes("markets:manage")}
         canUpload={user.permissions.includes("media:write")}
+        aiEnabled={await aiEnabledFor("catalog")}
         justSaved={sp.saved === "1"}
       />
     </div>

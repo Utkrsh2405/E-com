@@ -22,8 +22,9 @@ type Initial = {
 };
 
 export function CollectionForm({
-  action, initial, onDelete, isNew,
+  action, initial, onDelete, isNew, aiEnabled = false,
 }: {
+  aiEnabled?: boolean;
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
   initial: Initial;
   onDelete?: () => Promise<void>;
@@ -105,6 +106,7 @@ export function CollectionForm({
           </Card>
 
           <SeoCard
+            aiEnabled={aiEnabled}
             title={title} slug={slug} description={meta.description}
             seoTitle={meta.seo.title} seoDescription={meta.seo.description}
             onChange={(p) => patch({ seo: { ...meta.seo, ...p } })}

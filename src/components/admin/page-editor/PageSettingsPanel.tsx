@@ -6,6 +6,7 @@ import { isSafeUrl } from "@/components/blocks/safe-core";
 import { getPageSettingsForEditor, savePageSettings } from "@/lib/pages/settings-actions";
 import { DEFAULT_PAGE_SETTINGS, DESCRIPTION_RECOMMENDED, TITLE_RECOMMENDED, validatePageSettings, type PageSettings } from "@/lib/pages/settings-shared";
 import { Alert, Button, Input, Switch, Textarea, cn } from "@/components/ui";
+import { AiSeoSuggest } from "@/components/admin/products/AiSuggest";
 import { Drawer } from "./controls/Drawer";
 import { FieldShell } from "./fields/FieldShell";
 import { MediaPicker } from "./lazy-media";
@@ -15,6 +16,8 @@ export type PageSettingsPanelProps = {
   onClose: () => void;
   onSaved?: (s: PageSettings) => void;
   onToast?: (t: { kind: "ok" | "err" | "info"; text: string }) => void;
+  /** Defaults to true: when AI is not set up the suggestion shows a clear message instead. */
+  aiEnabled?: boolean;
 };
 
 function Counter({ n, rec }: { n: number; rec: number }) {
@@ -26,7 +29,7 @@ function Counter({ n, rec }: { n: number; rec: number }) {
 }
 
 /** Drawer for page SEO settings: title, meta description, social share image, noindex. Slug is shown read-only. */
-export function PageSettingsPanel({ pageId, onClose, onSaved, onToast }: PageSettingsPanelProps) {
+export function PageSettingsPanel({ pageId, onClose, onSaved, onToast, aiEnabled = false }: PageSettingsPanelProps) {
   const [s, setS] = useState<PageSettings>(DEFAULT_PAGE_SETTINGS);
   const [meta, setMeta] = useState<{ slug: string | null } | null>(null);
   const [loadErr, setLoadErr] = useState<string | null>(null);
@@ -94,6 +97,17 @@ export function PageSettingsPanel({ pageId, onClose, onSaved, onToast }: PageSet
       <FieldShell id={ids.slug} label="Page URL" help="The slug is set when the page is created.">
         <Input id={ids.slug} value={url} readOnly aria-readonly="true" className="font-mono text-[13px]" />
       </FieldShell>
+
+      <div className="relative">
+        <AiSeoSuggest
+          task="page.seo"
+          enabled={aiEnabled}
+          title={s.title || meta?.slug || "Home"}
+          description={s.description}
+          existing={s.description}
+          onApply={(r) => setS((x) => ({ ...x, title: r.seoTitle.slice(0, 120), description: r.metaDescription.slice(0, 320) }))}
+        />
+      </div>
 
       <FieldShell id={ids.t} label="Page title" help="Shown in the browser tab and search results.">
         <Input id={ids.t} value={s.title} maxLength={120} onChange={(e) => setS((x) => ({ ...x, title: e.target.value }))} />

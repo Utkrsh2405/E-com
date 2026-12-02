@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Markdown } from "@/components/blocks/markdown";
 import { Alert, Card, CardHeader, EmptyState, PageHeader, ButtonLink } from "@/components/ui";
 import { listConfiguredAiProviders } from "@/lib/ai/agent";
+import { getDefaultProvider } from "@/lib/ai/assist";
 import { db } from "@/lib/db";
 import { requirePermission } from "@/lib/guard";
 import { getProviderDef } from "@/lib/integrations/providers";
@@ -14,8 +15,9 @@ export default async function AiReportsPage() {
   } catch {
     redirect("/admin");
   }
-  const [configured, history] = await Promise.all([
+  const [configured, defaultProvider, history] = await Promise.all([
     listConfiguredAiProviders(),
+    getDefaultProvider(),
     db.aiReportHistory.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
   ]);
   const providers = configured.map((id) => ({ id, label: getProviderDef("AI", id)?.label ?? id }));
@@ -25,15 +27,20 @@ export default async function AiReportsPage() {
       <PageHeader
         title="AI reports"
         description="The assistant can only run read-only reporting queries. Generated text may be inaccurate; verify important numbers."
-        actions={<ButtonLink href="/admin/reports" variant="secondary">Report builder</ButtonLink>}
+        actions={
+          <>
+            <ButtonLink href="/admin/settings/ai" variant="ghost">AI settings</ButtonLink>
+            <ButtonLink href="/admin/reports" variant="secondary">Report builder</ButtonLink>
+          </>
+        }
       />
       <div className="space-y-6">
         {providers.length ? (
-          <AiForm providers={providers} />
+          <AiForm providers={providers} defaultProvider={defaultProvider} />
         ) : (
           <Alert tone="warning" title="No AI provider is configured">
             <Link href="/admin/settings/ai" className="underline">
-              Add an API key in AI settings
+              Add an API key in Settings &gt; AI
             </Link>{" "}
             to start generating reports.
           </Alert>

@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/guard";
 import { deleteCollection, updateCollection } from "@/lib/collections/actions";
 import { parseMeta, parseRuleSet } from "@/lib/collections/rules";
 import { COLLECTION_TEMPLATES } from "@/lib/collections/schema";
+import { aiEnabledFor } from "@/lib/ai/assist";
 import { Badge, PageHeader } from "@/components/ui";
 import { CollectionForm } from "../collection-form";
 
@@ -36,6 +37,7 @@ export default async function EditCollectionPage({ params }: { params: Promise<{
         actions={<Badge tone={meta.status === "published" ? "success" : "neutral"}>{meta.status === "published" ? "Published" : "Draft"}</Badge>}
       />
       <CollectionForm
+        aiEnabled={await aiEnabledFor("catalog")}
         action={updateCollection.bind(null, id)}
         onDelete={deleteCollection.bind(null, id)}
         initial={{

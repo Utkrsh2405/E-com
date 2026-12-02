@@ -5,6 +5,7 @@ import { saveProduct } from "@/lib/products/actions";
 import { checkPid, generatePid } from "@/lib/products/helper-actions";
 import { comboKey, mergeVariants, normalizeOptions, variantKey, type ProductOption } from "@/lib/products/variants";
 import { Alert, Button, ButtonLink, Card, CardBody, CardHeader, Field, Input } from "@/components/ui";
+import { AiDescriptionSuggest } from "./AiSuggest";
 import { DescriptionEditor } from "./DescriptionEditor";
 import { MarketPricingCard } from "./MarketPricingCard";
 import { MediaManager } from "./MediaManager";
@@ -21,9 +22,10 @@ type Props = {
   canManageMarkets: boolean;
   canUpload: boolean;
   justSaved?: boolean;
+  aiEnabled?: boolean;
 };
 
-export default function ProductEditor({ initial, facets, origin, canManageMarkets, canUpload, justSaved }: Props) {
+export default function ProductEditor({ initial, facets, origin, canManageMarkets, canUpload, justSaved, aiEnabled = false }: Props) {
   const [state, action, pending] = useActionState(saveProduct, undefined);
   const [s, setS] = useState<EditorState>(initial);
   const [baseline] = useState(() => JSON.stringify(toPayload(initial)));
@@ -37,6 +39,14 @@ export default function ProductEditor({ initial, facets, origin, canManageMarket
   const dirty = payload !== baseline;
   const fe = state?.fieldErrors ?? {};
   const shownPid = s.pid.trim() ? pidMsg : "";
+
+  const aiAttributes = useMemo(() => {
+    const a: Record<string, string> = {};
+    if (s.vendor) a.Brand = s.vendor;
+    if (s.tags.length) a.Tags = s.tags.join(", ");
+    for (const o of s.options) if (o.name && o.values.length) a[o.name.slice(0, 60)] = o.values.join(", ").slice(0, 300);
+    return a;
+  }, [s.vendor, s.tags, s.options]);
 
   const set = useCallback((p: Partial<EditorState>) => setS((cur) => ({ ...cur, ...p })), []);
   const setVariants = useCallback((fn: (v: VariantState[]) => VariantState[]) => setS((cur) => ({ ...cur, variants: fn(cur.variants) })), []);
@@ -148,6 +158,16 @@ export default function ProductEditor({ initial, facets, origin, canManageMarket
                 <Input id="title" value={s.title} maxLength={200} onChange={(e) => set({ title: e.target.value })} aria-invalid={fe.title ? true : undefined} placeholder="Short sleeve t-shirt" />
               </Field>
               <Field label="Description" htmlFor="description" error={fe.description}>
+                <div className="mb-2">
+                  <AiDescriptionSuggest
+                    enabled={aiEnabled}
+                    title={s.title}
+                    category={s.productType}
+                    attributes={aiAttributes}
+                    existing={s.description}
+                    onApply={(description) => set({ description })}
+                  />
+                </div>
                 <DescriptionEditor value={s.description} onChange={(description) => set({ description })} error={fe.description} />
               </Field>
             </CardBody>
@@ -157,7 +177,7 @@ export default function ProductEditor({ initial, facets, origin, canManageMarket
           <VariantsTable s={s} setVariants={setVariants} restore={restore} restoreAll={restoreAll} removeVariant={removeVariant} fe={fe} />
           <MarketPricingCard s={s} markets={facets.markets} setVariants={setVariants} canManageMarkets={canManageMarkets} fe={fe} />
           <ShippingCard s={s} set={set} fe={fe} />
-          <SeoCard s={s} set={set} fe={fe} origin={origin} />
+          <SeoCard s={s} set={set} fe={fe} origin={origin} aiEnabled={aiEnabled} />
           <MetafieldsCard s={s} set={set} fe={fe} />
         </div>
         <div className="space-y-6">

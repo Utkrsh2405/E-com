@@ -1,13 +1,11 @@
 import { db } from "@/lib/db";
-import { getActiveIntegration, listActiveIntegrations } from "@/lib/integrations/store";
-import { createAnthropicClient } from "./providers/anthropic";
-import { createGeminiClient } from "./providers/gemini";
-import { createOpenAiClient } from "./providers/openai";
-import type { ChatClient, ChatMessage, ToolCall } from "./providers/types";
+import { AI_PROVIDERS, buildClient, listConfiguredAiProviders, type AiProviderId } from "./client";
+import type { ChatMessage, ToolCall } from "./providers/types";
 import { TOOL_SPECS, runTool } from "./tools";
 
-export const AI_PROVIDERS = ["openai", "gemini", "anthropic"] as const;
-export type AiProviderId = (typeof AI_PROVIDERS)[number];
+// Re-exported for existing importers; the implementation lives in ./client.
+export { AI_PROVIDERS, listConfiguredAiProviders };
+export type { AiProviderId };
 
 export const MAX_TOOL_ROUNDS = 6;
 export const MAX_CALLS_PER_ROUND = 4;
@@ -24,22 +22,6 @@ function systemPrompt() {
     "Only state numbers that come from tool results; if data is unavailable or limited (see tool 'limitations'/'note' fields) say so plainly instead of guessing.",
     "Respond with a concise markdown report: headings (#, ##), bullet lists (- ), **bold**. Do not use tables or code blocks.",
   ].join("\n");
-}
-
-async function buildClient(provider: AiProviderId): Promise<ChatClient | null> {
-  const cfg = await getActiveIntegration("AI", provider);
-  const key = cfg?.credentials.api_key;
-  if (!cfg || !key) return null;
-  const model = typeof cfg.settings.model === "string" && cfg.settings.model ? cfg.settings.model : undefined;
-  if (provider === "openai") return createOpenAiClient(key, model);
-  if (provider === "gemini") return createGeminiClient(key, model);
-  return createAnthropicClient(key, model);
-}
-
-/** Providers that are active and have a key set. Returns ids only. */
-export async function listConfiguredAiProviders(): Promise<AiProviderId[]> {
-  const rows = await listActiveIntegrations("AI");
-  return AI_PROVIDERS.filter((p) => rows.some((r) => r.provider === p && r.credentials.api_key));
 }
 
 export type AgentResult = { ok: true; output: string; id: string } | { ok: false; error: string };

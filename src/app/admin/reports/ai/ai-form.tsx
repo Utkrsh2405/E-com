@@ -5,7 +5,7 @@ import { Markdown } from "@/components/blocks/markdown";
 import { Alert, Button, Card, CardBody, CardHeader, Field, Select, Textarea } from "@/components/ui";
 import { generateAiReport } from "./actions";
 
-export default function AiForm({ providers }: { providers: { id: string; label: string }[] }) {
+export default function AiForm({ providers, defaultProvider }: { providers: { id: string; label: string }[]; defaultProvider?: string | null }) {
   const [state, action, pending] = useActionState(generateAiReport, undefined);
   return (
     <div className="space-y-6">
@@ -13,15 +13,19 @@ export default function AiForm({ providers }: { providers: { id: string; label: 
         <CardHeader title="Ask the assistant" description="Describe the report you need in plain language." />
         <CardBody>
           <form action={action} className="space-y-4">
-            <Field label="Provider" htmlFor="ai-provider" className="sm:max-w-xs">
-              <Select id="ai-provider" name="provider">
-                {providers.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            {providers.length > 1 ? (
+              <Field label="Provider" htmlFor="ai-provider" hint="Defaults to the provider chosen in Settings > AI." className="sm:max-w-xs">
+                <Select id="ai-provider" name="provider" defaultValue={defaultProvider ?? providers[0]?.id}>
+                  {providers.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : (
+              <input type="hidden" name="provider" value={providers[0]?.id ?? ""} />
+            )}
             <Field label="What would you like to know?" htmlFor="ai-prompt">
               <Textarea
                 id="ai-prompt"

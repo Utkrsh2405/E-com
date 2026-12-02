@@ -2,7 +2,8 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { parseMarkdown, type Inline } from "@/lib/collections/markdown";
-import { Card, CardBody, CardHeader, Field, Input, Textarea } from "@/components/ui";
+import { AiSeoSuggest } from "@/components/admin/products/AiSuggest";
+import { Card,CardBody, CardHeader, Field, Input, Textarea } from "@/components/ui";
 
 function renderInline(parts: Inline[]): ReactNode[] {
   return parts.map((p, i) => {
@@ -47,14 +48,27 @@ export function DescriptionCard({ value, onChange }: { value: string; onChange: 
 }
 
 export function SeoCard({
-  title, description, seoTitle, seoDescription, slug, onChange,
-}: { title: string; description: string; seoTitle: string; seoDescription: string; slug: string; onChange: (p: { title?: string; description?: string }) => void }) {
+  title, description, seoTitle, seoDescription, slug, onChange, aiEnabled = false,
+}: { title: string; description: string; seoTitle: string; seoDescription: string; slug: string; onChange: (p: { title?: string; description?: string }) => void; aiEnabled?: boolean }) {
   const shownTitle = (seoTitle || title || "Collection title").slice(0, 70);
   const plain = description.replace(/[#*[\]()_`>-]/g, "").replace(/\s+/g, " ").trim();
   const shownDesc = (seoDescription || plain || "Add a meta description to control how this collection appears in search results.").slice(0, 160);
   return (
     <Card>
-      <CardHeader title="Search engine listing" description="How this collection may appear in search results." />
+      <CardHeader
+        title="Search engine listing"
+        description="How this collection may appear in search results."
+        actions={
+          <AiSeoSuggest
+            task="collection.seo"
+            enabled={aiEnabled}
+            title={title}
+            description={description}
+            existing={description}
+            onApply={(r) => onChange({ title: r.seoTitle.slice(0, 70), description: r.metaDescription.slice(0, 320) })}
+          />
+        }
+      />
       <CardBody className="space-y-4">
         <div className="rounded-lg border border-border bg-surface-muted/40 p-3">
           <div className="truncate text-xs text-muted">/collections/{slug || "handle"}</div>

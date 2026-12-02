@@ -49,6 +49,8 @@ type Props = {
   collections?: CollectionOption[];
   /** Session holds pages:code (UI hint only: the server action enforces it). */
   canEditCode?: boolean;
+  /** From aiEnabledFor("pages"): false shows the AI button as a link to Settings > AI. */
+  aiEnabled?: boolean;
   /** Saved global theme (used for the live canvas preview and the Theme panel). */
   theme?: ThemeSettings;
   /** Blocks of the live (published) version, for the "what will change" summary. */
@@ -72,7 +74,7 @@ function useDebounced<T>(value: T, ms: number): T {
 type LeftTab = "layers" | "add";
 type RightPanel = "settings" | "theme" | null;
 
-export function PageEditor({ id, type, slug, isPublished, hasDraft, initialBlocks, collections = NO_COLLECTIONS, canEditCode = false, theme: initialTheme = DEFAULT_THEME, publishedBlocks = null, openStarter = false }: Props) {
+export function PageEditor({ id, type, slug, isPublished, hasDraft, initialBlocks, collections = NO_COLLECTIONS, canEditCode = false, aiEnabled = false, theme: initialTheme = DEFAULT_THEME, publishedBlocks = null, openStarter = false }: Props) {
   const history = useHistory(initialBlocks);
   const { blocks, undo, redo } = history;
   const rawCommit = history.commit;
@@ -665,7 +667,7 @@ export function PageEditor({ id, type, slug, isPublished, hasDraft, initialBlock
       )}
       {designerAt && <SectionDesigner canEditCode={canEditCode} onInsert={(b, n) => ops.insertTemplate(b, n, designerAt.spot)} onClose={() => setDesignerAt(null)} />}
       {panel === "theme" && <ThemePanel initial={theme} onClose={closePanel} onPreview={setTheme} onSaved={themeSaved} onToast={onToast} />}
-      {panel === "settings" && <PageSettingsPanel pageId={id} onClose={closePanel} onToast={onToast} />}
+      {panel === "settings" && <PageSettingsPanel pageId={id} onClose={closePanel} onToast={onToast} aiEnabled={aiEnabled} />}
       {publishOpen && (
         <PublishPanel
           summary={summary}
