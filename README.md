@@ -75,6 +75,14 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) and sign in at `/admin-login` with the seeded credentials. To use the first-run setup wizard instead, leave both seed admin variables empty and visit `/setup`. Configure payment providers with **test/sandbox** credentials under **Admin > Settings > Payments**; credentials are stored in the encrypted integration vault.
 
+### Verify Quick Start
+
+CI runs `npm run test:quick-start` after a clean install. To run it locally, create an empty
+`ecom_quick_start` database on your local PostgreSQL server, set `DATABASE_URL` to that database,
+and set the local `AUTH_SECRET` and `ENCRYPTION_KEY` as above. The smoke test applies committed
+migrations, seeds twice with disposable credentials, checks the demo records, and waits for the
+development server's health endpoint on port 3100. Recreate the disposable database before rerunning it.
+
 ## Deploy to Vercel
 
 See [DEPLOY.md](./DEPLOY.md) for deployment steps and troubleshooting. A deployment needs a PostgreSQL connection, `AUTH_SECRET`, and `ENCRYPTION_KEY`; set `SETUP_TOKEN` to protect the first-run `/setup` wizard. Do not deploy the example admin credentials.
