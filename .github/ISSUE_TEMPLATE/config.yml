@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/Utkrsh2405/E-com/security/advisories/new
+    about: Do not disclose security issues publicly. If private reporting is unavailable, contact the repository owner privately.

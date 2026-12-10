@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { getSeoDefaults } from "@/lib/seo/data";
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   description: "Shop our latest products.",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   const org = organizationJsonLd(await getSeoDefaults().catch(() => ({ siteName: null, orgName: null, orgLogo: null, sameAs: [] })));
   return (
     <html

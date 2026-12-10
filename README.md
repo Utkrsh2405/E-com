@@ -1,67 +1,101 @@
-# Custom E-Com
+# Custom E-com
 
-A self-hosted online store built with Next.js 16, Prisma 7 and PostgreSQL.
-It has a storefront, cart and checkout, an admin panel (products, orders, customers, discounts, SEO, blog),
-role-based staff access, email and payment integrations, analytics, and scheduled jobs.
-Sign-in supports password, email code and Google/Facebook.
-Everything is configured from the admin panel after the first-run `/setup`.
+A self-hosted commerce platform built with Next.js 16, React 19, TypeScript, PostgreSQL, and Prisma 7. It includes a customer storefront and an admin console for products, orders, discounts, inventory, shipping, and store settings.
 
-## Deploy to Vercel in 10 minutes
+> **Demo:** Product screenshots and a recorded walkthrough are not available yet ([tracked here](https://github.com/Utkrsh2405/E-com/issues/7)). The app currently models one store; it is **not multi-tenant**. See the [roadmap](./ROADMAP.md).
 
-Full details and troubleshooting: [DEPLOY.md](./DEPLOY.md).
+## What is included
 
-1. **Push to GitHub.** In the project folder run:
-   ```
-   git init
-   git add .
-   git commit -m "Initial commit"
-   git branch -M main
-   git remote add origin https://github.com/YOU/YOUR-REPO.git
-   git push -u origin main
-   ```
-   (`.gitignore` already keeps secrets and `.env` files out.)
-2. **Create a free database** at [neon.tech](https://neon.tech) (or Vercel Postgres / Supabase). Copy the *pooled* connection string (`DATABASE_URL`) and the *direct* one (`DIRECT_URL`).
-3. **Import on Vercel** (vercel.com/new, pick your repo) and add these environment variables:
+- Storefront catalog, collections, search, cart, checkout, customer accounts, and returns
+- Admin catalog, orders, inventory, discounts, gift cards, customers, content, and reports
+- Permission-based admin roles and audit logging
+- Payment adapters for Razorpay, Stripe, Cashfree, and cash on delivery
+- Courier adapters for Shiprocket and Delhivery
+- Markets, currency-aware pricing, tax rules, and shipping rates
+- A versioned REST API for products, orders, customers, and inventory
 
-   | Variable | Where to get it |
-   |---|---|
-   | `DATABASE_URL` | Neon pooled connection string |
-   | `DIRECT_URL` | Neon direct connection string (used for migrations) |
-   | `AUTH_SECRET` | `npm run deploy:check -- --generate` |
-   | `ENCRYPTION_KEY` | same command (32 bytes, base64) |
-   | `CRON_SECRET` | same command |
-   | `SETUP_TOKEN` | same command (you type it on `/setup`) |
+This repository currently has a **single global store configuration**. Markets and currencies do not provide tenant isolation. Integrations are configured in the admin console; local development can use cash on delivery without payment credentials.
 
-4. **Add storage:** Vercel project > Storage > Create > Blob > Connect. This injects `BLOB_READ_WRITE_TOKEN`.
-5. **Deploy.** Migrations run automatically during the build.
-6. **Open `https://your-site/setup`**, enter the `SETUP_TOKEN` and create your admin account.
-7. **Optional:** Upstash Redis (shared rate limits), email provider, payment keys, custom domain, Google login (`AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`).
+## Tech stack
 
-Deploy button (replace the repository URL):
+- Next.js 16 App Router, React 19, TypeScript
+- PostgreSQL with Prisma 7
+- NextAuth authentication and database-backed role permissions
+- Tailwind CSS 4
+- Node.js 20 or later
 
-```
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FYOU%2FYOUR-REPO&env=DATABASE_URL,DIRECT_URL,AUTH_SECRET,ENCRYPTION_KEY,CRON_SECRET,SETUP_TOKEN&envDescription=See%20DEPLOY.md%20for%20where%20to%20get%20each%20value)
+## Architecture
+
+```mermaid
+flowchart TD
+  Browser[Storefront and Admin] --> Next[Next.js App Router]
+  Next --> Auth[NextAuth and RBAC]
+  Next --> Core[Commerce services]
+  Core --> DB[(PostgreSQL via Prisma)]
+  Core --> Payment[Payment adapter registry]
+  Core --> Courier[Courier adapter registry]
+  Core --> Storage[Media storage]
+  Payment --> Providers[Razorpay, Stripe, Cashfree, COD]
+  Courier --> Carriers[Shiprocket, Delhivery]
+  Next --> Optional[Optional Upstash and Tinybird]
 ```
 
-## Local development
+Payment and courier providers implement contracts in [payment types](./src/lib/payments/types.ts) and [courier types](./src/lib/couriers/types.ts), and are registered in their respective registries. See [integration notes](./docs/integrations.md).
 
+## Quick Start
+
+Requirements: Node.js 20+, npm, and Docker Compose.
+
+### 1. Install and configure
+
+```bash
+git clone https://github.com/Utkrsh2405/E-com.git
+cd E-com
+npm ci
+cp .env.example .env
 ```
-npm install
-copy .env.example .env      # Windows (macOS/Linux: cp .env.example .env). Fill in DATABASE_URL, AUTH_SECRET, ENCRYPTION_KEY
-npm run db:migrate          # create tables
-npm run db:seed             # roles, permissions and your first admin (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD)
-npm run dev                 # http://localhost:3000
-npm run deploy:check        # verify your settings
-npm run typecheck           # tsc --noEmit
-npm run clean               # delete .next, tsbuildinfo, node_modules/.cache (refuses if port 3000 is busy; --force overrides)
-npm run dev:fresh           # clean, then dev
-npm run dev:turbo-cache-status  # size of .next/dev/cache, warns above 1 GB
+
+Set `AUTH_SECRET` and `ENCRYPTION_KEY` in `.env` to unique random values. Generate both with `openssl rand -base64 32` (or `npm run deploy:check -- --generate`). Change `SEED_ADMIN_PASSWORD` before seeding; the example credentials are for local use only.
+
+### 2. Start PostgreSQL and seed demo data
+
+```bash
+docker compose up -d postgres
+npm run db:migrate
+npm run seed
 ```
 
-### If the dev server feels slow on Windows
+The repeatable seed creates built-in roles and permissions, the default India market and shipping/tax rules, a sample product collection and catalog, and the admin user configured by `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`.
 
-- Exclude the project folder and `.next` from Windows Defender real-time scanning.
-- Keep the project outside OneDrive / Downloads-sync folders.
-- Run `npm run dev:fresh` when `.next` exceeds 1 GB.
-- Use Node LTS.
-- Close extra dev servers (only one `next dev` per project).
+### 3. Start the app
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) and sign in at `/admin-login` with the seeded credentials. To use the first-run setup wizard instead, leave both seed admin variables empty and visit `/setup`. Configure payment providers with **test/sandbox** credentials under **Admin > Settings > Payments**; credentials are stored in the encrypted integration vault.
+
+## Deploy to Vercel
+
+See [DEPLOY.md](./DEPLOY.md) for deployment steps and troubleshooting. A deployment needs a PostgreSQL connection, `AUTH_SECRET`, and `ENCRYPTION_KEY`; set `SETUP_TOKEN` to protect the first-run `/setup` wizard. Do not deploy the example admin credentials.
+
+## Environment and optional services
+
+`.env.example` documents the variables used by the app. PostgreSQL is the only required local service. Redis-backed shared analytics and rate limiting use optional Upstash REST credentials; development has an in-memory fallback. Tinybird and external media storage are optional.
+
+For sandbox credentials, see [Razorpay Test Mode](https://razorpay.com/docs/payments/payments/test-card-upi-details/), [Stripe test mode](https://docs.stripe.com/testing), or [Cashfree sandbox](https://www.cashfree.com/docs/docs/api-reference/introduction). Use test credentials only.
+
+## Development
+
+```bash
+npm run lint       # ESLint
+npm run typecheck  # TypeScript
+npm test           # Node.js test runner with tsx
+npm run build      # Production build
+```
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for workflow and PR guidance, [SECURITY.md](./SECURITY.md) for vulnerability reporting, and [docs/openapi.yaml](./docs/openapi.yaml) for the REST API specification.
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE).

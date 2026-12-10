@@ -37,7 +37,6 @@ async function main() {
 }
 
 async function seedCommerceDefaults() {
-  // Idempotent: only create each default when none exists.
   if ((await db.market.count()) === 0) {
     await db.market.create({ data: { name: "India", handle: "india", countries: ["IN"], currency: "INR", isPrimary: true, includesTax: true } });
     console.log("Seeded primary market India (INR)");
@@ -63,4 +62,48 @@ async function seedCommerceDefaults() {
   }
 }
 
-main().then(seedCommerceDefaults).finally(() => db.$disconnect());
+async function seedDemoCatalog() {
+  const collection = await db.collection.upsert({
+    where: { slug: "demo-everyday" },
+    update: {},
+    create: { title: "Everyday Goods", slug: "demo-everyday" },
+  });
+  const products = [
+    { title: "Canvas Tote", slug: "demo-canvas-tote", sku: "DEMO-TOTE", pricePaise: 49900, stock: 20 },
+    { title: "Ceramic Mug", slug: "demo-ceramic-mug", sku: "DEMO-MUG", pricePaise: 29900, stock: 20 },
+    { title: "Steel Bottle", slug: "demo-steel-bottle", sku: "DEMO-BOTTLE", pricePaise: 79900, stock: 20 },
+  ];
+
+  for (const [position, item] of products.entries()) {
+    const product = await db.product.upsert({
+      where: { slug: item.slug },
+      update: {},
+      create: {
+        title: item.title,
+        slug: item.slug,
+        description: `${item.title} - sample catalog item for local development.`,
+        status: "ACTIVE",
+        vendor: "Demo Store",
+        productType: "Accessories",
+        tags: ["demo"],
+        publishedAt: new Date(),
+      },
+    });
+    await db.productVariant.upsert({
+      where: { sku: item.sku },
+      update: {},
+      create: { productId: product.id, sku: item.sku, pricePaise: item.pricePaise, stock: item.stock },
+    });
+    await db.productCollection.upsert({
+      where: { productId_collectionId: { productId: product.id, collectionId: collection.id } },
+      update: { sortOrder: position },
+      create: { productId: product.id, collectionId: collection.id, sortOrder: position },
+    });
+  }
+  console.log("Seeded demo collection and 3 sample products");
+}
+
+main()
+  .then(seedCommerceDefaults)
+  .then(seedDemoCatalog)
+  .finally(() => db.$disconnect());

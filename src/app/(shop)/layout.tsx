@@ -19,7 +19,9 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
       <Suspense fallback={null}>
         <ThemeStyle />
       </Suspense>
-      <Suspense fallback={null}><AnalyticsTracker /></Suspense>
+      <Suspense fallback={null}>
+        <AnalyticsTracker />
+      </Suspense>
       <Suspense fallback={<div className="h-14 border-b border-neutral-200" />}>
         <SiteHeader />
       </Suspense>

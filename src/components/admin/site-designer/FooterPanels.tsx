@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { PAYMENT_LABELS, SOCIAL_LABELS, SocialIcon } from "@/components/nav/icons";
 import { Button, cn } from "@/components/ui";
 import {
@@ -92,27 +92,26 @@ export function AddColumn({ onDone }: { onDone?: () => void }) {
 export function ColumnsList() {
   const { doc, update, select } = useDesigner();
   const [adding, setAdding] = useState(false);
-  const drag = useRef<number | null>(null);
+  const [drag, setDrag] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
   const cols = doc.footer.columns;
   return (
     <div className="space-y-2">
       {cols.length === 0 ? <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted">No columns yet. Add your first one.</p> : null}
-      <ul className="space-y-2" onDragEnd={() => { drag.current = null; setOver(null); }}>
-        {/* eslint-disable-next-line react-hooks/refs -- handlers only touch refs on events */}
+      <ul className="space-y-2" onDragEnd={() => { setDrag(null); setOver(null); }}>
         {cols.map((c, i) => (
           <li
             key={i}
             onDragOver={(e) => { e.preventDefault(); setOver(i); }}
             onDrop={(e) => {
               e.preventDefault();
-              if (drag.current !== null) update((d) => void (d.footer = moveColumn(d.footer, drag.current as number, i)), { step: true });
-              drag.current = null;
+              if (drag !== null) update((d) => void (d.footer = moveColumn(d.footer, drag, i)), { step: true });
+              setDrag(null);
               setOver(null);
             }}
-            className={cn("group flex items-center gap-1.5 rounded-lg border bg-surface p-1.5", over === i && drag.current !== i ? "border-accent" : "border-border")}
+            className={cn("group flex items-center gap-1.5 rounded-lg border bg-surface p-1.5", over === i && drag !== i ? "border-accent" : "border-border")}
           >
-            <span draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ""); drag.current = i; }} aria-hidden title="Drag to reorder" className="inline-flex h-8 w-6 cursor-grab items-center justify-center text-muted">
+            <span draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ""); setDrag(i); }} aria-hidden title="Drag to reorder" className="inline-flex h-8 w-6 cursor-grab items-center justify-center text-muted">
               <DIcon name="grip" className="h-4 w-4" />
             </span>
             <button type="button" onClick={() => select({ tab: "footer", panel: "column", index: i })} className="min-w-0 flex-1 truncate rounded px-1 py-1.5 text-left text-sm font-medium hover:underline focus-visible:outline-2 focus-visible:outline-ring">

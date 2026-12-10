@@ -19,7 +19,9 @@ export default function HomeGroupLayout({ children }: { children: React.ReactNod
       <Suspense fallback={null}>
         <ThemeStyle />
       </Suspense>
-      <Suspense fallback={null}><AnalyticsTracker /></Suspense>
+      <Suspense fallback={null}>
+        <AnalyticsTracker />
+      </Suspense>
       <Suspense fallback={<div className="h-14 border-b border-neutral-200" />}>
         <SiteHeader />
       </Suspense>

@@ -278,16 +278,15 @@ export function DesignerShell({ initial, published: publishedProp, destinations 
               </IconButton>
               {menuOpen ? (
                 <div role="menu" className="absolute right-0 top-full z-30 mt-1 w-56 rounded-lg border border-border bg-surface p-1 shadow-xl">
-                  {/* eslint-disable-next-line react-hooks/refs -- handlers only touch refs on events */}
-                  {[
-                    { label: "Pick a look", run: () => select({ tab, panel: "look" }) },
-                    { label: `Reset ${tab} to default`, run: resetCurrent },
-                    { label: "Discard changes", run: discard, disabled: !dirty && !needsPersist },
-                  ].map((m) => (
-                    <button key={m.label} role="menuitem" type="button" disabled={m.disabled} onClick={() => { setMenuOpen(false); m.run(); }} className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40">
-                      {m.label}
-                    </button>
-                  ))}
+                  <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); select({ tab, panel: "look" }); }} className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ring">
+                    Pick a look
+                  </button>
+                  <button role="menuitem" type="button" onClick={() => { setMenuOpen(false); resetCurrent(); }} className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ring">
+                    Reset {tab} to default
+                  </button>
+                  <button role="menuitem" type="button" disabled={!dirty && !needsPersist} onClick={() => { setMenuOpen(false); discard(); }} className="block w-full rounded-md px-3 py-2 text-left text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40">
+                    Discard changes
+                  </button>
                   <a role="menuitem" href="/" target="_blank" rel="noopener noreferrer" className="block rounded-md px-3 py-2 text-sm hover:bg-surface-muted md:hidden">
                     Preview as visitor
                   </a>

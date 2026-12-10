@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { Button, Input, Select, cn } from "@/components/ui";
 import type { NavItem } from "@/lib/navigation/schema";
 import {
@@ -202,11 +202,11 @@ function AddLink({ onAdd, disabled, note }: { onAdd: (l: { label: string; href: 
 /** Friendly menu list: rename inline, drag to reorder, one-click dropdowns. Works on a flat list of { label, href } too. */
 export function MenuEditor({ items, onChange, issuePrefix, allowDropdowns = true, emptyText = "No links yet." }: { items: NavItem[]; onChange: (next: NavItem[], step?: boolean) => void; issuePrefix: string; allowDropdowns?: boolean; emptyText?: string }) {
   const { issues } = useDesigner();
-  const drag = useRef<{ kind: "top" | "child"; parent: number; index: number } | null>(null);
+  const [drag, setDrag] = useState<{ kind: "top" | "child"; parent: number; index: number } | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const done = () => {
-    drag.current = null;
+    setDrag(null);
     setOver(null);
     setDragging(null);
   };
@@ -235,12 +235,12 @@ export function MenuEditor({ items, onChange, issuePrefix, allowDropdowns = true
                 dragging: dragging === key,
                 over: over === key && dragging !== key,
                 onStart: () => {
-                  drag.current = { kind: "top", parent: -1, index: i };
+                  setDrag({ kind: "top", parent: -1, index: i });
                   setDragging(key);
                 },
-                onOver: () => drag.current?.kind === "top" && setOver(key),
+                onOver: () => drag?.kind === "top" && setOver(key),
                 onDrop: () => {
-                  const d = drag.current;
+                  const d = drag;
                   if (d?.kind === "top") onChange(moveMenuItem(items, d.index, i), true);
                   done();
                 },
@@ -270,12 +270,12 @@ export function MenuEditor({ items, onChange, issuePrefix, allowDropdowns = true
                               dragging: dragging === ck,
                               over: over === ck && dragging !== ck,
                               onStart: () => {
-                                drag.current = { kind: "child", parent: i, index: ci };
+                                setDrag({ kind: "child", parent: i, index: ci });
                                 setDragging(ck);
                               },
-                              onOver: () => drag.current?.kind === "child" && drag.current.parent === i && setOver(ck),
+                              onOver: () => drag?.kind === "child" && drag.parent === i && setOver(ck),
                               onDrop: () => {
-                                const d = drag.current;
+                                const d = drag;
                                 if (d?.kind === "child" && d.parent === i) onChange(moveMenuChild(items, i, d.index, ci), true);
                                 done();
                               },
@@ -307,17 +307,16 @@ export function MenuEditor({ items, onChange, issuePrefix, allowDropdowns = true
 /** Flat list of links ({label, href}) for footer "Links" columns and legal links. */
 export function LinkList({ links, onChange, issuePrefix, max }: { links: { label: string; href: string }[]; onChange: (next: { label: string; href: string }[], step?: boolean) => void; issuePrefix: string; max: number }) {
   const { issues } = useDesigner();
-  const drag = useRef<number | null>(null);
+  const [drag, setDrag] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
   const done = () => {
-    drag.current = null;
+    setDrag(null);
     setOver(null);
   };
   return (
     <div className="space-y-3">
       {links.length === 0 ? <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted">No links yet.</p> : null}
       <ul className="space-y-2" onDragEnd={done}>
-        {/* eslint-disable-next-line react-hooks/refs -- handlers only touch refs on events */}
         {links.map((l, i) => (
           <LinkRow
             key={i}
@@ -333,11 +332,11 @@ export function LinkList({ links, onChange, issuePrefix, max }: { links: { label
             hrefError={issues[`${issuePrefix}.${i}.href`]}
             dnd={{
               dragging: false,
-              over: over === i && drag.current !== i,
-              onStart: () => (drag.current = i),
+              over: over === i && drag !== i,
+              onStart: () => setDrag(i),
               onOver: () => setOver(i),
               onDrop: () => {
-                if (drag.current !== null) onChange(moveInArray(links, drag.current, i), true);
+                if (drag !== null) onChange(moveInArray(links, drag, i), true);
                 done();
               },
             }}
