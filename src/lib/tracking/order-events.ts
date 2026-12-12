@@ -3,6 +3,10 @@ import { clientIp } from "@/lib/rate-limit";
 import { db } from "@/lib/db";
 import { recordPurchaseEvent } from "@/lib/analytics/store";
 import { dispatchPurchase, type PurchaseContext } from "./purchase";
+import { claimOnce } from "./dedupe";
+import { sendMail } from "@/lib/mail";
+import { orderConfirmationEmail } from "@/lib/mail/templates";
+import { formatMoney } from "@/lib/markets/pricing";
 
 /**
  * Fire-and-forget purchase side effects. Call AFTER the DB transaction commits. Never throws, never awaited by callers.
@@ -39,5 +43,38 @@ async function run(orderId: string, opts: { fromBuyerRequest?: boolean; allowPen
     const u = order.utm as Record<string, unknown> | null;
     ctx.marketingConsent = u?._mc === "1";
   }
-  await Promise.allSettled([recordPurchaseEvent(orderId, order.totalPaise), dispatchPurchase(orderId, ctx)]);
+  await Promise.allSettled([recordPurchaseEvent(orderId, order.totalPaise), dispatchPurchase(orderId, ctx), sendOrderConfirmationEmail(orderId)]);
+}
+
+/** Sends the order-confirmation email once per order (claimed via the shared dedupe store), never throws. */
+async function sendOrderConfirmationEmail(orderId: string): Promise<void> {
+  try {
+    if (!(await claimOnce(`mail:order-confirmation:${orderId}`, 60 * 60 * 24 * 30))) return;
+    const full = await db.order.findUnique({
+      where: { id: orderId },
+      select: {
+        number: true,
+        totalPaise: true,
+        currency: true,
+        shippingRateName: true,
+        customer: { select: { email: true } },
+        items: { select: { title: true, quantity: true, pricePaise: true } },
+      },
+    });
+    const email = full?.customer?.email;
+    if (!full || !email) return;
+    const msg = orderConfirmationEmail({
+      number: String(full.number),
+      totalLabel: formatMoney(full.totalPaise, full.currency),
+      shippingMethod: full.shippingRateName ?? undefined,
+      items: full.items.map((it) => ({
+        title: it.title,
+        quantity: it.quantity,
+        priceLabel: formatMoney(it.pricePaise * it.quantity, full.currency),
+      })),
+    });
+    await sendMail({ to: email, ...msg });
+  } catch {
+    /* best-effort: never block order side effects on mail delivery */
+  }
 }

@@ -4,6 +4,8 @@ import { headers } from "next/headers";
 import { clientIp, limitBy } from "@/lib/rate-limit";
 import { getSetting, setSetting } from "@/lib/settings/store";
 import { NEWSLETTER_KEY, addSubscriber, emailSchema, parseSubscribers } from "./newsletter";
+import { sendMail } from "@/lib/mail";
+import { newsletterWelcomeEmail } from "@/lib/mail/templates";
 
 export type NewsletterState = { ok?: string; error?: string } | undefined;
 
@@ -20,7 +22,11 @@ export async function subscribeNewsletter(_prev: NewsletterState, formData: Form
     const current = parseSubscribers(await getSetting(NEWSLETTER_KEY, (v) => v, null));
     const res = addSubscriber(current, parsed.data);
     if (res.status === "full") return { error: "Signups are temporarily unavailable." };
-    if (res.status === "added") await setSetting(NEWSLETTER_KEY, { items: res.list });
+    if (res.status === "added") {
+      await setSetting(NEWSLETTER_KEY, { items: res.list });
+      // Best-effort welcome email; never blocks or fails the signup.
+      void sendMail({ to: parsed.data, ...newsletterWelcomeEmail() }).catch(() => {});
+    }
     // Duplicates get the same message so the list cannot be probed for existing emails.
     return { ok: "Thanks for subscribing!" };
   } catch {

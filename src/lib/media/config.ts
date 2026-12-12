@@ -1,7 +1,8 @@
 import { blobPublicBase } from "./blob";
+import { CLOUDINARY_DELIVERY_HOST, cloudinaryConfigFromEnv } from "./cloudinary";
 import { s3ConfigFromEnv } from "./s3";
 
-export type DriverName = "blob" | "s3" | "local";
+export type DriverName = "blob" | "s3" | "local" | "cloudinary";
 type Env = Record<string, string | undefined>;
 
 export function isHostedProduction(env: Env): boolean {
@@ -11,12 +12,13 @@ export function isHostedProduction(env: Env): boolean {
 /** Which driver is active; null = nothing usable (production without storage). Explicit STORAGE_DRIVER wins. */
 export function resolveDriverName(env: Env = process.env): DriverName | null {
   const explicit = env.STORAGE_DRIVER?.trim().toLowerCase();
-  if (explicit === "blob" || explicit === "s3" || explicit === "local") {
+  if (explicit === "blob" || explicit === "s3" || explicit === "local" || explicit === "cloudinary") {
     if (explicit === "local" && isHostedProduction(env)) return null; // local disk is read-only/ephemeral there
     return explicit;
   }
   if (env.BLOB_READ_WRITE_TOKEN) return "blob";
   if (s3ConfigFromEnv(env)) return "s3";
+  if (cloudinaryConfigFromEnv(env)) return "cloudinary";
   return isHostedProduction(env) ? null : "local";
 }
 
@@ -25,6 +27,7 @@ export function isConfigured(env: Env = process.env): boolean {
   const n = resolveDriverName(env);
   if (n === "blob") return !!env.BLOB_READ_WRITE_TOKEN;
   if (n === "s3") return !!s3ConfigFromEnv(env);
+  if (n === "cloudinary") return !!cloudinaryConfigFromEnv(env);
   return n === "local";
 }
 
@@ -41,6 +44,8 @@ export function publicUrlPrefixes(env: Env = process.env): string[] {
       out.push(`${s3.endpoint}/${s3.bucket}/`, `${u.protocol}//${s3.bucket}.${u.host}/`);
     } else out.push(`https://${s3.bucket}.s3.${s3.region}.amazonaws.com/`);
   }
+  const cloudinary = cloudinaryConfigFromEnv(env);
+  if (cloudinary) out.push(`https://${CLOUDINARY_DELIVERY_HOST}/${cloudinary.cloudName}/image/upload/`);
   return out;
 }
 

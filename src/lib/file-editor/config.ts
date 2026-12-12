@@ -7,7 +7,8 @@ export type FileEditorStatus = {
 };
 
 const HOW = [
-  'Set ENABLE_FILE_EDITOR="true" in .env.local and restart the server.',
+  'Set ENABLE_FILE_EDITOR="true" in .env.local.',
+  'Restart the dev server (stop it and run "next dev" again) — Next.js only reads .env files when the server starts, so editing .env.local while the server is already running has no effect until you restart it.',
   "The editor only runs in development (NODE_ENV is not production); it is always off on Vercel.",
 ];
 

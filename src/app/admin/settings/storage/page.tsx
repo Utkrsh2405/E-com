@@ -10,7 +10,7 @@ export default async function StorageSettingsPage() {
   const [saved, env] = await Promise.all([loadSavedStorage().catch(() => null), getStorageEnv()]);
   // Secrets never leave the server: only booleans for the "saved" masks.
   const view: StorageView = {
-    provider: saved?.blobToken ? "blob" : saved?.bucket ? (saved.provider ?? "custom") : "aws",
+    provider: saved?.blobToken ? "blob" : saved?.cloudName ? "cloudinary" : saved?.bucket ? (saved.provider ?? "custom") : "aws",
     bucket: saved?.bucket ?? "",
     region: saved?.region ?? "",
     endpoint: saved?.endpoint ?? "",
@@ -20,7 +20,11 @@ export default async function StorageSettingsPage() {
     hasAccessKey: !!saved?.accessKeyId,
     hasSecret: !!saved?.secretAccessKey,
     hasBlobToken: !!saved?.blobToken,
-    hasSaved: !!(saved?.bucket || saved?.blobToken),
+    cloudName: saved?.cloudName ?? "",
+    folder: saved?.folder ?? "",
+    hasApiKey: !!saved?.apiKey,
+    hasApiSecret: !!saved?.apiSecret,
+    hasSaved: !!(saved?.bucket || saved?.blobToken || saved?.cloudName),
   };
   const active = isConfigured(env) ? resolveDriverName(env) : null;
   return (

@@ -12,6 +12,10 @@ export type SavedStorage = {
   accessKeyId?: string;
   secretAccessKey?: string;
   blobToken?: string;
+  cloudName?: string;
+  apiKey?: string;
+  apiSecret?: string;
+  folder?: string;
 };
 
 /** Saved values win over env; env keeps working as a fallback. Never mutates the input. */
@@ -19,6 +23,7 @@ export function mergeStorageEnv(env: Env, saved: SavedStorage | null | undefined
   if (!saved) return env;
   const out: Env = { ...env };
   const hasS3 = !!(saved.bucket && saved.accessKeyId && saved.secretAccessKey);
+  const hasCloudinary = !!(saved.cloudName && saved.apiKey && saved.apiSecret);
   if (hasS3) {
     out.S3_BUCKET = saved.bucket;
     out.S3_ACCESS_KEY_ID = saved.accessKeyId;
@@ -32,6 +37,12 @@ export function mergeStorageEnv(env: Env, saved: SavedStorage | null | undefined
   } else if (saved.blobToken) {
     out.BLOB_READ_WRITE_TOKEN = saved.blobToken;
     out.STORAGE_DRIVER = "blob";
+  } else if (hasCloudinary) {
+    out.CLOUDINARY_CLOUD_NAME = saved.cloudName;
+    out.CLOUDINARY_API_KEY = saved.apiKey;
+    out.CLOUDINARY_API_SECRET = saved.apiSecret;
+    out.CLOUDINARY_FOLDER = saved.folder || undefined;
+    out.STORAGE_DRIVER = "cloudinary";
   }
   return out;
 }

@@ -35,6 +35,18 @@
 :root[data-theme="light"] {
   color-scheme: light;
 }
+/* Storefront explicit override (StorefrontThemeToggle sets html[data-store-theme]). Independent of
+   the admin data-theme attribute above, so the two preferences can differ. */
+:root[data-store-theme="light"] {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #171717;
+}
+:root[data-store-theme="dark"] {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #ededed;
+}
 :root[data-theme="dark"] {
   color-scheme: dark;
   --canvas: #09090b;
@@ -61,10 +73,13 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  /* Storefront vars follow the OS unless an explicit data-store-theme override is set. */
+  :root:not([data-store-theme="light"]):not([data-store-theme="dark"]) {
     --background: #0a0a0a;
     --foreground: #ededed;
-
+  }
+  /* Admin tokens follow the OS unless an explicit data-theme override is set (independent of the above). */
+  :root:not([data-theme="light"]) {
     --canvas: #09090b;
     --surface: #111113;
     --surface-muted: #18181b;

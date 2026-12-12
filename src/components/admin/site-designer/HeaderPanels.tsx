@@ -6,6 +6,7 @@ import { HEADER_PRESETS, type HeaderConfig } from "@/lib/site/header-schema";
 import { LOGO_SIZES, nearestLogoSize } from "@/lib/site/header-editor";
 import { Choice, Group, ImageDrop, More, PanelShell, Swatches, TextField, ToggleRow, useDesigner } from "./controls";
 import { DIcon } from "./icons";
+import { MegaMenuEditor } from "./MegaMenuEditor";
 import { MenuEditor } from "./MenuEditor";
 
 /** Applies a preset but never touches announcement, logo or mega settings (those have their own editors). */
@@ -126,6 +127,7 @@ export function HeaderPanel({ panel }: { panel: "logo" | "menu" | "search" | "ic
         <PanelShell title="Menu" description="The links across the top of your store. Drag the handle to reorder." onBack={back}>
           <MenuEditor items={doc.headerMenu} issuePrefix="headerMenu" onChange={(next, step) => update((d) => void (d.headerMenu = next), { step })} emptyText="Your menu is empty. Add your first link." />
           <p className="text-xs text-muted">Menu changes go live when you publish.</p>
+          <MegaMenuEditor />
           <More>
             <Choice label="Menu position" value={h.menuPosition} onChange={(v) => update((d) => void (d.header.menuPosition = v), { step: true })} options={[{ value: "left", label: "Left" }, { value: "center", label: "Centre" }, { value: "right", label: "Right" }]} />
             <ToggleRow label="Capital letters" description="Show menu links in UPPERCASE." checked={h.style.uppercaseMenu} onChange={(v) => update((d) => void (d.header.style.uppercaseMenu = v), { step: true })} />
@@ -186,7 +188,32 @@ export function HeaderPanel({ panel }: { panel: "logo" | "menu" | "search" | "ic
           <More>
             <ToggleRow label="Header stays at the top while scrolling" checked={h.sticky} onChange={(v) => update((d) => void (d.header.sticky = v), { step: true })} />
             <ToggleRow label="Header sits over the first image" description="Best when your page starts with a big picture." checked={h.transparentOverHero} onChange={(v) => update((d) => void (d.header.transparentOverHero = v), { step: true })} />
-            <Choice label="Logo position" value={h.layout} onChange={(v) => update((d) => void (d.header.layout = v), { step: true })} options={[{ value: "logo-left", label: "Left" }, { value: "logo-center", label: "Centre" }]} />
+            <Choice
+              label="Header layout"
+              value={h.layout}
+              onChange={(v) => update((d) => void (d.header.layout = v), { step: true })}
+              options={[
+                { value: "logo-left", label: "Logo left" },
+                { value: "logo-center", label: "Logo centre" },
+                { value: "side", label: "Side (vertical)" },
+                { value: "split", label: "Split menu" },
+              ]}
+            />
+            {h.layout === "side" ? (
+              <>
+                <Choice
+                  label="Side position"
+                  value={h.style.sidePosition}
+                  onChange={(v) => update((d) => void (d.header.style.sidePosition = v), { step: true })}
+                  options={[{ value: "left", label: "Left" }, { value: "right", label: "Right" }]}
+                />
+                <TextField
+                  label="Side width (px)"
+                  value={String(h.style.sideWidth)}
+                  onChange={(v) => update((d) => void (d.header.style.sideWidth = Math.max(180, Math.min(360, Number(v) || 240))), { step: true })}
+                />
+              </>
+            ) : null}
             <ToggleRow label="Thin line under the header" checked={h.style.border} onChange={(v) => update((d) => void (d.header.style.border = v), { step: true })} />
             <Choice label="Shadow" value={h.style.shadow} onChange={(v) => update((d) => void (d.header.style.shadow = v), { step: true })} options={[{ value: "none", label: "None" }, { value: "sm", label: "Soft" }, { value: "md", label: "Strong" }]} />
           </More>

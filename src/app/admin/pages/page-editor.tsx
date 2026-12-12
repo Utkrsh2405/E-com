@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useSetAdminChromeHidden } from "@/components/admin/AdminFrame";
 import { DATA_BLOCK_TYPES, type Block } from "@/components/blocks/registry";
 import { CUSTOM_CODE_TYPE, MAX_CUSTOM_CODE_BLOCKS } from "@/components/blocks/custom-code-limits";
 import { findLocation, flatten, mapBlock } from "@/components/blocks/tree";
@@ -434,6 +435,18 @@ export function PageEditor({ id, type, slug, isPublished, hasDraft, initialBlock
     </button>
   );
 
+  // Full-screen editor: lock the admin shell's body scroll while this component is mounted so the
+  // overlay owns the viewport and nothing scrolls behind it; restored automatically on unmount/navigation.
+  useEffect(() => {
+    const { body } = document;
+    const prevOverflow = body.style.overflow;
+    body.style.overflow = "hidden";
+    return () => {
+      body.style.overflow = prevOverflow;
+    };
+  }, []);
+  useSetAdminChromeHidden(true);
+
   const warmed = useRef(false);
   // Prefetch the lazy dialogs/drawers the first time a button is hovered or focused.
   const warmDialogs = useCallback((e: { target: EventTarget }) => {
@@ -451,7 +464,11 @@ export function PageEditor({ id, type, slug, isPublished, hasDraft, initialBlock
 
   return (
     <FieldEnvContext.Provider value={env}>
-      <div className="relative overflow-hidden rounded-xl border border-border bg-surface" onPointerOver={warmDialogs} onFocusCapture={warmDialogs}>
+      <div
+        className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-surface app-scope"
+        onPointerOver={warmDialogs}
+        onFocusCapture={warmDialogs}
+      >
         {simple ? (
           <SimpleTopBar
             title={title}
@@ -523,7 +540,7 @@ export function PageEditor({ id, type, slug, isPublished, hasDraft, initialBlock
             {tabBtn("inspector", "Inspector")}
           </div>
         )}
-        <div className={cn("grid h-[75dvh] min-h-[480px] lg:h-[calc(100dvh-14rem)]", preview ? "lg:grid-cols-1" : simple ? "lg:grid-cols-[300px_minmax(0,1fr)_360px]" : "lg:grid-cols-[280px_minmax(0,1fr)_340px]")}>
+        <div className={cn("grid min-h-0 flex-1", preview ? "lg:grid-cols-1" : simple ? "lg:grid-cols-[300px_minmax(0,1fr)_360px]" : "lg:grid-cols-[280px_minmax(0,1fr)_340px]")}>
           {simple && (
             <aside aria-label="Sections" className={cn("min-h-0 flex-col border-border lg:flex lg:border-r", preview ? "hidden" : mobileTab === "layers" ? "flex" : "hidden")}>
               <SectionsOutline

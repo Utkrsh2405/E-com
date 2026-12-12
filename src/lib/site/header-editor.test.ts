@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { NavItem } from "@/lib/navigation/schema";
+import { megaLabelOptions } from "@/components/nav/header-utils";
 import { DEFAULT_FOOTER } from "./footer-schema";
 import { addColumn, changeColumnType, moveColumn, normalizeSocialUrl, togglePayment } from "./footer-editor";
 import { DEFAULT_HEADER } from "./header-schema";
@@ -76,4 +77,12 @@ test("footer ops", () => {
   assert.equal(normalizeSocialUrl("instagram", "@acme"), "https://instagram.com/acme");
   assert.equal(normalizeSocialUrl("facebook", "facebook.com/acme"), "https://facebook.com/acme");
   assert.equal(normalizeSocialUrl("x", ""), "");
+});
+
+test("megaLabelOptions: lists top-level labels not already used by another mega entry, dedupes, keeps the entry's own label editable", () => {
+  const items: NavItem[] = [{ label: "Home", href: "/" }, { label: "Shop", href: "/products" }, { label: "Shop", href: "/products-2" }, { label: " ", href: "/x" }, { label: "Blog", href: "/blog" }];
+  const mega = [{ label: "Shop", columns: [], promo: null }];
+  assert.deepEqual(megaLabelOptions(items, mega), ["Home", "Blog"]);
+  assert.deepEqual(megaLabelOptions(items, mega, "Shop"), ["Home", "Shop", "Blog"]);
+  assert.deepEqual(megaLabelOptions(items, []), ["Home", "Shop", "Blog"]);
 });

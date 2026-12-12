@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { randomBytes } from "node:crypto";
 import { audit, requirePermission } from "@/lib/guard";
+import { CloudinaryDriver, isValidCloudName } from "@/lib/media/cloudinary";
 import { assertPublicHost, normalizePathPrefix, validateStorageUrl } from "@/lib/media/endpoint";
 import type { SavedStorage } from "@/lib/media/merge";
 import { clearStoredStorage, loadSavedStorage, saveStoredStorage } from "@/lib/media/runtime-config";
@@ -14,7 +15,7 @@ export type StorageFormState =
   | { ok?: boolean; message?: string; error?: string; fieldErrors?: Record<string, string>; steps?: { label: string; ok: boolean; detail?: string }[] }
   | undefined;
 
-const PRESETS = new Set(["aws", "r2", "supabase", "spaces", "b2", "minio", "custom", "blob"]);
+const PRESETS = new Set(["aws", "r2", "supabase", "spaces", "b2", "minio", "custom", "blob", "cloudinary"]);
 const str = (f: FormData, k: string) => {
   const v = f.get(k);
   return typeof v === "string" ? v.trim() : "";
@@ -32,6 +33,28 @@ async function parseForm(f: FormData): Promise<{ value: SavedStorage } | { error
     const token = str(f, "blobToken") || saved.blobToken || "";
     if (!/^vercel_blob_rw_[A-Za-z0-9]+_[A-Za-z0-9]+$/.test(token)) errors.blobToken = "Paste the read-write token (starts with vercel_blob_rw_)";
     return Object.keys(errors).length ? { errors } : { value: { provider, blobToken: token } };
+  }
+
+  if (provider === "cloudinary") {
+    const sameDest = provider === saved.provider && str(f, "cloudName") === (saved.cloudName ?? "");
+    const cloudName = str(f, "cloudName");
+    const apiKey = str(f, "apiKey") || (sameDest ? saved.apiKey : "") || "";
+    const apiSecret = str(f, "apiSecret") || (sameDest ? saved.apiSecret : "") || "";
+    if (!isValidCloudName(cloudName)) errors.cloudName = "Use letters, numbers, dash or underscore";
+    if (!apiKey) errors.apiKey = "Required";
+    if (!apiSecret) errors.apiSecret = "Required";
+    const folder = normalizePathPrefix(str(f, "folder"));
+    if (!folder.ok) errors.folder = folder.error;
+    if (Object.keys(errors).length) return { errors };
+    return {
+      value: {
+        provider,
+        cloudName,
+        apiKey,
+        apiSecret,
+        folder: folder.ok ? folder.value.replace(/\/$/, "") || undefined : undefined,
+      },
+    };
   }
 
   const bucket = str(f, "bucket");
@@ -82,6 +105,7 @@ async function parseForm(f: FormData): Promise<{ value: SavedStorage } | { error
 
 function driverFor(v: SavedStorage): StorageDriver {
   if (v.blobToken) return new VercelBlobDriver(v.blobToken);
+  if (v.cloudName) return new CloudinaryDriver({ cloudName: v.cloudName, apiKey: v.apiKey!, apiSecret: v.apiSecret!, folder: v.folder });
   const cfg: S3Config = {
     endpoint: v.endpoint,
     region: v.region || (v.endpoint ? "auto" : "us-east-1"),
@@ -185,12 +209,15 @@ export async function storageAction(_prev: StorageFormState, formData: FormData)
     provider: v.provider,
     bucket: v.bucket,
     endpoint: v.endpoint,
+    cloudName: v.cloudName,
     hasPublicUrl: !!v.publicUrl,
     // names only, never values
     changedSecrets: [
       v.accessKeyId !== prev?.accessKeyId && "accessKeyId",
       v.secretAccessKey !== prev?.secretAccessKey && "secretAccessKey",
       v.blobToken !== prev?.blobToken && "blobToken",
+      v.apiKey !== prev?.apiKey && "apiKey",
+      v.apiSecret !== prev?.apiSecret && "apiSecret",
     ].filter(Boolean),
   });
   revalidatePath("/admin/settings/storage");

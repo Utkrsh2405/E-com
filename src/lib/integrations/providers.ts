@@ -139,6 +139,17 @@ export const PROVIDERS: readonly ProviderDef[] = [
     settings: [FROM_EMAIL("Must be a verified sender."), FROM_NAME],
   },
   {
+    provider: "smtp", category: "EMAIL", label: "SMTP server", description: "Send via any SMTP server (your own mail server or a provider's SMTP endpoint).",
+    credentials: [cred("username", "Username", false, false), cred("password", "Password", true, false)],
+    settings: [
+      { key: "host", label: "SMTP host", type: "text", required: true, pattern: "^[A-Za-z0-9.-]{1,253}$", hint: "e.g. smtp.gmail.com" },
+      { key: "port", label: "Port", type: "number", required: true, hint: "465 for implicit TLS, 587 for STARTTLS, 25 otherwise." },
+      { key: "secure", label: "Encryption", type: "select", options: ["starttls", "tls", "none"], required: true, hint: "tls = implicit TLS (usually port 465). starttls = upgrade after connecting (usually port 587)." },
+      FROM_EMAIL("The address mail appears to come from."),
+      FROM_NAME,
+    ],
+  },
+  {
     provider: "console", category: "EMAIL", label: "Developer console",
     description: "Development only: prints emails and sign-in codes to the server console. Disabled in production.",
     credentials: [],

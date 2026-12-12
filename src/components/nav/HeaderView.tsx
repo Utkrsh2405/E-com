@@ -8,6 +8,7 @@ import { FONT_CLASS, SHADOW_CLASS, findMega, headerCssVars } from "./header-util
 import { SearchIcon, UserIcon, BagIcon, GlobeIcon } from "./icons";
 import { MobileMenu } from "./MobileMenu";
 import { NavLink } from "./NavLink";
+import { StorefrontThemeToggle } from "@/components/theme/StorefrontThemeToggle";
 
 export type HeaderSlots = { search?: ReactNode; account?: ReactNode; cart?: ReactNode; country?: ReactNode };
 
@@ -91,6 +92,7 @@ export function HeaderView({ config: cfg, items, slots = {}, preview = false }: 
       {slots.country}
       {slots.account}
       {slots.cart}
+      {preview ? null : <StorefrontThemeToggle className="hidden @3xl:inline-flex" />}
       {preview ? (
         <span data-region="menu" className="inline-flex">
           {mobileMenu}
@@ -101,12 +103,71 @@ export function HeaderView({ config: cfg, items, slots = {}, preview = false }: 
     </div>
   );
   const center = cfg.layout === "logo-center";
+  const side = cfg.layout === "side";
+  const split = cfg.layout === "split";
   const navNode = <DesktopNav cfg={cfg} items={items} />;
   const overlay = cfg.transparentOverHero;
   const pos = overlay ? "absolute inset-x-0 top-0 z-30" : cfg.sticky ? "sticky top-0 z-30" : "relative z-30";
   // Default surface follows the site theme (light or dark) instead of a fixed white, so the menu text is always readable.
   const surface = overlay ? "bg-transparent" : cfg.style.bg ? "" : "bg-[var(--background)] text-[var(--foreground)]";
   const border = cfg.style.border && !overlay ? "border-b border-neutral-200" : "";
+
+  if (side) {
+    const sidePos = cfg.style.sidePosition ?? "left";
+    const sideWidth = cfg.style.sideWidth ?? 240;
+    return (
+      <div className="@container" data-region="side-header-root">
+      <div className={`@container ${preview ? "" : `md:fixed md:inset-y-0 md:z-30 md:${sidePos === "left" ? "left-0" : "right-0"}`}`} style={!preview ? { width: "auto" } : undefined}>
+        {/* Mobile: collapses to a normal top bar + drawer below the md breakpoint. */}
+        <div className={`md:hidden ${pos}`}>
+          {preview ? (
+            <div data-region="announcement">
+              <AnnouncementBar config={cfg.announcement} preview={preview} />
+            </div>
+          ) : (
+            <AnnouncementBar config={cfg.announcement} preview={preview} />
+          )}
+          <header data-region="look" className={`relative ${surface} ${border} ${SHADOW_CLASS[cfg.style.shadow]} ${FONT_CLASS[cfg.style.font]}`} style={headerCssVars(cfg)}>
+            <div className="flex items-center gap-6 px-4 py-2">
+              <Logo cfg={cfg} />
+              {actions}
+            </div>
+          </header>
+        </div>
+        {/* Desktop: vertical sidebar pinned to one side, logo + menu stacked. */}
+        <aside
+          aria-label="Site"
+          data-region="look"
+          className={`hidden md:flex md:h-full md:flex-col md:gap-6 md:overflow-y-auto md:p-4 ${surface} ${cfg.style.border ? (sidePos === "left" ? "border-r border-neutral-200" : "border-l border-neutral-200") : ""} ${SHADOW_CLASS[cfg.style.shadow]} ${FONT_CLASS[cfg.style.font]}`}
+          style={{ ...headerCssVars(cfg), width: sideWidth }}
+        >
+          <Logo cfg={cfg} />
+          <nav aria-label="Main" data-region="menu" className="flex-1">
+            <ul className={`flex flex-col gap-1 text-sm ${cfg.style.uppercaseMenu ? "uppercase tracking-wide" : ""}`}>
+              {items.map((it) => (
+                <li key={`${it.label}|${it.href}`}>
+                  <NavLink href={it.href} label={it.label} className="block rounded px-2 py-2 hover:bg-black/5" />
+                  {it.children?.length ? (
+                    <ul className="ml-3 border-l border-neutral-200 pl-2">
+                      {it.children.map((c) => (
+                        <li key={`${c.label}|${c.href}`}>
+                          <NavLink href={c.href} label={c.label} className="block rounded px-2 py-1.5 text-xs normal-case opacity-80 hover:bg-black/5" />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="flex items-center gap-1">{actions}</div>
+        </aside>
+      </div>
+        {/* Flow-taking spacer so page content/footer don't sit under the fixed desktop sidebar. */}
+        {preview ? null : <div aria-hidden className="hidden md:block" style={{ width: sideWidth }} />}
+      </div>
+    );
+  }
 
   return (
     <div className={`@container ${pos}`}>
@@ -118,15 +179,15 @@ export function HeaderView({ config: cfg, items, slots = {}, preview = false }: 
         <AnnouncementBar config={cfg.announcement} preview={preview} />
       )}
       <header data-region="look" className={`relative ${surface} ${border} ${SHADOW_CLASS[cfg.style.shadow]} ${FONT_CLASS[cfg.style.font]}`} style={headerCssVars(cfg)}>
-        {center ? (
+        {center || split ? (
           <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4">
-            <div className="flex items-center justify-start">{cfg.menuPosition === "left" ? navNode : null}</div>
+            <div className="flex items-center justify-start">{split ? navNode : cfg.menuPosition === "left" ? navNode : null}</div>
             <div className="flex flex-col items-center py-2">
               <Logo cfg={cfg} />
-              {cfg.menuPosition === "center" ? <div className="mt-1">{navNode}</div> : null}
+              {center && cfg.menuPosition === "center" ? <div className="mt-1">{navNode}</div> : null}
             </div>
             <div className="flex items-center justify-end gap-4">
-              {cfg.menuPosition === "right" ? navNode : null}
+              {split ? null : cfg.menuPosition === "right" ? navNode : null}
               {actions}
             </div>
           </div>

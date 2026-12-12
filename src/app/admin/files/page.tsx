@@ -37,6 +37,13 @@ export default async function FilesAdmin() {
           <CardBody className="space-y-3 text-sm">
             <p className="font-medium">The code editor is switched off</p>
             <p className="text-muted">{status.message}</p>
+            {status.reason === "not_enabled" && (
+              <Alert tone="info" title="Already set ENABLE_FILE_EDITOR=true and still seeing this?">
+                Next.js only reads <span className="font-mono">.env.local</span> when the server process starts. If you added or
+                changed the variable while the dev server was already running, it will not take effect until you stop the server
+                and run <span className="font-mono">next dev</span> again. This is expected, not a bug.
+              </Alert>
+            )}
             <p className="font-medium">How to enable it</p>
             <ol className="list-decimal space-y-1 pl-5 text-muted">
               {status.howToEnable.map((s) => (

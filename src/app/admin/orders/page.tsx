@@ -8,8 +8,8 @@ import { ALL_STATUSES, filtersToQuery, orderWhere, PAGE_SIZE, parseOrderFilters 
 import { bulkOrderAction, deleteOrderView, saveOrderView } from "@/lib/orders/more-actions";
 import { parseViews, type OrderView } from "@/lib/orders/views";
 import { Alert, Badge, Button, ButtonLink, EmptyState, Field, Input, PageHeader, Pagination, Select, Table, TableWrap, TBody, Td, Th, THead, Tr } from "@/components/ui";
-import { StatusBadge } from "@/components/ui/sales";
 import { SelectAll } from "../customers/_components/SelectAll";
+import { InlineStatus } from "@/components/admin/orders/InlineStatus";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const FORM_ID = "order-bulk";
@@ -31,6 +31,7 @@ async function OrdersList({ searchParams }: { searchParams: SP }) {
       take: PAGE_SIZE,
       select: {
         id: true, number: true, status: true, totalPaise: true, currency: true, paymentMethod: true, createdAt: true, tags: true, discountCodes: true, source: true,
+        payments: { where: { status: "CAPTURED" }, select: { id: true }, take: 1 },
         ...(canSeeCustomer ? { customer: { select: { email: true, name: true } } } : {}),
       },
     }),
@@ -152,7 +153,15 @@ async function OrdersList({ searchParams }: { searchParams: SP }) {
                     </Td>
                     <Td className="whitespace-nowrap text-muted">{o.createdAt.toISOString().slice(0, 16).replace("T", " ")}</Td>
                     <Td>{canSeeCustomer ? (("customer" in o && (o.customer?.name || o.customer?.email)) || "-") : "-"}</Td>
-                    <Td><StatusBadge status={o.status} /></Td>
+                    <Td>
+                      <InlineStatus
+                        orderId={o.id}
+                        status={o.status}
+                        paymentMethod={o.paymentMethod}
+                        hasCapturedPayment={o.payments.length > 0}
+                        canWrite={canWrite}
+                      />
+                    </Td>
                     <Td className="text-muted">{o.paymentMethod ?? "-"}</Td>
                     <Td><div className="flex flex-wrap gap-1">{o.tags.slice(0, 2).map((t) => <Badge key={t} tone="info">{t}</Badge>)}{o.discountCodes.length > 0 && <Badge tone="warning">{o.discountCodes[0]}</Badge>}</div></Td>
                     <Td className="text-right tabular-nums">{formatMoney(o.totalPaise, o.currency)}</Td>

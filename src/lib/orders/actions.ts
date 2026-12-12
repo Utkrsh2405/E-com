@@ -22,28 +22,54 @@ function back(id: string, kind: "ok" | "error", msg: string): never {
   redirect(`/admin/orders/${id}?${kind}=${encodeURIComponent(msg)}`);
 }
 
-export async function changeOrderStatus(formData: FormData): Promise<void> {
-  const user = await requirePermission("orders:write");
-  const parsed = z
-    .object({ id: idSchema, status: z.enum(["PAID", "FULFILLED"]) })
-    .safeParse({ id: formData.get("id"), status: formData.get("status") });
-  if (!parsed.success) redirect("/admin/orders");
-  const { id, status } = parsed.data;
+const statusChangeSchema = z.object({ id: idSchema, status: z.enum(["PAID", "FULFILLED"]) });
 
+/**
+ * Core status-change logic shared by the redirecting form action (changeOrderStatus) and the
+ * non-redirecting inline action (setOrderStatusInline) used by the orders list page.
+ */
+async function applyStatusChange(id: string, status: "PAID" | "FULFILLED"): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+  const user = await requirePermission("orders:write");
   const order = await db.order.findUnique({ where: { id }, select: { status: true, paymentMethod: true, payments: { where: { status: "CAPTURED" }, select: { id: true }, take: 1 } },
   });
-  if (!order) redirect("/admin/orders");
+  if (!order) return { ok: false, message: "Order not found." };
   if (!allowedManualTransitions(order.status, order.paymentMethod, order.payments.length > 0).includes(status)) {
-    back(id, "error", `Cannot change status from ${order.status} to ${status}.`);
+    return { ok: false, message: `Cannot change status from ${order.status} to ${status}.` };
   }
   // Guard on the current status so concurrent changes cannot skip the state machine.
   const res = await db.order.updateMany({ where: { id, status: order.status }, data: { status } });
-  if (res.count === 0) back(id, "error", "Order changed in the meantime. Reload and retry.");
+  if (res.count === 0) return { ok: false, message: "Order changed in the meantime. Reload and retry." };
   await audit(user.id, "order.status_change", { type: "Order", id }, { from: order.status, to: status });
   await appendTimelineSafe(id, { by: user.id, type: "status", text: `Status changed from ${order.status} to ${status}` });
   if (status === "PAID") emitOrderPaid(id);
   onOrderConfirmed(id); // idempotent per order; no-op if already sent (e.g. COD at placement)
-  back(id, "ok", `Status set to ${status}.`);
+  return { ok: true, message: `Status set to ${status}.` };
+}
+
+export async function changeOrderStatus(formData: FormData): Promise<void> {
+  const parsed = statusChangeSchema.safeParse({ id: formData.get("id"), status: formData.get("status") });
+  if (!parsed.success) redirect("/admin/orders");
+  const { id, status } = parsed.data;
+  const result = await applyStatusChange(id, status);
+  revalidatePath("/admin/orders");
+  revalidatePath(`/admin/orders/${id}`);
+  back(id, result.ok ? "ok" : "error", result.message);
+}
+
+/**
+ * Inline status change for the orders list page: same validation/transition rules as
+ * changeOrderStatus, but returns a result instead of redirecting so a client island can show
+ * saving/error state without a full page reload.
+ */
+export async function setOrderStatusInline(id: string, status: "PAID" | "FULFILLED"): Promise<{ ok: boolean; message: string }> {
+  const parsed = statusChangeSchema.safeParse({ id, status });
+  if (!parsed.success) return { ok: false, message: "Invalid request." };
+  const result = await applyStatusChange(parsed.data.id, parsed.data.status);
+  if (result.ok) {
+    revalidatePath("/admin/orders");
+    revalidatePath(`/admin/orders/${parsed.data.id}`);
+  }
+  return result;
 }
 
 export async function cancelOrder(formData: FormData): Promise<void> {

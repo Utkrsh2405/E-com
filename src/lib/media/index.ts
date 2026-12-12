@@ -1,4 +1,5 @@
 import { VercelBlobDriver } from "./blob";
+import { CloudinaryDriver, cloudinaryConfigFromEnv } from "./cloudinary";
 import { isConfigured, isHostedProduction, isOwnPublicUrl, resolveDriverName } from "./config";
 import { LocalDiskDriver } from "./local";
 import { getStorageEnv } from "./runtime-config";
@@ -10,6 +11,7 @@ export * from "./types";
 export { LocalDiskDriver } from "./local";
 export { VercelBlobDriver } from "./blob";
 export { S3CompatibleDriver } from "./s3";
+export { CloudinaryDriver } from "./cloudinary";
 export { isOwnPublicUrl, publicUrlPrefixes, resolveDriverName } from "./config";
 export { clearStorageEnvCache, getStorageEnv } from "./runtime-config";
 
@@ -24,10 +26,17 @@ export async function getStorage(): Promise<StorageDriver> {
   const name = resolveDriverName(env);
   if (!name || !isConfigured(env)) throw new StorageNotConfigured();
   const s3 = name === "s3" ? s3ConfigFromEnv(env) : null;
-  const sig = JSON.stringify([name, s3, name === "blob" ? env.BLOB_READ_WRITE_TOKEN : ""]);
+  const cloudinary = name === "cloudinary" ? cloudinaryConfigFromEnv(env) : null;
+  const sig = JSON.stringify([name, s3, cloudinary, name === "blob" ? env.BLOB_READ_WRITE_TOKEN : ""]);
   if (driver?.sig === sig) return driver.d;
   const d: StorageDriver =
-    name === "blob" ? new VercelBlobDriver(env.BLOB_READ_WRITE_TOKEN) : name === "s3" ? new S3CompatibleDriver(guarded(s3!)) : new LocalDiskDriver();
+    name === "blob"
+      ? new VercelBlobDriver(env.BLOB_READ_WRITE_TOKEN)
+      : name === "s3"
+        ? new S3CompatibleDriver(guarded(s3!))
+        : name === "cloudinary"
+          ? new CloudinaryDriver(cloudinary!)
+          : new LocalDiskDriver();
   driver = { sig, d };
   return d;
 }

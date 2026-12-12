@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Alert, Button, Card, Field, Input, Select, Switch } from "@/components/ui";
-import { STORAGE_PRESETS } from "@/lib/media/presets";
+import { CLOUDINARY_PRESET, STORAGE_PRESETS } from "@/lib/media/presets";
 import { storageAction } from "./actions";
 
 export type StorageView = {
@@ -16,6 +16,10 @@ export type StorageView = {
   hasAccessKey: boolean;
   hasSecret: boolean;
   hasBlobToken: boolean;
+  cloudName: string;
+  folder: string;
+  hasApiKey: boolean;
+  hasApiSecret: boolean;
   hasSaved: boolean;
 };
 
@@ -47,6 +51,7 @@ export function StorageForm({ view }: { view: StorageView }) {
               <option key={p.id} value={p.id}>{p.label}</option>
             ))}
             <option value="blob">Vercel Blob (token)</option>
+            <option value={CLOUDINARY_PRESET.id}>{CLOUDINARY_PRESET.label}</option>
           </Select>
         </Field>
 
@@ -59,6 +64,21 @@ export function StorageForm({ view }: { view: StorageView }) {
           >
             <Input id="blobToken" name="blobToken" type="password" autoComplete="off" placeholder={view.hasBlobToken ? "Saved (hidden)" : "vercel_blob_rw_..."} />
           </Field>
+        ) : provider === "cloudinary" ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Cloud name" htmlFor="cloudName" required error={fe.cloudName} hint="Shown on your Cloudinary console dashboard.">
+              <Input id="cloudName" name="cloudName" defaultValue={view.cloudName} autoComplete="off" />
+            </Field>
+            <Field label="Upload folder (optional)" htmlFor="folder" error={fe.folder} hint="Keeps uploads under a folder, for example store.">
+              <Input id="folder" name="folder" defaultValue={view.folder} autoComplete="off" />
+            </Field>
+            <Field label="API key" htmlFor="apiKey" required={!view.hasApiKey} error={fe.apiKey} hint={view.hasApiKey ? "Saved. Leave blank to keep it." : "Settings > Security in your Cloudinary console."}>
+              <Input id="apiKey" name="apiKey" type="password" autoComplete="off" placeholder={view.hasApiKey ? "Saved (hidden)" : ""} />
+            </Field>
+            <Field label="API secret" htmlFor="apiSecret" required={!view.hasApiSecret} error={fe.apiSecret} hint={view.hasApiSecret ? "Saved. Leave blank to keep it." : undefined}>
+              <Input id="apiSecret" name="apiSecret" type="password" autoComplete="off" placeholder={view.hasApiSecret ? "Saved (hidden)" : ""} />
+            </Field>
+          </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Bucket" htmlFor="bucket" required error={fe.bucket}>

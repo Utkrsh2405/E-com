@@ -6,10 +6,12 @@ import GscVerification from "@/components/tracking/GscVerification";
 import { ThemeStyle } from "@/components/blocks/ThemeStyle";
 import MarketingHost from "@/components/shop/growth/MarketingHost";
 import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
+import { StorefrontThemeScript } from "@/components/theme/StorefrontThemeScript";
 
 export default function HomeGroupLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <StorefrontThemeScript />
       <Suspense fallback={null}>
         <TrackingScripts />
       </Suspense>

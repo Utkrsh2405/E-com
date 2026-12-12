@@ -54,6 +54,48 @@ export function inviteEmail(name: string, url?: string): Omit<MailMessage, "to">
   return { subject: "You have been invited", text, html };
 }
 
+export type OrderConfirmationItem = { title: string; quantity: number; priceLabel: string };
+
+/** Order-confirmation email sent once per order (number, items, total, shipping method). */
+export function orderConfirmationEmail(order: {
+  number: string;
+  totalLabel: string;
+  shippingMethod?: string;
+  items: OrderConfirmationItem[];
+}): Omit<MailMessage, "to"> {
+  const number = singleLine(order.number);
+  const shipping = order.shippingMethod ? singleLine(order.shippingMethod) : undefined;
+  const subject = `Order confirmed - #${number}`;
+  const lines = order.items.map((it) => `- ${it.title} x${it.quantity} (${it.priceLabel})`).join("\n");
+  const text = `Thanks for your order!\n\nOrder #${number}\n\n${lines}\n\nTotal: ${order.totalLabel}${
+    shipping ? `\nShipping: ${shipping}` : ""
+  }\n\nWe will email you again once it ships.`;
+  const rows = order.items
+    .map(
+      (it) =>
+        `<tr><td style="padding:6px 0;font-size:14px">${escapeHtml(it.title)} &times;${it.quantity}</td><td style="padding:6px 0;font-size:14px;text-align:right;white-space:nowrap">${escapeHtml(it.priceLabel)}</td></tr>`,
+    )
+    .join("");
+  const html = layout(
+    "Order confirmed",
+    `<p style="margin:0 0 16px;font-size:15px;line-height:1.5">Thanks for your order! Here is a summary of order <strong>#${escapeHtml(number)}</strong>.</p>
+<table role="presentation" width="100%" style="border-collapse:collapse;margin:0 0 16px">${rows}</table>
+<p style="margin:0 0 8px;font-size:15px;font-weight:700">Total: ${escapeHtml(order.totalLabel)}</p>
+${shipping ? `<p style="margin:0 0 16px;font-size:13px;color:#6b7280">Shipping: ${escapeHtml(shipping)}</p>` : ""}
+<p style="margin:0;font-size:13px;line-height:1.5;color:#6b7280">We will email you again once your order ships.</p>`,
+  );
+  return { subject, text, html };
+}
+
+export function newsletterWelcomeEmail(): Omit<MailMessage, "to"> {
+  const text = "Thanks for subscribing! You will hear from us with new arrivals, offers and updates.";
+  const html = layout(
+    "You're subscribed!",
+    `<p style="margin:0;font-size:15px;line-height:1.5">Thanks for subscribing! You will hear from us with new arrivals, offers and updates.</p>`,
+  );
+  return { subject: "You're subscribed!", text, html };
+}
+
 export function passwordChangedEmail(): Omit<MailMessage, "to"> {
   const text =
     "Your password was just changed. If this was you, no action is needed. If it was not you, reset your password immediately and contact support.";

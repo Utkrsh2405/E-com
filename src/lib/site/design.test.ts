@@ -28,6 +28,22 @@ test("header rejects unsafe urls, bad colors, unknown keys and oversize lists", 
   assert.equal(bad({ style: { ...DEFAULT_HEADER.style, height: 500 } }), false);
 });
 
+test("header 'side' and 'split' layouts validate, and old configs without new style fields still parse", () => {
+  const side = headerConfigSchema.safeParse({ ...DEFAULT_HEADER, layout: "side", style: { ...DEFAULT_HEADER.style, sidePosition: "right", sideWidth: 300 } });
+  assert.ok(side.success);
+  assert.equal(side.success && side.data.style.sidePosition, "right");
+  assert.ok(headerConfigSchema.safeParse({ ...DEFAULT_HEADER, layout: "split" }).success);
+
+  // Simulate a config saved before sidePosition/sideWidth existed: parse must still succeed via .default().
+  const oldStyle = { ...DEFAULT_HEADER.style } as Record<string, unknown>;
+  delete oldStyle.sidePosition;
+  delete oldStyle.sideWidth;
+  const legacy = headerConfigSchema.safeParse({ ...DEFAULT_HEADER, style: oldStyle });
+  assert.ok(legacy.success);
+  assert.equal(legacy.success && legacy.data.style.sidePosition, "left");
+  assert.equal(legacy.success && legacy.data.style.sideWidth, 240);
+});
+
 test("footer rejects unsafe social/link urls and too many columns", () => {
   const f = (patch: object) => footerConfigSchema.safeParse({ ...DEFAULT_FOOTER, ...patch }).success;
   assert.equal(f({ social: { ...DEFAULT_FOOTER.social, instagram: "javascript:x" } }), false);

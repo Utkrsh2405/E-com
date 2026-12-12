@@ -46,5 +46,27 @@ export function findMega(cfg: HeaderConfig, label: string) {
   return cfg.mega.find((m) => m.label.trim().toLowerCase() === l && (m.columns.length > 0 || m.promo));
 }
 
+/**
+ * Top-level labels of the 'header' nav menu that a mega entry can attach to, for the admin editor's picker
+ * (pure helper, no free-typed label matching). `taken` excludes labels already used by other mega entries
+ * (case-insensitive) unless it equals `current`, so the picker can still show the entry being edited.
+ */
+export function megaLabelOptions(items: NavItem[], mega: HeaderConfig["mega"], current?: string): string[] {
+  const takenLower = new Set(
+    mega.map((m) => m.label.trim().toLowerCase()).filter((l) => l !== (current ?? "").trim().toLowerCase()),
+  );
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const it of items) {
+    const label = it.label.trim();
+    if (!label) continue;
+    const l = label.toLowerCase();
+    if (seen.has(l) || takenLower.has(l)) continue;
+    seen.add(l);
+    out.push(label);
+  }
+  return out;
+}
+
 /** Menu items without a stored mega entry but with children keep the simple dropdown. */
 export type HeaderMenuItem = NavItem;

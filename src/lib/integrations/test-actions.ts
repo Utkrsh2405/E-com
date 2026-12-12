@@ -57,9 +57,13 @@ export async function sendTestEmail(): Promise<TestResult> {
     result = { ok: false, error: "Mail driver threw an error." };
   }
   await audit(user.id, "integration.test", undefined, { kind: "email", ok: result.ok });
+  if (!result.ok && result.error) {
+    // Keep connection/host detail in server logs only; the UI gets a generic message.
+    console.error(`[integration.test email] ${result.error}`);
+  }
   return result.ok
     ? { ok: true, message: "Test email sent to your own address. Check your inbox (and spam)." }
-    : { ok: false, message: result.error ? `Could not send: ${result.error}` : "Could not send the test email." };
+    : { ok: false, message: "Could not send the test email. Check your SMTP settings and try again." };
 }
 
 export async function testGa4Connection(): Promise<TestResult> {

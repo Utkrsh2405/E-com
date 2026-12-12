@@ -4,6 +4,7 @@ import { isOwnPublicUrl, publicUrlPrefixes, resolveDriverName, isConfigured } fr
 import { awsUriEncode, canonicalQuery, sha256Hex, signV4 } from "./sigv4";
 import { s3ConfigFromEnv, s3ObjectTarget } from "./s3";
 import { blobStoreId } from "./blob";
+import { cloudinaryConfigFromEnv, cloudinaryDeliveryUrl, cloudinaryPublicId, cloudinarySignature, isValidCloudName } from "./cloudinary";
 
 const KEY = "AKIAIOSFODNN7EXAMPLE";
 const SECRET = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY";
@@ -154,4 +155,62 @@ test("normalizePathPrefix", () => {
   assert.deepEqual(normalizePathPrefix(" /store/media/ "), { ok: true, value: "store/media/" });
   assert.deepEqual(normalizePathPrefix(""), { ok: true, value: "" });
   assert.equal(normalizePathPrefix("a/../b").ok, false);
+});
+
+// Cloudinary docs: "Generating authentication signatures" example (public_id=sample_image, timestamp=1315060510,
+// api_secret=abcd) - hash independently verified with `printf '...' | sha1sum`.
+test("cloudinary: signature algorithm matches the documented example", () => {
+  const sig = cloudinarySignature({ public_id: "sample_image", timestamp: 1315060510 }, "abcd");
+  assert.equal(sig, "b4ad47fb4e25c7bf5f92a20089f9db59bc302313");
+});
+
+test("cloudinary: params are sorted and empty values are dropped before signing", () => {
+  const a = cloudinarySignature({ timestamp: 1, public_id: "x" }, "s");
+  const b = cloudinarySignature({ public_id: "x", timestamp: 1 }, "s");
+  assert.equal(a, b);
+  const c = cloudinarySignature({ public_id: "x", timestamp: 1, folder: "" }, "s");
+  assert.equal(a, c);
+});
+
+test("cloudinary: isValidCloudName rejects path/query injection attempts", () => {
+  assert.ok(isValidCloudName("my-cloud_123"));
+  assert.ok(!isValidCloudName(""));
+  assert.ok(!isValidCloudName("a/../b"));
+  assert.ok(!isValidCloudName("a?x=1"));
+  assert.ok(!isValidCloudName("a b"));
+  assert.ok(!isValidCloudName("a".repeat(65)));
+});
+
+test("cloudinary: public_id and delivery URL building", () => {
+  assert.equal(cloudinaryPublicId({}, "avatars/a.png"), "avatars/a");
+  assert.equal(cloudinaryPublicId({ folder: "store" }, "avatars/a.png"), "store/avatars/a");
+  assert.equal(
+    cloudinaryDeliveryUrl({ cloudName: "demo", folder: "store" }, "avatars/a.png"),
+    "https://res.cloudinary.com/demo/image/upload/store/avatars/a.png",
+  );
+});
+
+test("cloudinary: config from env requires all three credentials and a valid cloud name", () => {
+  assert.equal(cloudinaryConfigFromEnv({}), null);
+  assert.equal(cloudinaryConfigFromEnv({ CLOUDINARY_CLOUD_NAME: "demo" }), null);
+  assert.equal(cloudinaryConfigFromEnv({ CLOUDINARY_CLOUD_NAME: "a/b", CLOUDINARY_API_KEY: "k", CLOUDINARY_API_SECRET: "s" }), null);
+  assert.deepEqual(cloudinaryConfigFromEnv({ CLOUDINARY_CLOUD_NAME: "demo", CLOUDINARY_API_KEY: "k", CLOUDINARY_API_SECRET: "s" }), {
+    cloudName: "demo",
+    apiKey: "k",
+    apiSecret: "s",
+    folder: undefined,
+  });
+});
+
+test("cloudinary: driver selection, public URL allow-list and merge", () => {
+  const env = { CLOUDINARY_CLOUD_NAME: "demo", CLOUDINARY_API_KEY: "k", CLOUDINARY_API_SECRET: "s" };
+  assert.equal(resolveDriverName(env), "cloudinary");
+  assert.equal(isConfigured(env), true);
+  assert.ok(publicUrlPrefixes(env).includes("https://res.cloudinary.com/demo/image/upload/"));
+  assert.ok(isOwnPublicUrl("https://res.cloudinary.com/demo/image/upload/avatars/a.png", env));
+  assert.ok(!isOwnPublicUrl("https://res.cloudinary.com/evil/image/upload/a.png", env));
+
+  const merged = mergeStorageEnv({}, { cloudName: "demo", apiKey: "k", apiSecret: "s", folder: "store" });
+  assert.equal(merged.STORAGE_DRIVER, "cloudinary");
+  assert.equal(merged.CLOUDINARY_FOLDER, "store");
 });

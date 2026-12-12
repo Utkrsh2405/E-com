@@ -63,6 +63,41 @@ export function resolveDrop(tree: readonly Block[], targetId: string, position: 
   return { parentId: loc.parentId, index: loc.index + (position === "after" ? 1 : 0) };
 }
 
+/**
+ * Hit-test an element's hover ratio (0 = top/left edge, 1 = bottom/right edge) into a drop position, using
+ * thirds instead of halves. Containers get a visually distinct middle "inside" zone; leaves only split before/after.
+ */
+export function classifyZone(ratio: number, isContainer: boolean): DropPosition {
+  const r = Math.max(0, Math.min(1, ratio));
+  if (isContainer) {
+    if (r < 1 / 3) return "before";
+    if (r > 2 / 3) return "after";
+    return "inside";
+  }
+  return r < 0.5 ? "before" : "after";
+}
+
+/** Drop precisely into cell `cellIndex` of a columns/grid container (clamped to its current child count). */
+export function resolveCellDrop(tree: readonly Block[], containerId: string, cellIndex: number): Spot | null {
+  const c = findBlock(tree, containerId);
+  if (!c || !isContainerType(c.type)) return null;
+  const len = c.children?.length ?? 0;
+  return { parentId: c.id, index: Math.max(0, Math.min(cellIndex, len)) };
+}
+
+/** Raise or lower a container's column count, clamped to a sane range. */
+export function adjustColumns(tree: readonly Block[], id: string, delta: number): Block[] {
+  return mapBlock(tree, id, (b) => {
+    const cur = typeof b.props.columns === "number" ? b.props.columns : 2;
+    return { ...b, props: { ...b.props, columns: Math.max(1, Math.min(6, cur + delta)) } };
+  });
+}
+
+/** Set a container's gap directly (used by the live slider/stepper). */
+export function setGap(tree: readonly Block[], id: string, gap: number): Block[] {
+  return mapBlock(tree, id, (b) => ({ ...b, props: { ...b.props, gap: Math.max(0, Math.min(96, gap)) } }));
+}
+
 /** Insert a new element (default: at the end of the root section). */
 export function addElement(tree: readonly Block[], block: Block, spot: Spot | null): TreeResult {
   const root = rootOf(tree);
@@ -116,6 +151,44 @@ export function duplicateElement(tree: readonly Block[], id: string): TreeResult
 
 export function deleteElement(tree: readonly Block[], id: string): Block[] {
   return id === rootId(tree) ? (tree as Block[]) : removeBlock(tree, id);
+}
+
+/** Bulk delete for multi-select; the root is always protected. */
+export function deleteMany(tree: readonly Block[], ids: readonly string[]): Block[] {
+  return ids.reduce<Block[]>((t, id) => deleteElement(t, id), tree as Block[]);
+}
+
+/**
+ * Bulk duplicate for multi-select; each duplicate lands right after its source.
+ * Skips ids that no longer resolve (e.g. stale selection after an undo/redo) instead of aborting the whole batch.
+ */
+export function duplicateMany(tree: readonly Block[], ids: readonly string[]): TreeResult & { newIds?: string[] } {
+  let t = tree as Block[];
+  const newIds: string[] = [];
+  for (const id of ids) {
+    if (id === rootId(t)) continue;
+    const r = duplicateBlock(t, id);
+    if (!r.ok) continue;
+    t = r.tree;
+    if (r.newId) newIds.push(r.newId);
+  }
+  return { ok: true, tree: t, newIds };
+}
+
+/**
+ * Bulk move for multi-select: each id lands at consecutive indices starting at `spot`, in the given order.
+ * Skips ids that no longer resolve instead of aborting the whole batch.
+ */
+export function moveMany(tree: readonly Block[], ids: readonly string[], spot: Spot): TreeResult {
+  let t = tree as Block[];
+  let index = spot.index;
+  for (const id of ids) {
+    const r = moveElement(t, id, { parentId: spot.parentId, index });
+    if (!r.ok) continue;
+    t = r.tree;
+    index++;
+  }
+  return { ok: true, tree: t };
 }
 
 export function setProp(tree: readonly Block[], id: string, name: string, value: unknown): Block[] {

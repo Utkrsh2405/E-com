@@ -18,7 +18,7 @@ so you do not need to add `DATABASE_URL` or `DIRECT_URL` by hand. A prefix such 
 | `ENCRYPTION_KEY` | yes | 32 random bytes, base64. Do not change after saving integration keys |
 | `CRON_SECRET` | recommended | Vercel sends it as `Authorization: Bearer` to cron routes. Without it cron returns 503 |
 | `SETUP_TOKEN` | recommended | Protects `/setup` |
-| `BLOB_READ_WRITE_TOKEN` | optional* | Injected by Vercel Blob. *Or use `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_PUBLIC_URL` |
+| `BLOB_READ_WRITE_TOKEN` | optional* | Injected by Vercel Blob. *Or use `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_PUBLIC_URL`, or `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` |
 | `NEXT_PUBLIC_SITE_URL` | no | Defaults to `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`. Set it when you add a custom domain |
 | `UPSTASH_REDIS_REST_URL` / `_TOKEN` | no | Or `KV_REST_API_URL` / `KV_REST_API_TOKEN` (Vercel KV/Upstash integration). Shared rate limits |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | no | Google login |
@@ -50,4 +50,6 @@ Seed an admin from the CLI if you prefer: `npm run db:seed:prod` (uses `SEED_ADM
 
 ## File storage (bucket)
 
-Easiest: Admin > Settings > Storage. Pick a provider (Amazon S3, Cloudflare R2, Supabase, DigitalOcean Spaces, Backblaze B2, MinIO, or a Vercel Blob token), enter the bucket, keys and optional public URL / folder prefix, press **Test connection**, then **Save**. Keys are encrypted at rest (same vault key as integrations) and never shown again. Saved settings override environment variables; remove them to fall back to `BLOB_READ_WRITE_TOKEN` or `S3_*` (`S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_ENDPOINT`, `S3_REGION`, `S3_PUBLIC_URL`, `S3_PATH_PREFIX`, `S3_FORCE_PATH_STYLE`). Changes apply within about 30 seconds on every server instance.
+Easiest: Admin > Settings > Storage. Pick a provider (Amazon S3, Cloudflare R2, Supabase, DigitalOcean Spaces, Backblaze B2, MinIO, Cloudinary, or a Vercel Blob token), enter the bucket (or cloud name), keys and optional public URL / folder prefix, press **Test connection**, then **Save**. Keys are encrypted at rest (same vault key as integrations) and never shown again. Saved settings override environment variables; remove them to fall back to `BLOB_READ_WRITE_TOKEN`, `S3_*` (`S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_ENDPOINT`, `S3_REGION`, `S3_PUBLIC_URL`, `S3_PATH_PREFIX`, `S3_FORCE_PATH_STYLE`), or `CLOUDINARY_*` (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER`). Changes apply within about 30 seconds on every server instance.
+
+Cloudinary uploads/deletes are signed server-side with your API key + secret (no SDK; HMAC-SHA1 over Cloudinary's documented param string), so nothing needs to be public except the resulting `res.cloudinary.com/<cloud_name>/image/upload/...` delivery URLs.

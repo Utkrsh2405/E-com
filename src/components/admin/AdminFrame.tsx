@@ -1,9 +1,26 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { NavGroup } from "./nav";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
+
+/**
+ * Lets a full-screen descendant (e.g. the page editor) hide the admin shell's
+ * Sidebar/Topbar landmarks from the tab order and accessibility tree while it
+ * covers them visually with a `fixed inset-0` overlay.
+ */
+const AdminChromeContext = createContext<(hidden: boolean) => void>(() => {});
+
+/** Call with `true` while a full-screen overlay is mounted, and `false` (or clean up) when it unmounts. */
+export function useSetAdminChromeHidden(hidden: boolean) {
+  const setHidden = useContext(AdminChromeContext);
+  useEffect(() => {
+    if (!hidden) return;
+    setHidden(true);
+    return () => setHidden(false);
+  }, [hidden, setHidden]);
+}
 
 // Rail layout is pure CSS keyed off <html data-sb="c"> (desktop only), so the mobile drawer is untouched.
 const RAIL_CSS = `
@@ -25,25 +42,32 @@ const RAIL_CSS = `
 /** Client shell: owns the mobile drawer state. `userMenu` is a server-rendered slot. */
 export function AdminFrame({ groups, userMenu, children }: { groups: NavGroup[]; userMenu: ReactNode; children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [chromeHidden, setChromeHidden] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   return (
-    <div className="app-scope min-h-screen">
-      <style>{RAIL_CSS}</style>
-      <a
-        href="#admin-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:text-text"
-      >
-        Skip to content
-      </a>
-      <Sidebar groups={groups} open={open} onClose={close} />
-      <div className="admin-wrap">
-        <Topbar onMenu={() => setOpen(true)} menuOpen={open}>
-          {userMenu}
-        </Topbar>
-        <main id="admin-main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-          {children}
-        </main>
+    <AdminChromeContext.Provider value={setChromeHidden}>
+      <div className="app-scope min-h-screen">
+        <style>{RAIL_CSS}</style>
+        <a
+          href="#admin-main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:text-text"
+        >
+          Skip to content
+        </a>
+        <div inert={chromeHidden || undefined} aria-hidden={chromeHidden || undefined}>
+          <Sidebar groups={groups} open={open} onClose={close} />
+        </div>
+        <div className="admin-wrap">
+          <div inert={chromeHidden || undefined} aria-hidden={chromeHidden || undefined}>
+            <Topbar onMenu={() => setOpen(true)} menuOpen={open}>
+              {userMenu}
+            </Topbar>
+          </div>
+          <main id="admin-main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+            {children}
+          </main>
+        </div>
       </div>
-    </div>
+    </AdminChromeContext.Provider>
   );
 }

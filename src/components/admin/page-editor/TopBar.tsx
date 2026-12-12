@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Badge, Button, cn } from "@/components/ui";
 import { ZOOM_MAX, ZOOM_MIN, type Device, type Zoom } from "./Canvas";
 import { Icon } from "./canvas/icons";
@@ -46,6 +47,15 @@ export function TopBar(p: Props) {
   const working = p.busy !== null;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-surface px-3 py-2">
+      <Link
+        href="/admin/pages"
+        aria-label="Back to admin: exit the page editor"
+        title="Exit to Pages"
+        className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-medium text-muted hover:bg-surface-muted hover:text-text focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <Ico name="chevron" className="h-4 w-4 rotate-180" />
+        <span className="hidden sm:inline">Exit</span>
+      </Link>
       <div className="min-w-0">
         <h1 className="truncate text-base font-semibold text-text">{p.title}</h1>
         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">

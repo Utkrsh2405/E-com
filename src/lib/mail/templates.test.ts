@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { escapeHtml, inviteEmail, otpEmail, passwordChangedEmail, singleLine } from "./templates";
+import { escapeHtml, inviteEmail, newsletterWelcomeEmail, orderConfirmationEmail, otpEmail, passwordChangedEmail, singleLine } from "./templates";
 
 test("escapeHtml escapes all special characters", () => {
   assert.equal(escapeHtml(`<a href="x" onclick='y'>&</a>`), "&lt;a href=&quot;x&quot; onclick=&#39;y&#39;&gt;&amp;&lt;/a&gt;");
@@ -20,4 +20,25 @@ test("otp email contains only digits from the code and a text alternative", () =
   assert.ok(!m.html!.includes("<b>"));
   assert.match(m.subject, /code/i);
   assert.ok(passwordChangedEmail().text.length > 10);
+});
+
+test("order confirmation email escapes item titles and includes total/shipping", () => {
+  const m = orderConfirmationEmail({
+    number: "1042",
+    totalLabel: "₹1,299.00",
+    shippingMethod: `Standard <b>fast</b>`,
+    items: [{ title: `<script>alert(1)</script>`, quantity: 2, priceLabel: "₹499.00" }],
+  });
+  assert.ok(!m.html!.includes("<script>"));
+  assert.ok(m.html!.includes("&lt;script&gt;"));
+  assert.ok(m.text.includes("#1042"));
+  assert.ok(m.text.includes("₹1,299.00"));
+  assert.ok(!m.html!.includes("<b>fast</b>"));
+  assert.match(m.subject, /1042/);
+});
+
+test("newsletter welcome email has non-empty text and html", () => {
+  const m = newsletterWelcomeEmail();
+  assert.ok(m.text.length > 10);
+  assert.ok(m.html!.length > 10);
 });

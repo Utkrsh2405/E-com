@@ -5,9 +5,19 @@ import { singleLine, type MailMessage } from "./templates";
 export { otpEmail, inviteEmail, passwordChangedEmail } from "./templates";
 export type { MailMessage } from "./templates";
 
-const PROVIDERS = ["resend", "sendgrid", "brevo"] as const;
-type Provider = (typeof PROVIDERS)[number];
-type Active = { provider: Provider; apiKey: string; fromEmail: string; fromName: string };
+const PROVIDERS = ["resend", "sendgrid", "brevo", "smtp"] as const;
+type Active =
+  | { provider: "resend" | "sendgrid" | "brevo"; apiKey: string; fromEmail: string; fromName: string }
+  | {
+      provider: "smtp";
+      host: string;
+      port: number;
+      secure: "starttls" | "tls" | "none";
+      username: string;
+      password: string;
+      fromEmail: string;
+      fromName: string;
+    };
 
 const EMAIL_RE = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
 
@@ -16,10 +26,29 @@ async function activeProvider(): Promise<Active | null> {
     try {
       const i = await getActiveIntegration("EMAIL", provider);
       if (!i) continue;
-      const apiKey = i.credentials.api_key ?? i.credentials.apiKey ?? "";
       const fromEmail = String(i.settings.from_email ?? "");
-      if (!apiKey || !EMAIL_RE.test(fromEmail)) continue;
-      return { provider, apiKey, fromEmail, fromName: singleLine(String(i.settings.from_name ?? "")) };
+      if (!EMAIL_RE.test(fromEmail)) continue;
+      const fromName = singleLine(String(i.settings.from_name ?? ""));
+      if (provider === "smtp") {
+        const host = String(i.settings.host ?? "");
+        const port = Number(i.settings.port ?? 0);
+        const secureRaw = String(i.settings.secure ?? "starttls");
+        const secure: "starttls" | "tls" | "none" = secureRaw === "tls" || secureRaw === "none" ? secureRaw : "starttls";
+        if (!host || !Number.isInteger(port) || port < 1 || port > 65535) continue;
+        return {
+          provider,
+          host,
+          port,
+          secure,
+          username: String(i.credentials.username ?? ""),
+          password: String(i.credentials.password ?? ""),
+          fromEmail,
+          fromName,
+        };
+      }
+      const apiKey = i.credentials.api_key ?? i.credentials.apiKey ?? "";
+      if (!apiKey) continue;
+      return { provider, apiKey, fromEmail, fromName };
     } catch {
       /* unreadable integration row: try the next one */
     }
@@ -38,8 +67,10 @@ async function emailProviderConfigured(): Promise<boolean> {
     const rows = await listActiveIntegrations("EMAIL");
     return rows.some((i) => {
       if (!(PROVIDERS as readonly string[]).includes(i.provider)) return false;
+      if (!EMAIL_RE.test(String(i.settings.from_email ?? ""))) return false;
+      if (i.provider === "smtp") return !!i.settings.host && !!i.settings.port;
       const apiKey = i.credentials.api_key ?? i.credentials.apiKey ?? "";
-      return !!apiKey && EMAIL_RE.test(String(i.settings.from_email ?? ""));
+      return !!apiKey;
     });
   } catch {
     return false;
@@ -77,6 +108,32 @@ export async function sendMail(msg: MailMessage): Promise<{ ok: boolean; error?:
     return { ok: true };
   }
   const from = a.fromName ? `${a.fromName.replace(/[<>"]/g, "")} <${a.fromEmail}>` : a.fromEmail;
+  if (a.provider === "smtp") {
+    try {
+      const nodemailer = await import("nodemailer");
+      const transport = nodemailer.createTransport({
+        host: a.host,
+        port: a.port,
+        secure: a.secure === "tls",
+        requireTLS: a.secure === "starttls",
+        ignoreTLS: a.secure === "none",
+        auth: a.username ? { user: a.username, pass: a.password } : undefined,
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 10_000,
+      });
+      await transport.sendMail({
+        from,
+        to,
+        subject,
+        text: msg.text,
+        ...(msg.html ? { html: msg.html } : {}),
+      });
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: `smtp_error: ${err instanceof Error ? err.message : "send failed"}` };
+    }
+  }
   if (a.provider === "resend") {
     return post("https://api.resend.com/emails", { authorization: `Bearer ${a.apiKey}` }, {
       from, to: [to], subject, text: msg.text, ...(msg.html ? { html: msg.html } : {}),

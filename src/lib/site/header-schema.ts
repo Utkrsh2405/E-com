@@ -33,7 +33,7 @@ export const megaEntry = z.strictObject({
 });
 
 export const headerConfigSchema = z.strictObject({
-  layout: z.enum(["logo-left", "logo-center"]),
+  layout: z.enum(["logo-left", "logo-center", "side", "split"]),
   menuPosition: z.enum(["left", "center", "right"]),
   sticky: z.boolean(),
   transparentOverHero: z.boolean(),
@@ -59,6 +59,9 @@ export const headerConfigSchema = z.strictObject({
     height: z.number().int().min(48).max(120),
     font: z.enum(["inherit", "sans", "serif", "mono"]),
     uppercaseMenu: z.boolean(),
+    /** Only used when layout === "side". Which edge the sidebar is pinned to, and its width in px. */
+    sidePosition: z.enum(["left", "right"]).default("left"),
+    sideWidth: z.number().int().min(180).max(360).default(240),
   }),
   mobileMenu: z.enum(["drawer", "fullscreen", "dropdown"]),
 });
@@ -77,7 +80,7 @@ export const DEFAULT_HEADER: HeaderConfig = {
   showAccount: false,
   showCart: false,
   showCountrySwitcher: false,
-  style: { bg: "", fg: "", border: true, shadow: "none", height: 56, font: "inherit", uppercaseMenu: false },
+  style: { bg: "", fg: "", border: true, shadow: "none", height: 56, font: "inherit", uppercaseMenu: false, sidePosition: "left", sideWidth: 240 },
   mobileMenu: "drawer",
 };
 
@@ -131,6 +134,19 @@ export const HEADER_PRESETS: HeaderPreset[] = [
 
 /** Tolerant parser: invalid stored data yields null (caller then uses defaults). */
 export function parseHeaderConfig(v: unknown): HeaderConfig | null {
-  const r = headerConfigSchema.safeParse(v);
+  // Migration: configs saved before mega-menu/side-header/mobile-menu-style support lack
+  // layout/mega/mobileMenu. Fill them in with their defaults before validating, so old
+  // configs keep their real customizations instead of silently reverting to DEFAULT_HEADER.
+  let migrated = v;
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    const o = v as Record<string, unknown>;
+    migrated = {
+      layout: "logo-left",
+      mega: [],
+      mobileMenu: "drawer",
+      ...o,
+    };
+  }
+  const r = headerConfigSchema.safeParse(migrated);
   return r.success ? r.data : null;
 }

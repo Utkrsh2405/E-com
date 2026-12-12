@@ -20,3 +20,6 @@ export const STORAGE_PRESETS: readonly StoragePreset[] = [
   { id: "minio", label: "MinIO", endpoint: "https://minio.example.com", region: "us-east-1", forcePathStyle: true, hint: "Self-hosted. Set a public (download) policy on the bucket." },
   { id: "custom", label: "Other S3-compatible", endpoint: "", region: "us-east-1", forcePathStyle: true, hint: "Any service that speaks the S3 API with Signature V4." },
 ];
+
+/** Cloudinary is a separate driver (not S3-compatible); listed here only for the admin provider dropdown's label. */
+export const CLOUDINARY_PRESET = { id: "cloudinary" as const, label: "Cloudinary", hint: "Create an API key under Settings > Security in your Cloudinary console. Uploads are signed; nothing needs to be public by default." };
