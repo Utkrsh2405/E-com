@@ -12,6 +12,7 @@
     "db:seed": "npm run db:generate && prisma db seed",
     "seed": "npm run db:seed",
     "test": "node --import tsx --test",
+    "test:quick-start": "node scripts/quick-start-smoke.mjs",
     "typecheck": "tsc --noEmit",
     "clean": "node scripts/clean.mjs",
     "dev:fresh": "node scripts/clean.mjs && next dev",
