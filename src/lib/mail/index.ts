@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getActiveIntegration, listActiveIntegrations } from "@/lib/integrations/store";
+import { sendSmtp, type SmtpConfig } from "./smtp";
 import { singleLine, type MailMessage } from "./templates";
 
 export { otpEmail, inviteEmail, passwordChangedEmail } from "./templates";
@@ -8,16 +9,7 @@ export type { MailMessage } from "./templates";
 const PROVIDERS = ["resend", "sendgrid", "brevo", "smtp"] as const;
 type Active =
   | { provider: "resend" | "sendgrid" | "brevo"; apiKey: string; fromEmail: string; fromName: string }
-  | {
-      provider: "smtp";
-      host: string;
-      port: number;
-      secure: "starttls" | "tls" | "none";
-      username: string;
-      password: string;
-      fromEmail: string;
-      fromName: string;
-    };
+  | (SmtpConfig & { provider: "smtp" });
 
 const EMAIL_RE = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
 
@@ -108,32 +100,7 @@ export async function sendMail(msg: MailMessage): Promise<{ ok: boolean; error?:
     return { ok: true };
   }
   const from = a.fromName ? `${a.fromName.replace(/[<>"]/g, "")} <${a.fromEmail}>` : a.fromEmail;
-  if (a.provider === "smtp") {
-    try {
-      const nodemailer = await import("nodemailer");
-      const transport = nodemailer.createTransport({
-        host: a.host,
-        port: a.port,
-        secure: a.secure === "tls",
-        requireTLS: a.secure === "starttls",
-        ignoreTLS: a.secure === "none",
-        auth: a.username ? { user: a.username, pass: a.password } : undefined,
-        connectionTimeout: 10_000,
-        greetingTimeout: 10_000,
-        socketTimeout: 10_000,
-      });
-      await transport.sendMail({
-        from,
-        to,
-        subject,
-        text: msg.text,
-        ...(msg.html ? { html: msg.html } : {}),
-      });
-      return { ok: true };
-    } catch (err) {
-      return { ok: false, error: `smtp_error: ${err instanceof Error ? err.message : "send failed"}` };
-    }
-  }
+  if (a.provider === "smtp") return sendSmtp(a, { ...msg, to, subject });
   if (a.provider === "resend") {
     return post("https://api.resend.com/emails", { authorization: `Bearer ${a.apiKey}` }, {
       from, to: [to], subject, text: msg.text, ...(msg.html ? { html: msg.html } : {}),
