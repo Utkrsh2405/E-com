@@ -65,7 +65,7 @@ export function StorageForm({ view }: { view: StorageView }) {
             <Input id="blobToken" name="blobToken" type="password" autoComplete="off" placeholder={view.hasBlobToken ? "Saved (hidden)" : "vercel_blob_rw_..."} />
           </Field>
         ) : provider === "cloudinary" ? (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Cloud name" htmlFor="cloudName" required error={fe.cloudName} hint="Shown on your Cloudinary console dashboard.">
               <Input id="cloudName" name="cloudName" defaultValue={view.cloudName} autoComplete="off" />
             </Field>
@@ -80,7 +80,7 @@ export function StorageForm({ view }: { view: StorageView }) {
             </Field>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Bucket" htmlFor="bucket" required error={fe.bucket}>
               <Input id="bucket" name="bucket" defaultValue={view.bucket} autoComplete="off" />
             </Field>

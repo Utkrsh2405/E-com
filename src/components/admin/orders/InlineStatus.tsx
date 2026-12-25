@@ -47,14 +47,14 @@ export function InlineStatus({ orderId, status, paymentMethod, hasCapturedPaymen
         <StatusBadge status={current} />
         <select
           aria-label="Change order status"
-          className="rounded-md border border-border-strong bg-surface px-1.5 py-0.5 text-xs disabled:opacity-50"
+          className="h-7 rounded-lg border border-border-strong bg-surface px-1.5 text-xs disabled:opacity-50"
           disabled={pending}
           value=""
           onChange={(e) => onChange(e.target.value)}
         >
           <option value="">{pending ? "Saving…" : "Set status…"}</option>
           {options.map((o) => (
-            <option key={o} value={o}>{o}</option>
+            <option key={o} value={o}>{o.charAt(0) + o.slice(1).toLowerCase()}</option>
           ))}
         </select>
       </div>

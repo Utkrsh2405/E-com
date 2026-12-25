@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { CountrySwitcher, type CountryOption } from "@/components/shop/market/CountrySwitcher";
 import { withTiming } from "@/lib/perf";
 import { getMenu } from "@/lib/navigation/data";
+import { withoutDefaultCart } from "@/lib/navigation/schema";
 import { getAnnouncementConfig } from "@/lib/site/announcement-data";
 import { getHeaderConfig } from "@/lib/site/config";
 import { SiteAnnouncementBar } from "./AnnouncementBarServer";
@@ -10,7 +11,7 @@ import { CartLink } from "./CartLink";
 import { HeaderView, type HeaderSlots } from "./HeaderView";
 import { SearchIcon, UserIcon } from "./icons";
 
-const iconBtn = "inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-black/5";
+const iconBtn = "inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-current/8";
 
 /**
  * Fallback search control. The storefront's <SearchBox/> (src/components/shop/search/SearchBox) is not present in this
@@ -29,7 +30,7 @@ function SearchFallback() {
           type="search"
           maxLength={100}
           placeholder="Search"
-          className="h-9 w-40 rounded-md border border-neutral-300 bg-transparent px-3 text-sm placeholder:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-1"
+          className="h-9 w-44 rounded-lg border border-border-strong bg-transparent px-3 text-sm transition-[width] focus:w-56 focus-visible:outline-2 focus-visible:outline-offset-1"
         />
       </form>
       <Link href="/search" aria-label="Search" className={`${iconBtn} @3xl:hidden`}>
@@ -88,7 +89,7 @@ export async function SiteHeader() {
   return (
     <>
       {announcement ? <SiteAnnouncementBar config={announcement} /> : null}
-      <HeaderView config={config} items={items} slots={slots} />
+      <HeaderView config={config} items={withoutDefaultCart(items, config.showCart)} slots={slots} />
     </>
   );
 }

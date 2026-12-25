@@ -11,8 +11,8 @@ async function Listing({ searchParams }: { searchParams: Promise<RawSearchParams
 
 export default function ProductsPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
-    <div className="mx-auto max-w-7xl p-4 sm:p-6">
-      <h1 className="mb-6 text-3xl font-semibold">All products</h1>
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <h1 className="mb-8 text-3xl font-semibold sm:text-4xl">All products</h1>
       <Suspense fallback={<CatalogSkeleton columns={4} />}>
         <Listing searchParams={searchParams} />
       </Suspense>

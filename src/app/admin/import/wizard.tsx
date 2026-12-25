@@ -89,7 +89,7 @@ export function ImportWizard({ initialJob, recent }: { initialJob: JobView | nul
             aria-current={i === step || (step === 0 && i === 1) ? "step" : undefined}
             className={cn(
               "flex items-center gap-2 rounded-full border px-3 py-1",
-              i < step ? "border-accent/40 bg-accent/10 text-text" : i === step ? "border-accent bg-accent text-white" : "border-border text-muted",
+              i < step ? "border-accent/40 bg-accent/10 text-text" : i === step ? "border-accent bg-accent text-accent-foreground" : "border-border text-muted",
             )}
           >
             <span className="font-semibold">{i + 1}</span>

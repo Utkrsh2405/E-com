@@ -32,14 +32,16 @@ export function KpiCard({
   const good = delta === null || delta === undefined || delta === 0 ? null : inverse ? delta < 0 : delta > 0;
   const tone = good === null ? "text-muted" : good ? "text-success" : "text-danger";
   const arrow = delta === null || delta === undefined || delta === 0 ? "" : delta > 0 ? "▲" : "▼";
+  // A trend that never moves is noise, so only a changing series is drawn.
+  const moves = !!spark && new Set(spark.filter((v) => v !== null)).size > 1;
   return (
-    <div className={cn("flex flex-col justify-between gap-3 rounded-xl border border-border bg-surface p-5", className)}>
+    <div className={cn("flex flex-col gap-1.5 rounded-xl border border-border bg-surface p-5 shadow-card", className)}>
       <div>
-        <p className="text-[13px] text-muted">{label}</p>
-        <p className="mt-1.5 text-2xl font-semibold tracking-tight text-text tabular-nums">{formatValue(format, value)}</p>
+        <p className="text-[13px] font-medium text-muted">{label}</p>
+        <p className="mt-1.5 text-[28px] font-semibold leading-9 tracking-tight text-text tabular-nums">{formatValue(format, value)}</p>
       </div>
-      <div className="flex items-end justify-between gap-2">
-        <div className="min-w-0 text-[12px]">
+      <div className="flex flex-1 flex-col justify-between gap-3">
+        <div className="min-w-0 text-[13px]">
           {delta !== undefined && (
             <p className={cn("font-medium tabular-nums", tone)}>
               <span aria-hidden="true">{arrow} </span>
@@ -50,7 +52,7 @@ export function KpiCard({
           {compareLabel && delta !== undefined && <p className="truncate text-muted">vs {compareLabel.toLowerCase()}</p>}
           {hint && <p className="text-muted">{hint}</p>}
         </div>
-        {spark && spark.length > 1 && <Sparkline values={spark} color={good === false ? "var(--danger)" : "var(--accent)"} />}
+        {moves && <Sparkline values={spark} width={240} height={36} className="h-auto w-full" />}
       </div>
     </div>
   );

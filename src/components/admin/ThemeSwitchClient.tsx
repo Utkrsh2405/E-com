@@ -16,6 +16,7 @@ function readPref(): ThemePref {
 function apply(pref: ThemePref) {
   const a = themeAttr(pref);
   const el = document.documentElement;
+  el.removeAttribute("data-store-theme");
   if (a) el.setAttribute("data-theme", a);
   else el.removeAttribute("data-theme");
 }
@@ -28,6 +29,7 @@ function useTheme(): [ThemePref, (p: ThemePref) => void, boolean] {
     // Read the persisted preference after mount so server and first client render agree.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPref(readPref());
+    apply(readPref()); // soft navigation from the storefront skips the inline script
     setReady(true);
     const onStorage = (e: StorageEvent) => {
       if (e.key !== THEME_KEY && e.key !== null) return;
@@ -91,7 +93,7 @@ export function ThemeSwitchControl({ className }: { className?: string }) {
             tabIndex={active || (!ready && o.value === "system") ? 0 : -1}
             className={cn(
               "inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition-colors",
-              active ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text",
+              active ? "bg-surface text-text shadow-card" : "text-muted hover:text-text",
             )}
           >
             <Glyph path={o.path} className="h-4 w-4" />

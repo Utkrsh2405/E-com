@@ -11,7 +11,7 @@ import { useFieldEnv, type FieldProps } from "./env";
 
 /** Brand/design-token swatches (values mirror the tokens in globals.css, light theme). */
 const SWATCHES: { name: string; hex: string }[] = [
-  { name: "Accent", hex: "#4f46e5" },
+  { name: "Accent", hex: "#0f5c4d" },
   { name: "Success", hex: "#15803d" },
   { name: "Warning", hex: "#b45309" },
   { name: "Danger", hex: "#b91c1c" },

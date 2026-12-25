@@ -76,7 +76,7 @@ export default function AuthSettingsForm({ initial, mailConfigured, google, meta
         </Alert>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_300px]">
         <div className="space-y-6">
           <Card>
             <CardHeader title="Customer sign-in (/login and /signup)" description="What shoppers see. Each Google/Facebook switch is the one switch for its button." />
@@ -150,7 +150,7 @@ export default function AuthSettingsForm({ initial, mailConfigured, google, meta
           >
             <DomainChips name="domains" initial={initial.allowedStaffEmailDomains} />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Email code expiry (minutes)" htmlFor="otpTtlMinutes" hint="5 to 30." error={err("otpTtlMinutes")}>
               <Input id="otpTtlMinutes" name="otpTtlMinutes" type="number" min={5} max={30} defaultValue={initial.otpTtlMinutes} aria-invalid={err("otpTtlMinutes") ? true : undefined} />
             </Field>

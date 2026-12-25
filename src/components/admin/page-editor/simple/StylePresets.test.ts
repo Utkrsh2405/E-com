@@ -56,7 +56,7 @@ test("tips are plain and non-blocking", () => {
   assert.equal(buttonTip({ label: "", href: "/" })?.id, "btn-text");
   assert.equal(buttonTip({ label: "Go", href: "" })?.id, "btn-link");
   assert.equal(buttonTip({ label: "", href: "" }), null);
-  const colors = { background: "#ffffff", primary: "#4f46e5" };
+  const colors = { background: "#ffffff", primary: "#0f5c4d" };
   assert.equal(contrastTip({ textColor: "#eeeeee" }, colors)?.id, "contrast");
   assert.equal(contrastTip({ textColor: "#000000" }, colors), null);
   assert.equal(contrastTip({ textColor: "#eeeeee", background: bgValueFor("photo", { url: "/x" }) }, colors), null);

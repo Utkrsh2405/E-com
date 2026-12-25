@@ -43,7 +43,7 @@ export default function AiPreferences({ providers, defaultProvider, features, ho
 
           <fieldset className="space-y-3">
             <legend className="text-sm font-medium text-text">Enable AI in</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {features.map((f) => (
                 <Switch key={f.id} name={`feature.${f.id}`} defaultChecked={f.on} label={f.label} />
               ))}

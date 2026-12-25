@@ -14,7 +14,7 @@ type Props = {
   locale?: string;
 };
 
-const SIZE = { sm: "text-sm", md: "text-base", lg: "text-2xl" } as const;
+const SIZE = { sm: "text-sm", md: "text-base", lg: "text-[28px]" } as const;
 
 /** Server-safe (no hooks) price renderer with strike-through compare price and optional tax label. */
 export function Price({ price, taxIncluded, prefix, showDiscount, size = "md", className, locale }: Props) {
@@ -34,7 +34,7 @@ export function Price({ price, taxIncluded, prefix, showDiscount, size = "md", c
           {formatMoney(comparePaise, currency, locale)}
         </s>
       )}
-      {onSale && showDiscount && pct > 0 && <span className="rounded bg-success-soft px-1.5 py-0.5 text-xs font-medium text-success">-{pct}%</span>}
+      {onSale && showDiscount && pct > 0 && <span className="rounded-full bg-offer px-2 py-0.5 text-xs font-medium text-offer-foreground">-{pct}%</span>}
       {taxIncluded !== undefined && <span className="text-xs text-muted">{taxIncluded ? "incl. tax" : "excl. tax"}</span>}
     </span>
   );

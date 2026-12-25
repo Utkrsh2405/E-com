@@ -137,7 +137,7 @@ export function ImageTools({ block, root, blockBox, locked, onProps, onChangePic
           )}
         </div>
       )}
-      {focalDrag && <div style={{ position: "absolute", left: box.left, top: box.top, width: box.width, height: box.height, border: "2px dashed #fff", outline: "1px dashed #4f46e5", pointerEvents: "none", background: "rgba(79,70,229,.08)" }} />}
+      {focalDrag && <div style={{ position: "absolute", left: box.left, top: box.top, width: box.width, height: box.height, border: "2px dashed #fff", outline: "1px dashed #0f5c4d", pointerEvents: "none", background: "rgba(15,92,77,.08)" }} />}
       <div
         role="slider"
         aria-label="Focal point (drag to set which part of the image stays visible)"
@@ -162,7 +162,7 @@ export function ImageTools({ block, root, blockBox, locked, onProps, onChangePic
           width: 18,
           height: 18,
           borderRadius: 9999,
-          border: "2px dashed #4f46e5",
+          border: "2px dashed #0f5c4d",
           background: "rgba(255,255,255,.85)",
           boxShadow: "0 0 0 1px rgba(0,0,0,.25)",
           cursor: "crosshair",
@@ -185,7 +185,7 @@ export function ImageTools({ block, root, blockBox, locked, onProps, onChangePic
             width: 10,
             height: 10,
             background: "#fff",
-            border: "2px solid #4f46e5",
+            border: "2px solid #0f5c4d",
             borderRadius: 2,
             cursor,
             pointerEvents: "auto",

@@ -20,19 +20,19 @@ export type Prefill = { email: string; name: string; phone: string };
 
 type Props = { initial: CheckoutQuote | { error: string }; prefill: Prefill; addresses: SavedAddress[] };
 
-const input = "w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-base sm:text-sm aria-[invalid=true]:border-red-500";
+const input = "w-full rounded-lg border border-border-strong bg-surface px-3 py-2.5 text-base text-text shadow-card sm:text-sm aria-[invalid=true]:border-danger";
 
 function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: (p: { id: string; "aria-invalid": boolean; "aria-describedby"?: string }) => React.ReactNode }) {
   const id = useId();
   const dId = `${id}-d`;
   return (
     <div className="text-sm">
-      <label htmlFor={id} className="mb-1 block font-medium">
+      <label htmlFor={id} className="mb-1.5 block font-medium">
         {label}
       </label>
       {children({ id, "aria-invalid": !!error, "aria-describedby": error || hint ? dId : undefined })}
       {(error || hint) && (
-        <p id={dId} className={`mt-1 ${error ? "text-red-600" : "text-neutral-500"}`} role={error ? "alert" : undefined}>
+        <p id={dId} className={`mt-1 ${error ? "text-danger" : "text-muted"}`} role={error ? "alert" : undefined}>
           {error ?? hint}
         </p>
       )}
@@ -42,9 +42,9 @@ function Field({ label, error, hint, children }: { label: string; error?: string
 
 function Section({ title, children, step }: { title: string; children: React.ReactNode; step: number }) {
   return (
-    <section className="space-y-4 rounded-lg border border-neutral-200 p-4 sm:p-5" aria-labelledby={`sec-${step}`}>
-      <h2 id={`sec-${step}`} className="flex items-center gap-2 text-lg font-semibold">
-        <span className="grid size-6 place-items-center rounded-full bg-black text-xs text-white">{step}</span>
+    <section className="space-y-5 rounded-2xl border border-border bg-surface p-5 text-text shadow-card sm:p-6" aria-labelledby={`sec-${step}`}>
+      <h2 id={`sec-${step}`} className="flex items-center gap-3 text-lg font-semibold">
+        <span className="grid size-7 place-items-center rounded-full bg-accent-soft text-[13px] font-semibold text-accent-soft-foreground">{step}</span>
         {title}
       </h2>
       {children}
@@ -201,7 +201,7 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
 
   if (state.sdk) return <SdkPay payment={state.sdk} />;
 
-  if (!q) return <p role="alert" className="text-red-600">{quoteError ?? "Could not load checkout."}</p>;
+  if (!q) return <p role="alert" className="text-danger">{quoteError ?? "Could not load checkout."}</p>;
   const free = q.totals.totalPaise === 0;
   const canPay = !pending && !quoting && !invalid && (free || !!pm) && (!q.shipping.required || !!rateId);
   const payLabel = pending ? "Placing order..." : free ? "Place order" : pm === "cod" ? `Place order - ${formatMoney(q.totals.totalPaise, q.currency)}` : `Pay ${formatMoney(q.totals.totalPaise, q.currency)}`;
@@ -220,12 +220,12 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
         {q.lines.filter((l) => l.qty > 0).map((l) => (
           <li key={l.variantId} className="flex items-center gap-3 text-sm">
             <div className="relative shrink-0">
-              <ProductImage sizes="96px" image={l.image ? { url: l.image, alt: l.title } : null} className="size-14 rounded-md border border-neutral-200" />
-              <span className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-neutral-700 text-[11px] text-white">{l.qty}</span>
+              <ProductImage sizes="96px" image={l.image ? { url: l.image, alt: l.title } : null} className="size-14 rounded-lg border border-border" />
+              <span className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-accent text-[11px] text-accent-foreground">{l.qty}</span>
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{l.title}</p>
-              {l.variantTitle && <p className="truncate text-neutral-500">{l.variantTitle}</p>}
+              {l.variantTitle && <p className="truncate text-muted">{l.variantTitle}</p>}
             </div>
             <span className="tabular-nums">{formatMoney(l.linePaise - l.lineDiscountPaise, q.currency)}</span>
           </li>
@@ -243,20 +243,20 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
             autoComplete="off"
             className={`${input} min-w-0 flex-1 uppercase placeholder:normal-case`}
           />
-          <button type="button" onClick={applyCode} disabled={!codeInput.trim() || quoting} className="rounded-md border border-neutral-900 px-4 text-sm font-medium disabled:opacity-50">
+          <button type="button" onClick={applyCode} disabled={!codeInput.trim() || quoting} className="rounded-lg border border-border-strong bg-surface text-text transition-colors hover:bg-surface-muted px-4 text-sm font-medium disabled:opacity-50">
             Apply
           </button>
         </div>
-        {codeMsg && <p role="alert" className="mt-1 text-sm text-red-600">{codeMsg}</p>}
+        {codeMsg && <p role="alert" className="mt-1 text-sm text-danger">{codeMsg}</p>}
         {q.rejected.map((r) => (
-          <p key={r.code} role="alert" className="mt-1 text-sm text-red-600">{r.code}: {r.reason}</p>
+          <p key={r.code} role="alert" className="mt-1 text-sm text-danger">{r.code}: {r.reason}</p>
         ))}
         {q.codes.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-2" aria-label="Applied discount codes">
             {q.codes.map((k) => (
-              <li key={k} className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-800">
+              <li key={k} className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
                 {k}
-                <button type="button" aria-label={`Remove code ${k}`} onClick={async () => { await removeDiscountCode(k); await requote(); }} className="ml-1 hover:text-red-700">
+                <button type="button" aria-label={`Remove code ${k}`} onClick={async () => { await removeDiscountCode(k); await requote(); }} className="ml-1 hover:text-danger">
                   &times;
                 </button>
               </li>
@@ -276,30 +276,30 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
             autoComplete="off"
             className={`${input} min-w-0 flex-1 uppercase placeholder:normal-case`}
           />
-          <button type="button" onClick={() => { setGiftCode(giftInput.trim()); }} disabled={!giftInput.trim() || quoting} className="rounded-md border border-neutral-900 px-4 text-sm font-medium disabled:opacity-50">
+          <button type="button" onClick={() => { setGiftCode(giftInput.trim()); }} disabled={!giftInput.trim() || quoting} className="rounded-lg border border-border-strong bg-surface text-text transition-colors hover:bg-surface-muted px-4 text-sm font-medium disabled:opacity-50">
             Apply
           </button>
         </div>
-        {q.giftCardError && <p role="alert" className="mt-1 text-sm text-red-600">{q.giftCardError}</p>}
+        {q.giftCardError && <p role="alert" className="mt-1 text-sm text-danger">{q.giftCardError}</p>}
         {q.giftCard && (
-          <p className="mt-1 text-sm text-green-700">
+          <p className="mt-1 text-sm text-success">
             Gift card {q.giftCard.code.slice(0, 4)}... applied: {formatMoney(q.giftCard.appliedPaise, q.currency)}{" "}
             <button type="button" className="underline" onClick={() => { setGiftCode(""); setGiftInput(""); }}>Remove</button>
           </p>
         )}
       </div>
       <Totals quote={q} final />
-      {q.currency !== "INR" && <p className="text-xs text-neutral-500">Prices for {q.marketName || q.country} are shown and charged in {q.currency}.</p>}
+      {q.currency !== "INR" && <p className="text-xs text-muted">Prices for {q.marketName || q.country} are shown and charged in {q.currency}.</p>}
     </div>
   );
 
   return (
-    <div className="grid gap-8 md:grid-cols-[1fr_380px]">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_380px]">
       <form id="checkout-form" action={action} className="space-y-5" noValidate>
         <input type="hidden" name="utm" ref={utmRef} defaultValue="" />
         <input type="hidden" name="giftCode" value={giftCode} />
 
-        <details className="rounded-lg border border-neutral-200 p-3 md:hidden">
+        <details className="rounded-xl border border-border bg-surface p-4 text-text shadow-card md:hidden">
           <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
             <span>Order summary ({q.itemCount})</span>
             <span className="tabular-nums">{formatMoney(q.totals.totalPaise, q.currency)}</span>
@@ -359,7 +359,7 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
           <Field label="Apartment, suite, etc. (optional)">
             {(p) => <input {...p} name="line2" autoComplete="address-line2" value={line2} onChange={(e) => setLine2(e.target.value)} className={input} />}
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={isIN ? "Pincode" : "Postal code"} error={shown("postalCode")} hint={isIN && pinInfo?.pin === pin ? pinInfo.text : undefined}>
               {(p) => (
                 <input
@@ -400,50 +400,50 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
 
         <Section step={3} title="Delivery method">
           {!q.shipping.required ? (
-            <p className="text-sm text-neutral-600">Nothing in your order needs shipping.</p>
+            <p className="text-sm text-muted">Nothing in your order needs shipping.</p>
           ) : q.shipping.options.length === 0 ? (
-            <p role="alert" className="text-sm text-red-600">We don&apos;t deliver to this address yet. Try a different country or pincode.</p>
+            <p role="alert" className="text-sm text-danger">We don&apos;t deliver to this address yet. Try a different country or pincode.</p>
           ) : (
             <fieldset className="space-y-2" aria-busy={quoting}>
               <legend className="sr-only">Delivery method</legend>
               {q.shipping.options.map((o) => (
-                <label key={o.rateId} className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 text-sm ${rateId === o.rateId ? "border-black ring-1 ring-black" : "border-neutral-300"}`}>
+                <label key={o.rateId} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 text-sm transition-colors ${rateId === o.rateId ? "border-accent bg-accent-soft/50 ring-1 ring-accent" : "border-border-strong"}`}>
                   <input type="radio" name="shippingRateId" value={o.rateId} checked={rateId === o.rateId} onChange={() => { setRateId(o.rateId); void requote({ rate: o.rateId }); }} />
                   <span className="flex-1">
                     <span className="block font-medium">{o.name}</span>
-                    {o.etaText && <span className="block text-neutral-500">{o.etaText}</span>}
+                    {o.etaText && <span className="block text-muted">{o.etaText}</span>}
                   </span>
                   <span className="tabular-nums">{o.pricePaise === 0 ? "Free" : formatMoney(o.pricePaise, q.currency)}</span>
                 </label>
               ))}
             </fieldset>
           )}
-          {state.fieldErrors?.shippingRateId && <p role="alert" className="text-sm text-red-600">{state.fieldErrors.shippingRateId}</p>}
+          {state.fieldErrors?.shippingRateId && <p role="alert" className="text-sm text-danger">{state.fieldErrors.shippingRateId}</p>}
         </Section>
 
         <Section step={4} title="Payment">
           {free ? (
-            <p className="text-sm text-neutral-600">Nothing to pay: your order is fully covered.</p>
+            <p className="text-sm text-muted">Nothing to pay: your order is fully covered.</p>
           ) : methods.length === 0 ? (
-            <p role="alert" className="text-sm text-red-600">No payment methods are available for this destination.</p>
+            <p role="alert" className="text-sm text-danger">No payment methods are available for this destination.</p>
           ) : (
             <fieldset className="space-y-2" aria-busy={quoting}>
               <legend className="sr-only">Payment method</legend>
               {methods.map((m) => (
-                <label key={m.id} className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 text-sm ${pm === m.id ? "border-black ring-1 ring-black" : "border-neutral-300"}`}>
+                <label key={m.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 text-sm transition-colors ${pm === m.id ? "border-accent bg-accent-soft/50 ring-1 ring-accent" : "border-border-strong"}`}>
                   <input type="radio" name="paymentMethod" value={m.id} checked={pm === m.id} onChange={() => { setPm(m.id); void requote({ method: m.id }); }} />
                   <span className="flex-1 font-medium">{m.label}</span>
                   {m.id === "cod" && q.shipping.options.find((o) => o.rateId === rateId)?.codFeePaise ? (
-                    <span className="text-neutral-500">+{formatMoney(q.shipping.options.find((o) => o.rateId === rateId)!.codFeePaise, q.currency)} fee</span>
+                    <span className="text-muted">+{formatMoney(q.shipping.options.find((o) => o.rateId === rateId)!.codFeePaise, q.currency)} fee</span>
                   ) : null}
                 </label>
               ))}
             </fieldset>
           )}
           {data?.hiddenReasons.map((r) => (
-            <p key={r} className="text-xs text-neutral-500">{r}</p>
+            <p key={r} className="text-xs text-muted">{r}</p>
           ))}
-          {state.fieldErrors?.paymentMethod && <p role="alert" className="text-sm text-red-600">{state.fieldErrors.paymentMethod}</p>}
+          {state.fieldErrors?.paymentMethod && <p role="alert" className="text-sm text-danger">{state.fieldErrors.paymentMethod}</p>}
         </Section>
 
         <label className="block text-sm">
@@ -452,28 +452,28 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
         </label>
 
         {(state.error || quoteError) && (
-          <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">{state.error ?? quoteError}</p>
+          <p role="alert" className="rounded-lg bg-danger-soft p-3 text-sm text-danger">{state.error ?? quoteError}</p>
         )}
 
-        <button disabled={!canPay} className="hidden w-full rounded-md bg-black px-5 py-3.5 text-base font-medium text-white disabled:opacity-50 md:block">
+        <button disabled={!canPay} className="hidden w-full rounded-lg bg-accent px-5 py-3.5 transition-colors hover:bg-accent-hover text-base font-medium text-accent-foreground disabled:opacity-50 md:block">
           {payLabel}
         </button>
 
-        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-neutral-500">
+        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-muted">
           <li>Secure checkout</li>
           <li>Prices recalculated on our servers</li>
           <li>Easy returns</li>
         </ul>
 
         {/* Mobile: sticky pay bar */}
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white p-3 md:hidden">
-          <button disabled={!canPay} form="checkout-form" className="w-full rounded-md bg-black px-5 py-3.5 text-base font-medium text-white disabled:opacity-50">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface p-3 md:hidden">
+          <button disabled={!canPay} form="checkout-form" className="w-full rounded-lg bg-accent px-5 py-3.5 text-base font-medium text-accent-foreground disabled:opacity-50">
             {quoting ? "Updating totals..." : payLabel}
           </button>
         </div>
       </form>
 
-      <aside className="hidden h-fit rounded-lg border border-neutral-200 p-5 md:sticky md:top-6 md:block" aria-label="Order summary">
+      <aside className="hidden h-fit rounded-2xl border border-border bg-surface p-6 text-text shadow-card md:sticky md:top-24 md:block" aria-label="Order summary">
         <h2 className="mb-4 text-lg font-semibold">Order summary</h2>
         {summary}
       </aside>

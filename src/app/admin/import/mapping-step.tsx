@@ -88,7 +88,7 @@ export function MappingStep({ job, busy, onValidate }: { job: JobView; busy: boo
               <option value="create">Create only: report existing products as errors</option>
             </Select>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Switch checked={createCollections} onChange={(e) => setCreateCollections(e.target.checked)} label="Create collections that do not exist yet" />
             <Switch checked={downloadImages} onChange={(e) => setDownloadImages(e.target.checked)} label="Download images from Image Src URLs (https only)" />
             <Switch checked={autoIds} onChange={(e) => setAutoIds(e.target.checked)} label="Auto-generate blank PIDs and SKUs" />

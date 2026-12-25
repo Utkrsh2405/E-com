@@ -242,11 +242,11 @@ const TestimonialGrid: BlockDef<TestimonialProps> = {
     return (
       <div className={box(ctx, "max-w-6xl")}>
         {p.heading && <h2 className="mb-6 text-center text-2xl font-semibold">{p.heading}</h2>}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((t, i) => {
             const av = safeHref(t.avatar.url);
             return (
-              <figure key={i} className="rounded-lg border border-neutral-200 p-5 text-left">
+              <figure key={i} className="rounded-lg border border-current/15 p-5 text-left">
                 {t.rating > 0 && (
                   <div className="mb-2 text-amber-500" role="img" aria-label={`${t.rating} out of 5 stars`}>
                     {"★".repeat(t.rating)}
@@ -595,7 +595,7 @@ const FeatureGrid: BlockDef<FeatureProps> = {
         {p.heading && <h2 className="mb-6 text-center text-2xl font-semibold">{p.heading}</h2>}
         <div className={`grid gap-6 ${FEAT_COLS[p.columns]}`}>
           {items.map((it, i) => (
-            <div key={i} className="rounded-lg border border-neutral-200 p-5 text-left">
+            <div key={i} className="rounded-lg border border-current/15 p-5 text-left">
               <FeatureIconSvg name={it.icon} className="h-7 w-7" />
               {it.title && <h3 className="mt-3 font-semibold">{it.title}</h3>}
               {it.text && <p className="mt-1 text-sm opacity-80">{it.text}</p>}
@@ -645,7 +645,7 @@ const FAQ: BlockDef<FaqProps> = {
     return (
       <div className={box(ctx, "max-w-3xl")}>
         {p.heading && <h2 className="mb-6 text-center text-2xl font-semibold">{p.heading}</h2>}
-        <div className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 text-left">
+        <div className="divide-y divide-current/15 rounded-lg border border-current/15 text-left">
           {items.map((it, i) => (
             <details key={i} className="group px-4 py-3">
               <summary className="cursor-pointer list-none font-medium marker:content-none">
@@ -668,7 +668,7 @@ const FAQ: BlockDef<FaqProps> = {
 const CTA_TONE = {
   dark: { wrap: "bg-neutral-900 text-white", primary: "light", secondary: "outline-light" },
   light: { wrap: "bg-neutral-100 text-neutral-900", primary: "dark", secondary: "outline-dark" },
-  accent: { wrap: "bg-indigo-600 text-white", primary: "light", secondary: "outline-light" },
+  accent: { wrap: "bg-[var(--theme-primary,#0f5c4d)] text-white", primary: "light", secondary: "outline-light" },
 } as const;
 
 const ctaSchema = blockSchema({
@@ -768,7 +768,7 @@ const Columns: BlockDef<ColumnsProps> = {
 
 const BAR = {
   dark: "bg-neutral-900 text-white",
-  accent: "bg-indigo-600 text-white",
+  accent: "bg-[var(--theme-primary,#0f5c4d)] text-white",
   light: "bg-neutral-100 text-neutral-900",
   success: "bg-emerald-600 text-white",
 } as const;

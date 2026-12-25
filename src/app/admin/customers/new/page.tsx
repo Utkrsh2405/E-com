@@ -16,7 +16,7 @@ async function NewCustomer({ searchParams }: { searchParams: Promise<{ error?: s
         <CardBody>
           <form action={createCustomer} className="space-y-4">
             <Field label="Email" htmlFor="email" required><Input id="email" name="email" type="email" required maxLength={200} autoComplete="off" /></Field>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Name" htmlFor="name"><Input id="name" name="name" maxLength={120} /></Field>
               <Field label="Phone" htmlFor="phone"><Input id="phone" name="phone" maxLength={30} inputMode="tel" /></Field>
             </div>

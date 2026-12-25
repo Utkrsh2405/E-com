@@ -33,14 +33,14 @@ function BatchOptions({ g, setG, err }: { g: Gen; setG: (p: Partial<Gen>) => voi
     <Card>
       <CardHeader title="Code generator" description="Every code gets the same rules. Uniqueness is guaranteed across all existing codes." />
       <CardBody className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="How many codes" htmlFor="g-count" error={err.count} hint="1 to 5,000"><Input id="g-count" inputMode="numeric" value={g.count} onChange={(e) => setG({ count: e.target.value })} /></Field>
           <Field label="Pattern (optional)" htmlFor="g-pattern" error={err.pattern} hint="# digit, X random character, A letter. e.g. SUMMER-####-XXXX">
             <Input id="g-pattern" value={g.pattern} onChange={(e) => setG({ pattern: e.target.value.toUpperCase() })} className="font-mono" maxLength={40} />
           </Field>
         </div>
         {!g.pattern.trim() && (
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Field label="Prefix" htmlFor="g-pre"><Input id="g-pre" value={g.prefix} maxLength={20} onChange={(e) => setG({ prefix: e.target.value.toUpperCase() })} className="font-mono" /></Field>
             <Field label="Random length" htmlFor="g-len"><Input id="g-len" inputMode="numeric" value={g.length} onChange={(e) => setG({ length: e.target.value })} /></Field>
             <Field label="Suffix" htmlFor="g-suf"><Input id="g-suf" value={g.suffix} maxLength={20} onChange={(e) => setG({ suffix: e.target.value.toUpperCase() })} className="font-mono" /></Field>
@@ -88,7 +88,7 @@ export default function DiscountForm({
   ];
 
   return (
-    <form action={action} className="grid gap-6 pb-24 lg:grid-cols-3">
+    <form action={action} className="grid grid-cols-1 gap-6 pb-24 lg:grid-cols-3">
       {id && <input type="hidden" name="id" value={id} />}
       <input type="hidden" name="payload" value={JSON.stringify(v)} />
       {mode === "batch" && <input type="hidden" name="gen" value={gen} />}

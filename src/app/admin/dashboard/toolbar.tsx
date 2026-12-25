@@ -93,9 +93,9 @@ export function DashboardToolbar(p: ToolbarProps) {
   const time = new Date(p.generatedAt).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
   return (
-    <div className="mb-5 space-y-2 rounded-xl border border-border bg-surface p-3" role="search" aria-label="Dashboard filters">
+    <div className="mb-5 space-y-2 rounded-xl border border-border bg-surface p-4 shadow-card" role="search" aria-label="Dashboard filters">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="grid gap-1 text-[12px] text-muted">
+        <label className="grid gap-1 text-[13px] text-muted">
           Date range
           <Select
             value={custom ? "custom" : p.preset}
@@ -111,11 +111,11 @@ export function DashboardToolbar(p: ToolbarProps) {
 
         {custom && (
           <div className="flex flex-wrap items-end gap-2">
-            <label className="grid gap-1 text-[12px] text-muted">
+            <label className="grid gap-1 text-[13px] text-muted">
               From
               <Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="w-40" />
             </label>
-            <label className="grid gap-1 text-[12px] text-muted">
+            <label className="grid gap-1 text-[13px] text-muted">
               To
               <Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="w-40" />
             </label>
@@ -123,7 +123,7 @@ export function DashboardToolbar(p: ToolbarProps) {
           </div>
         )}
 
-        <label className="grid gap-1 text-[12px] text-muted">
+        <label className="grid gap-1 text-[13px] text-muted">
           Compare to
           <Select value={p.compare} onChange={(e) => go({ compare: e.target.value })} className="w-44" disabled={p.live}>
             <option value="none">No comparison</option>
@@ -132,8 +132,8 @@ export function DashboardToolbar(p: ToolbarProps) {
           </Select>
         </label>
 
-        <label className="grid gap-1 text-[12px] text-muted">
-          Granularity
+        <label className="grid gap-1 text-[13px] text-muted">
+          Group by
           <Select value={p.granularity} onChange={(e) => go({ granularity: e.target.value })} className="w-32" disabled={p.live}>
             <option value="auto">Auto ({p.effectiveGranularity})</option>
             <option value="hour">Hourly</option>
@@ -144,7 +144,7 @@ export function DashboardToolbar(p: ToolbarProps) {
         </label>
 
         {!p.live && (
-          <label className="grid gap-1 text-[12px] text-muted">
+          <label className="grid gap-1 text-[13px] text-muted">
             Auto-refresh
             <Select
               value={String(interval)}
@@ -178,7 +178,7 @@ export function DashboardToolbar(p: ToolbarProps) {
         </div>
       </div>
       {error && <p role="alert" className="text-[13px] text-danger">{error}</p>}
-      <p className="text-[12px] text-muted" aria-live="polite">
+      <p className="text-[13px] text-muted" aria-live="polite">
         {p.from === p.to ? p.from : `${p.from} to ${p.to}`} &middot; Asia/Kolkata &middot; updated {time}
         {interval > 0 && !p.live ? ` · refreshing every ${interval}s` : ""}
       </p>

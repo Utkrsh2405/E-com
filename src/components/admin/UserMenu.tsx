@@ -26,7 +26,7 @@ export function UserMenu({ email, name, role, image }: { email: string; name?: s
           )}
         </span>
       </summary>
-      <div className="absolute right-0 top-11 z-50 w-64 rounded-xl border border-border bg-surface p-2 shadow-lg">
+      <div className="absolute right-0 top-11 z-50 w-64 rounded-xl border border-border bg-surface p-2 shadow-float">
         <div className="px-3 py-2">
           <p className="truncate text-sm font-medium text-text">{name || email}</p>
           {name && <p className="truncate text-[13px] text-muted">{email}</p>}

@@ -18,7 +18,7 @@ export default async function MarketingHub() {
   return (
     <div className="space-y-6">
       <PageHeader title="Marketing" description="Grow revenue with capture, recommendations and recovery." />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {tiles.map((t) => (
           <Link key={t.href} href={t.href} className="group rounded-xl focus-visible:outline-2 focus-visible:outline-ring">
             <Card className="h-full transition-colors group-hover:border-accent">

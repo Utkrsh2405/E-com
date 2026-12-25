@@ -59,7 +59,7 @@ async function DraftDetail({ params, searchParams }: Props) {
 
       <Card className="mb-6">
         <CardHeader title="Finish this order" description="Save your edits first; these actions use the saved draft." />
-        <CardBody className="grid gap-6 lg:grid-cols-3">
+        <CardBody className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <form action={markDraftPaid} className="space-y-2">
             <input type="hidden" name="id" value={o.id} />
             <p className="text-sm font-medium text-text">Mark as paid</p>

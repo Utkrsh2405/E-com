@@ -21,7 +21,7 @@ async function Results({ searchParams }: { searchParams: Promise<RawSearchParams
 
 export default function SearchPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
-    <div className="mx-auto max-w-7xl p-4 sm:p-6">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="mb-4 text-3xl font-semibold">Search</h1>
       <Suspense fallback={null}>
         <SearchPageBox />

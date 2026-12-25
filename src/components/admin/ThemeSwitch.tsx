@@ -1,3 +1,5 @@
+import { ADMIN_THEME_ATTR, STORE_THEME_ATTR, noFlashThemeScript } from "@/lib/theme";
+import { THEME_KEY } from "./theme";
 import { ThemeSwitchControl, ThemeToggleButtonControl } from "./ThemeSwitchClient";
 
 export { ThemeSwitchControl as ThemeSwitch, ThemeToggleButtonControl as ThemeToggleButton };
@@ -8,7 +10,7 @@ export { ThemeSwitchControl as ThemeSwitch, ThemeToggleButtonControl as ThemeTog
  * Inline + tiny + no eval: safe under a script-src policy that allows inline scripts / a nonce.
  * Content is a static constant (no user data), so dangerouslySetInnerHTML is safe here.
  */
-const SCRIPT = `try{var t=localStorage.getItem("theme");var e=document.documentElement;if(t==="light"||t==="dark"){e.setAttribute("data-theme",t)}else{e.removeAttribute("data-theme")}}catch(_){}`;
+const SCRIPT = noFlashThemeScript(THEME_KEY, ADMIN_THEME_ATTR, STORE_THEME_ATTR);
 
 export function ThemeScript({ nonce }: { nonce?: string }) {
   return <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: SCRIPT }} />;

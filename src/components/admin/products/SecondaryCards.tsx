@@ -16,7 +16,7 @@ export function ShippingCard({ s, set, fe }: P) {
       <CardBody className="space-y-4">
         <Switch checked={s.requiresShipping} onChange={(e) => set({ requiresShipping: e.target.checked })} label="This is a physical product (requires shipping)" />
         <Switch checked={s.trackInventory} onChange={(e) => set({ trackInventory: e.target.checked })} label="Track inventory" />
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Default weight (grams)" htmlFor="weight" hint="Variants can override this." error={fe.weight}>
             <Input id="weight" inputMode="numeric" value={s.weight} onChange={(e) => set({ weight: e.target.value.replace(/\D/g, "") })} disabled={!s.requiresShipping} />
           </Field>
@@ -84,7 +84,7 @@ export function MetafieldsCard({ s, set, fe }: P) {
       <CardBody className="space-y-3">
         {s.metafields.length === 0 && <p className="text-sm text-muted">No custom fields.</p>}
         {s.metafields.map((m, i) => (
-          <div key={i} className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-[1fr_1fr_8rem_1.5fr_auto]">
+          <div key={i} className="grid grid-cols-1 gap-2 rounded-lg border border-border p-3 sm:grid-cols-[1fr_1fr_8rem_1.5fr_auto]">
             <div>
               <Input aria-label={`Metafield ${i + 1} key`} placeholder="key_name" value={m.key} maxLength={40} onChange={(e) => upd(i, { key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_") })} className="font-mono text-xs" />
               {fe[`metafields.${i}.key`] && <p role="alert" className="mt-1 text-xs text-danger">{fe[`metafields.${i}.key`]}</p>}

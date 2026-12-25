@@ -30,7 +30,7 @@ type Props = {
   onProps: (id: string, values: Record<string, unknown>, key?: string) => void;
 };
 
-const ACCENT = "#4f46e5";
+const ACCENT = "#0f5c4d";
 const label = (type: string) => niceName(type);
 
 const frame = (r: { left: number; top: number; width: number; height: number }, extra: CSSProperties): CSSProperties => ({
@@ -94,8 +94,8 @@ export const SelectionOverlay = memo(function SelectionOverlay(p: Props) {
       {/* hover */}
       {p.editing && hoverRect && hoverBlock && !p.dragging && (
         <>
-          <div style={frame(hoverRect, { outline: "1px solid #818cf8", outlineOffset: -1 })} />
-          <div style={{ ...chip, left: hoverRect.left, top: hoverRect.top, background: "#6366f1" }}>{label(hoverBlock.type)}</div>
+          <div style={frame(hoverRect, { outline: "1px solid #5fcfb3", outlineOffset: -1 })} />
+          <div style={{ ...chip, left: hoverRect.left, top: hoverRect.top, background: "#1b7f6b" }}>{label(hoverBlock.type)}</div>
         </>
       )}
 
@@ -119,7 +119,7 @@ export const SelectionOverlay = memo(function SelectionOverlay(p: Props) {
           const r = rects.get(id);
           if (!r) return null;
           const main = id === p.primary;
-          return <div key={`s${id}`} style={frame(r, { outline: `2px ${main ? "solid" : "dashed"} ${ACCENT}`, outlineOffset: -2, background: main ? "transparent" : "rgba(79,70,229,.06)" })} />;
+          return <div key={`s${id}`} style={frame(r, { outline: `2px ${main ? "solid" : "dashed"} ${ACCENT}`, outlineOffset: -2, background: main ? "transparent" : "rgba(15,92,77,.06)" })} />;
         })}
       {p.editing && primaryRect && primaryBlock && (
         <div style={{ ...chip, left: primaryRect.left, top: primaryRect.top, background: p.errorIds.has(primaryBlock.id) ? "#dc2626" : ACCENT, display: tb && tb.top > primaryRect.top ? "none" : "block" }}>
@@ -179,7 +179,7 @@ export const SelectionOverlay = memo(function SelectionOverlay(p: Props) {
       {/* drop feedback */}
       {p.drop && (
         <>
-          {p.drop.indicator.box && <div style={frame(p.drop.indicator.box, { outline: `2px dashed ${p.drop.ok ? ACCENT : "#dc2626"}`, outlineOffset: -2, background: p.drop.ok ? "rgba(79,70,229,.08)" : "rgba(220,38,38,.08)" })} />}
+          {p.drop.indicator.box && <div style={frame(p.drop.indicator.box, { outline: `2px dashed ${p.drop.ok ? ACCENT : "#dc2626"}`, outlineOffset: -2, background: p.drop.ok ? "rgba(15,92,77,.08)" : "rgba(220,38,38,.08)" })} />}
           {p.drop.indicator.line && <div style={frame(p.drop.indicator.line, { background: p.drop.ok ? ACCENT : "#dc2626", borderRadius: 2, boxShadow: "0 0 0 2px rgba(255,255,255,.6)" })} />}
           <div style={{ position: "absolute", left: Math.min(p.drop.x + 14, Math.max(0, p.rootWidth - 200)), top: p.drop.y + 16, background: p.drop.ok ? "#111827" : "#b91c1c", color: "#fff", font: "600 11px/1.2 system-ui,sans-serif", padding: "5px 8px", borderRadius: 6, maxWidth: 240, pointerEvents: "none", zIndex: 10002 }}>
             {p.drop.label}

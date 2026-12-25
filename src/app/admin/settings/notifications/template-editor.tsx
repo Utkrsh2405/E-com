@@ -46,7 +46,7 @@ export function TemplateEditor({ initial }: { initial: Record<TemplateName, Temp
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_1fr]">
       <nav aria-label="Templates" className="space-y-1">
         {TEMPLATE_NAMES.map((n) => (
           <button

@@ -29,7 +29,7 @@ export function DeliveryEstimate({ country }: { country: string }) {
   const isIN = country === "IN";
 
   return (
-    <section aria-label="Delivery estimate" className="rounded-lg border border-border p-3 text-sm">
+    <section aria-label="Delivery estimate" className="rounded-xl border border-border bg-surface p-4 text-sm text-text">
       <h3 className="mb-2 font-medium">Delivery</h3>
       <form
         className="flex gap-2"
@@ -39,8 +39,8 @@ export function DeliveryEstimate({ country }: { country: string }) {
         }}
       >
         <label className="sr-only" htmlFor="delivery-pin">{isIN ? "PIN code" : "Postal code"}</label>
-        <input id="delivery-pin" value={pin} onChange={(e) => setPin(e.target.value)} inputMode={isIN ? "numeric" : "text"} maxLength={isIN ? 6 : 12} placeholder={isIN ? "Enter PIN code" : "Postal code (optional)"} className="h-9 min-w-0 flex-1 rounded-md border border-border-strong bg-transparent px-3" />
-        <button type="submit" disabled={pending} className="h-9 rounded-md border border-border-strong px-3 font-medium hover:bg-surface-muted disabled:opacity-50">
+        <input id="delivery-pin" value={pin} onChange={(e) => setPin(e.target.value)} inputMode={isIN ? "numeric" : "text"} maxLength={isIN ? 6 : 12} placeholder={isIN ? "Enter PIN code" : "Postal code (optional)"} className="h-10 min-w-0 flex-1 rounded-lg border border-border-strong bg-transparent px-3" />
+        <button type="submit" disabled={pending} className="h-10 rounded-lg border border-border-strong px-4 font-medium hover:bg-surface-muted disabled:opacity-50">
           {pending ? "Checking…" : "Check"}
         </button>
       </form>

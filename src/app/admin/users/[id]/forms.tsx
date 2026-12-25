@@ -13,7 +13,7 @@ export function UserDetailsForm({ id, name, email }: { id: string; name: string;
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="id" value={id} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Name" htmlFor="ud-name" required error={state?.fieldErrors?.name}>
           <Input id="ud-name" name="name" defaultValue={name} required maxLength={80} />
         </Field>
@@ -46,7 +46,7 @@ export function UserRolesForm({
       </Field>
       <fieldset disabled={!!locked}>
         <legend className="mb-2 text-[13px] font-medium text-text">Additional roles</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {roles.filter((r) => r.id !== primary).map((r) => (
             <Checkbox key={r.id} name="extraRoleIds" value={r.id} label={r.name} defaultChecked={extraRoleIds.includes(r.id)} disabled={!r.assignable} />
           ))}

@@ -9,10 +9,13 @@ import { bulkOrderAction, deleteOrderView, saveOrderView } from "@/lib/orders/mo
 import { parseViews, type OrderView } from "@/lib/orders/views";
 import { Alert, Badge, Button, ButtonLink, EmptyState, Field, Input, PageHeader, Pagination, Select, Table, TableWrap, TBody, Td, Th, THead, Tr } from "@/components/ui";
 import { SelectAll } from "../customers/_components/SelectAll";
+import { Icon } from "@/components/admin/icons";
 import { InlineStatus } from "@/components/admin/orders/InlineStatus";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const FORM_ID = "order-bulk";
+const DATE = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
+const PAY_LABEL: Record<string, string> = { cod: "Cash on delivery", upi: "UPI", paypal: "PayPal", phonepe: "PhonePe" };
 
 async function OrdersList({ searchParams }: { searchParams: SP }) {
   const user = await requirePermission("orders:read");
@@ -44,6 +47,7 @@ async function OrdersList({ searchParams }: { searchParams: SP }) {
   const ok = typeof sp.ok === "string" ? sp.ok : "";
   const error = typeof sp.error === "string" ? sp.error : "";
   const filtered = !!(f.q || f.status || f.payment || f.tag || f.from || f.to || f.currency || f.discount || f.source);
+  const advanced = [f.payment, f.tag, f.currency, f.from, f.to, f.discount, f.source].filter(Boolean).length;
   const chips = [["", "All"], ...ALL_STATUSES.map((s) => [s, s.charAt(0) + s.slice(1).toLowerCase()])] as [string, string][];
 
   return (
@@ -63,7 +67,7 @@ async function OrdersList({ searchParams }: { searchParams: SP }) {
       <nav aria-label="Status" className="mb-3 flex flex-wrap gap-2">
         {chips.map(([v, label]) => (
           <Link key={v || "all"} href={`/admin/orders?${filtersToQuery({ ...f, status: v })}`}
-            className={`rounded-full border px-3 py-1 text-[13px] ${f.status === v ? "border-accent bg-accent text-white" : "border-border-strong text-text hover:bg-surface-muted"}`}>{label}</Link>
+            aria-current={f.status === v ? "page" : undefined} className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors ${f.status === v ? "border-accent bg-accent text-accent-foreground" : "border-border-strong text-text hover:bg-surface-muted"}`}>{label}</Link>
         ))}
       </nav>
 
@@ -79,9 +83,17 @@ async function OrdersList({ searchParams }: { searchParams: SP }) {
         </div>
       )}
 
-      <form method="get" className="mb-4 rounded-xl border border-border bg-surface p-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="Search" htmlFor="q"><Input id="q" name="q" defaultValue={f.q} placeholder={canSeeCustomer ? "#, email, name or SKU" : "# or SKU"} /></Field>
+      <form method="get" className="mb-4 rounded-xl border border-border bg-surface p-3 shadow-card">
+        <div className="flex gap-2">
+          <Input type="search" name="q" aria-label="Search orders" defaultValue={f.q} placeholder={canSeeCustomer ? "Search by order number, email, name or SKU" : "Search by order number or SKU"} className="min-w-0 flex-1" />
+          <Button type="submit" variant="secondary">Search</Button>
+        </div>
+        <details open={advanced > 0} className="group mt-2">
+          <summary className="inline-flex h-8 list-none items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-muted hover:text-text">
+            <Icon name="chevronDown" className="h-3.5 w-3.5 -rotate-90 transition-transform group-open:rotate-0" />
+            More filters{advanced > 0 ? ` (${advanced} on)` : ""}
+          </summary>
+        <div className="grid grid-cols-1 gap-3 px-1 pb-1 pt-2 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Payment method" htmlFor="payment">
             <Select id="payment" name="payment" defaultValue={f.payment}><option value="">Any</option>{payments.map((p) => <option key={p.paymentMethod} value={p.paymentMethod ?? ""}>{p.paymentMethod}</option>)}</Select>
           </Field>
@@ -98,11 +110,10 @@ async function OrdersList({ searchParams }: { searchParams: SP }) {
             <Select id="source" name="source" defaultValue={f.source}><option value="">Any</option><option value="web">Online store</option><option value="draft">Draft / manual</option><option value="api">API</option></Select>
           </Field>
         </div>
+          <div className="px-1 pb-1 pt-2"><Button type="submit" variant="primary" size="sm">Apply filters</Button></div>
+        </details>
         <input type="hidden" name="status" value={f.status} />
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button type="submit" variant="primary">Apply</Button>
-          {filtered && <ButtonLink href="/admin/orders" variant="ghost">Clear</ButtonLink>}
-        </div>
+        {filtered && <ButtonLink href="/admin/orders" variant="ghost" size="sm">Clear all</ButtonLink>}
       </form>
       {filtered && (
         <form action={saveOrderView} className="mb-4 flex flex-wrap items-center gap-2 text-[13px]">
@@ -150,7 +161,7 @@ async function OrdersList({ searchParams }: { searchParams: SP }) {
                       <Link href={o.status === "DRAFT" ? `/admin/draft-orders/${o.id}` : `/admin/orders/${o.id}`} className="font-medium text-accent hover:underline">#{o.number}</Link>
                       {o.source === "draft" && o.status !== "DRAFT" && <span className="ml-1 text-xs text-muted">manual</span>}
                     </Td>
-                    <Td className="whitespace-nowrap text-muted">{o.createdAt.toISOString().slice(0, 16).replace("T", " ")}</Td>
+                    <Td className="whitespace-nowrap text-muted">{DATE.format(o.createdAt)}</Td>
                     <Td>{canSeeCustomer ? (("customer" in o && (o.customer?.name || o.customer?.email)) || "-") : "-"}</Td>
                     <Td>
                       <InlineStatus
@@ -161,7 +172,7 @@ async function OrdersList({ searchParams }: { searchParams: SP }) {
                         canWrite={canWrite}
                       />
                     </Td>
-                    <Td className="text-muted">{o.paymentMethod ?? "-"}</Td>
+                    <Td className="text-muted">{o.paymentMethod ? PAY_LABEL[o.paymentMethod] ?? o.paymentMethod.charAt(0).toUpperCase() + o.paymentMethod.slice(1) : "-"}</Td>
                     <Td><div className="flex flex-wrap gap-1">{o.tags.slice(0, 2).map((t) => <Badge key={t} tone="info">{t}</Badge>)}{o.discountCodes.length > 0 && <Badge tone="warning">{o.discountCodes[0]}</Badge>}</div></Td>
                     <Td className="text-right tabular-nums">{formatMoney(o.totalPaise, o.currency)}</Td>
                   </Tr>
@@ -171,7 +182,7 @@ async function OrdersList({ searchParams }: { searchParams: SP }) {
           </TableWrap>
         </form>
       )}
-      <Pagination prevHref={f.page > 1 ? href(f.page - 1) : null} nextHref={f.page < pages ? href(f.page + 1) : null} summary={`Page ${f.page} of ${pages} (${total} orders)`} />
+      <Pagination prevHref={f.page > 1 ? href(f.page - 1) : null} nextHref={f.page < pages ? href(f.page + 1) : null} summary={`Page ${f.page} of ${pages} (${total} ${total === 1 ? "order" : "orders"})`} />
     </div>
   );
 }

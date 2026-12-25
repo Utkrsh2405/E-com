@@ -60,7 +60,7 @@ export function LlmsEditor({ initial, generated }: { initial: LlmsSettings; gene
         </a>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader title="Editor (Markdown)" description="Format: # Name, > summary, then ## sections with - [Title](url): note links." />
           <CardBody className="space-y-3">

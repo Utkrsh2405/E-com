@@ -1,8 +1,9 @@
 import type { InputHTMLAttributes, LabelHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { cn } from "./cn";
 
+// [:where(&)] gives the default size zero specificity, so a class such as w-40 or h-9 passed by the caller wins.
 const control =
-  "w-full rounded-lg border bg-surface text-text placeholder:text-muted/80 transition-colors " +
+  "[:where(&)]:w-full rounded-lg border bg-surface text-text shadow-card transition-colors " +
   "border-border-strong hover:border-muted focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring focus-visible:border-ring " +
   "disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-60 aria-[invalid=true]:border-danger";
 
@@ -11,16 +12,16 @@ export function Label({ className, ...rest }: LabelHTMLAttributes<HTMLLabelEleme
 }
 
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(control, "h-10 px-3 text-sm", className)} {...rest} />;
+  return <input className={cn(control, "[:where(&)]:h-10 [:where(&)]:px-3 text-sm", className)} {...rest} />;
 }
 
 export function Textarea({ className, rows = 4, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea rows={rows} className={cn(control, "px-3 py-2 text-sm", className)} {...rest} />;
+  return <textarea rows={rows} className={cn(control, "[:where(&)]:px-3 [:where(&)]:py-2 text-sm", className)} {...rest} />;
 }
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn(control, "h-10 px-3 text-sm", className)} {...rest}>
+    <select className={cn(control, "[:where(&)]:h-10 [:where(&)]:px-3 text-sm", className)} {...rest}>
       {children}
     </select>
   );

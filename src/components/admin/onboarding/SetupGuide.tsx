@@ -74,11 +74,11 @@ export async function SetupGuide() {
         <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.pct} aria-label="Setup progress" className="h-2 overflow-hidden rounded-full bg-surface-muted">
           <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${p.pct}%` }} />
         </div>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {steps.map((s) => (
             <li key={s.id}>
               <Link href={s.href} className="flex items-start gap-3 rounded-lg border border-border p-3 transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ring">
-                <span aria-hidden="true" className={s.done ? "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success text-[11px] text-white" : "mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 border-border-strong"}>{s.done ? "✓" : ""}</span>
+                <span aria-hidden="true" className={s.done ? "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success text-[11px] text-surface" : "mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 border-border-strong"}>{s.done ? "✓" : ""}</span>
                 <span className="min-w-0">
                   <span className={s.done ? "block text-sm font-medium text-muted line-through" : "block text-sm font-medium text-text"}>{s.title}</span>
                   <span className="block text-xs text-muted">{s.description}</span>

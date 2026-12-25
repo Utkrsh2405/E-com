@@ -27,15 +27,15 @@ export function NewsletterForm({ title, description, buttonLabel, preview = fals
           maxLength={254}
           autoComplete="email"
           placeholder="you@example.com"
-          className="h-10 min-w-0 flex-1 rounded-md border border-current/30 bg-transparent px-3 text-sm placeholder:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-current/30 bg-transparent px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-1"
         />
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-        <button type="submit" disabled={pending} className="h-10 shrink-0 rounded-md bg-neutral-900 px-4 text-sm font-medium text-white disabled:opacity-60 dark:bg-white dark:text-neutral-900">
+        <button type="submit" disabled={pending} className="h-10 shrink-0 rounded-lg bg-accent transition-colors hover:bg-accent-hover px-4 text-sm font-medium text-accent-foreground disabled:opacity-60">
           {pending ? "..." : buttonLabel || "Subscribe"}
         </button>
       </div>
       <p role="status" aria-live="polite" className="min-h-4 text-xs">
-        {state?.error ? <span className="text-red-600">{state.error}</span> : state?.ok ? <span className="text-green-700">{state.ok}</span> : null}
+        {state?.error ? <span className="text-danger">{state.error}</span> : state?.ok ? <span className="text-success">{state.ok}</span> : null}
       </p>
     </form>
   );

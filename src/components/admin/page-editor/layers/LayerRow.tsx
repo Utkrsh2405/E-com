@@ -149,7 +149,7 @@ export const LayerRow = memo(function LayerRow(p: Props) {
         </span>
       )}
       {p.errors > 0 && (
-        <span className="mr-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white" title={`${p.errors} problem(s)`}>
+        <span className="mr-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-danger-foreground" title={`${p.errors} problem(s)`}>
           {p.errors}
         </span>
       )}

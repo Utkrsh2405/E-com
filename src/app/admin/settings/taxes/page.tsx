@@ -24,7 +24,7 @@ export default async function TaxSettingsPage() {
 
       <Card>
         <CardHeader title="India GST presets" description="Adds a country-wide, tax-inclusive rule. Add HSN-specific rules below to override a slab for certain products." />
-        <CardBody className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <CardBody className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {GST_PRESETS.map((g) => (
             <form key={g.rate} action={applyGstPreset} className="flex flex-col rounded-lg border border-border p-3">
               <input type="hidden" name="rate" value={g.rate} />

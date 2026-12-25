@@ -67,7 +67,7 @@ export function CountrySwitcher({ current, options, className }: { current: Coun
           <h2 id="country-switcher-title" className="text-base font-semibold">
             Shipping country and currency
           </h2>
-          <button type="button" aria-label="Close" className="rounded-md px-2 py-1 text-muted hover:bg-surface-muted" onClick={() => dialog.current?.close()}>
+          <button type="button" aria-label="Close" className="rounded-lg px-2 py-1 text-muted hover:bg-surface-muted" onClick={() => dialog.current?.close()}>
             x
           </button>
         </div>

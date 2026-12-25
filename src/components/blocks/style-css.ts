@@ -295,7 +295,7 @@ const PAD: Record<string, string> = { none: "py-0", sm: "py-4", md: "py-8", lg: 
 const BG: Record<string, string> = {
   none: "",
   muted: "bg-neutral-100 text-neutral-900",
-  accent: "bg-indigo-600 text-white",
+  accent: "bg-[var(--theme-primary,#0f5c4d)] text-white",
   dark: "bg-neutral-900 text-white",
 };
 const ALIGN: Record<string, string> = { left: "text-left", center: "text-center", right: "text-right" };

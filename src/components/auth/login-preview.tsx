@@ -20,7 +20,7 @@ export function LoginPreview({ state }: { state: PreviewState }) {
         <div className="space-y-1.5">
           <div className="h-7 rounded-md border border-border bg-surface-muted px-2 text-[11px] leading-7 text-muted">Email</div>
           <div className="h-7 rounded-md border border-border bg-surface-muted px-2 text-[11px] leading-7 text-muted">Password</div>
-          <div className="flex h-8 items-center justify-center rounded-md bg-accent text-[12px] font-medium text-white">Sign in</div>
+          <div className="flex h-8 items-center justify-center rounded-md bg-accent text-[12px] font-medium text-accent-foreground">Sign in</div>
         </div>
       )}
       {state.emailOtp && <div className={bar}>Email me a code</div>}

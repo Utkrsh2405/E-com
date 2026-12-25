@@ -35,7 +35,7 @@ export function CachePanel({ groups, tags, memoryCaches }: { groups: CacheGroup[
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {groups.map((g) => (
           <Card key={g.id}>
             <CardBody className="flex h-full flex-col gap-3">
@@ -73,7 +73,7 @@ export function CachePanel({ groups, tags, memoryCaches }: { groups: CacheGroup[
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="Purge a path" description="Revalidates one page, for example /products/blue-shirt." />
           <CardBody>

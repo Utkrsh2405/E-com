@@ -23,7 +23,7 @@ async function Segments({ searchParams }: { searchParams: Promise<{ ok?: string;
       <Link href="/admin/customers" className="mb-3 inline-flex text-[13px] text-muted hover:text-text">&larr; Back to customers</Link>
       <PageHeader title="Customer segments" description="Save a set of rules to find the same group of customers again. Counts are live. All rules must match." />
       {(ok || error) && <div className="mb-4">{ok ? <Alert tone="success">{ok}</Alert> : <Alert tone="danger">{error}</Alert>}</div>}
-      <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_24rem]">
         <div className="space-y-4">
           {segments.length === 0 ? (
             <EmptyState title="No segments yet" description="Try 'Total spent at least 5,000' or 'Last order more than 90 days ago' to find your best and lapsed customers." />

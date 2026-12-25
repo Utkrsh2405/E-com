@@ -73,11 +73,11 @@ test("draft/publish envelope", () => {
   assert.deepEqual(bare.published, DEFAULT_HEADER);
   const wrapped = parseEnvelope({ published: DEFAULT_HEADER, draft: { layout: "bad" } }, parseHeaderConfig);
   assert.equal(wrapped.draft, null);
-  const d = withDraft(bare, { ...DEFAULT_HEADER, sticky: true });
-  assert.equal(d.published?.sticky, false);
-  assert.equal(d.draft?.sticky, true);
+  const d = withDraft(bare, { ...DEFAULT_HEADER, sticky: false });
+  assert.equal(d.published?.sticky, true);
+  assert.equal(d.draft?.sticky, false);
   const p = publishDraft(d, d.draft!);
-  assert.equal(p.published?.sticky, true);
+  assert.equal(p.published?.sticky, false);
   assert.equal(p.draft, null);
 });
 

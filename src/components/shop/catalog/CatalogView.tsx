@@ -22,7 +22,7 @@ type Props = {
   searching?: boolean;
 };
 
-const GRID = { 3: "grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3", 4: "grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4" } as const;
+const GRID = { 3: "grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 md:grid-cols-3", 4: "grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 md:grid-cols-3 xl:grid-cols-4" } as const;
 
 function pageHref(basePath: string, p: CatalogParams, page: number, defaultSort: SortKey) {
   const qs = toCatalogQuery({ ...p, page }, { defaultSort });
@@ -68,13 +68,13 @@ export async function CatalogView({ scope, searchParams, basePath, columns = 3, 
   if (result.products.length === 0) {
     const suggestions = sortProducts(all, "best-selling").slice(0, 4);
     body = (
-      <div className="rounded-lg border border-dashed border-border-strong p-8 text-center">
+      <div className="rounded-2xl border border-dashed border-border-strong p-8 text-center sm:p-12">
         <h2 className="text-lg font-semibold">{params.q ? `No results for "${params.q}"` : filtered ? "No products match these filters" : "No products yet"}</h2>
         <p className="mx-auto mt-1 max-w-md text-sm text-muted">
           {params.q ? "Check the spelling, try fewer or more general words, or remove some filters." : filtered ? "Try removing a filter or widening the price range." : "Check back soon."}
         </p>
         {filtered && (
-          <Link href={searching && params.q ? `${basePath}?q=${encodeURIComponent(params.q)}` : basePath} className="mt-4 inline-block rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground">
+          <Link href={searching && params.q ? `${basePath}?q=${encodeURIComponent(params.q)}` : basePath} className="mt-4 inline-block rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground">
             Clear filters
           </Link>
         )}
@@ -101,7 +101,7 @@ export async function CatalogView({ scope, searchParams, basePath, columns = 3, 
         {result.pages > 1 && (
           <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-2 text-sm">
             {result.page > 1 ? (
-              <Link rel="prev" href={pageHref(basePath, params, result.page - 1, defaultSort)} className="rounded-md border border-border-strong px-3 py-2 hover:bg-surface-muted">
+              <Link rel="prev" href={pageHref(basePath, params, result.page - 1, defaultSort)} className="rounded-lg border border-border-strong bg-surface px-4 py-2 font-medium text-text shadow-card transition-colors hover:bg-surface-muted">
                 Previous
               </Link>
             ) : null}
@@ -109,7 +109,7 @@ export async function CatalogView({ scope, searchParams, basePath, columns = 3, 
               Page {result.page} of {result.pages}
             </span>
             {result.page < result.pages ? (
-              <Link rel="next" href={pageHref(basePath, params, result.page + 1, defaultSort)} className="rounded-md border border-border-strong px-3 py-2 hover:bg-surface-muted">
+              <Link rel="next" href={pageHref(basePath, params, result.page + 1, defaultSort)} className="rounded-lg border border-border-strong bg-surface px-4 py-2 font-medium text-text shadow-card transition-colors hover:bg-surface-muted">
                 Next
               </Link>
             ) : null}
@@ -130,16 +130,16 @@ export function CatalogSkeleton({ columns = 3 }: { columns?: 3 | 4 }) {
   return (
     <div aria-hidden className="animate-pulse">
       <div className="mb-4 h-10 border-b border-border" />
-      <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <div className="hidden space-y-4 lg:block">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-24 rounded-md bg-surface-muted" />
+            <div key={i} className="h-24 rounded-lg bg-surface-muted" />
           ))}
         </div>
         <div className={`grid ${GRID[columns]}`}>
           {Array.from({ length: 6 }, (_, i) => (
             <div key={i}>
-              <div className="aspect-square rounded-lg bg-surface-muted" />
+              <div className="aspect-square rounded-xl bg-surface-muted" />
               <div className="mt-2 h-4 w-3/4 rounded bg-surface-muted" />
               <div className="mt-1 h-4 w-1/3 rounded bg-surface-muted" />
             </div>

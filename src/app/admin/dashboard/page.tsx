@@ -68,7 +68,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: SP
     <div>
       <PageHeader
         title="Analytics"
-        description="Sales, customers, products and marketing performance. Figures come from your orders; money is in INR and times are Asia/Kolkata."
+        description="Sales, customers, products and marketing, from your orders. Amounts in INR."
       />
       <DashboardToolbar
         key={`${ctx.current.from}|${ctx.current.to}|${preset}`}

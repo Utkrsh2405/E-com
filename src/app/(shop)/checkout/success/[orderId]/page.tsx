@@ -46,7 +46,7 @@ async function Confirmation({ params, searchParams }: Props) {
 
   const confirmed = order.status === "PAID" || order.status === "FULFILLED" || (order.status === "PENDING" && order.paymentMethod === "cod");
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {confirmed && (
         <EventOnMount
           name="Purchase"
@@ -61,25 +61,29 @@ async function Confirmation({ params, searchParams }: Props) {
           }}
         />
       )}
-      <h1 className="text-3xl font-semibold">Order #{order.number}</h1>
-      <p>{message}</p>
-      <ul className="divide-y divide-neutral-200">
+      <div>
+        <h1 className="text-3xl font-semibold sm:text-4xl">{confirmed ? "Thank you for your order" : `Order #${order.number}`}</h1>
+        <p className="mt-2 text-muted">{confirmed && <>Order #{order.number}. </>}{message}</p>
+      </div>
+      <div className="rounded-2xl border border-border p-5 sm:p-6">
+      <ul className="divide-y divide-border">
         {order.items.map((i) => (
-          <li key={i.id} className="flex justify-between py-2 text-sm">
+          <li key={i.id} className="flex justify-between gap-4 py-3 text-sm first:pt-0">
             <span>{i.title} x {i.quantity}</span>
-            <span>{formatMoney(i.pricePaise * i.quantity, order.currency)}</span>
+            <span className="shrink-0 tabular-nums">{formatMoney(i.pricePaise * i.quantity, order.currency)}</span>
           </li>
         ))}
       </ul>
-      <p className="font-semibold">Total: {formatMoney(order.totalPaise, order.currency)}</p>
-      <Link href="/products" className="underline">Continue shopping</Link>
+      <p className="flex justify-between border-t border-border pt-4 text-lg font-semibold"><span>Total</span><span className="tabular-nums">{formatMoney(order.totalPaise, order.currency)}</span></p>
+      </div>
+      <Link href="/products" className="inline-flex h-11 items-center rounded-lg border border-border-strong px-5 text-sm font-medium hover:bg-surface-muted">Continue shopping</Link>
     </div>
   );
 }
 
 export default function SuccessPage(props: Props) {
   return (
-    <div className="mx-auto max-w-3xl p-6">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <Suspense fallback={<p>Loading order...</p>}>
         <Confirmation {...props} />
       </Suspense>

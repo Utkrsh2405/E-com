@@ -123,7 +123,7 @@ function toHtmlBody(escaped: string): string {
 
 /** Links in already-escaped text: only https URLs that came from the escaped string are made clickable. */
 function linkify(escaped: string): string {
-  return escaped.replace(/https?:\/\/[^\s<>&]+(?:&amp;[^\s<>&]+)*/g, (u) => `<a href="${u}" style="color:#4f46e5">${u}</a>`);
+  return escaped.replace(/https?:\/\/[^\s<>&]+(?:&amp;[^\s<>&]+)*/g, (u) => `<a href="${u}" style="color:#0f5c4d">${u}</a>`);
 }
 
 export function wrapHtml(storeName: string, bodyHtml: string): string {

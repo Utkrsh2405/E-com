@@ -57,7 +57,7 @@ export default async function MarketsPage() {
         </Card>
       ) : (
         <>
-          <div className="mb-4 grid gap-3 sm:grid-cols-3">
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <StatCard label="Base currency" value={base} />
             <StatCard label="Active markets" value={String(markets.filter((m) => m.isActive).length)} />
             <StatCard label="Countries covered" value={String(covered.size)} />

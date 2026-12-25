@@ -60,7 +60,7 @@ export function BulkPanel({ selected, onClear, onResult }: { selected: string[];
       {open && (
         <Card>
           <CardBody className="space-y-4">
-            <div className="grid gap-2 sm:grid-cols-[10rem_8rem_10rem_1fr]">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[10rem_8rem_10rem_1fr]">
               <Select aria-label="Mode" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>
                 <option value="add">Add</option>
                 <option value="subtract">Subtract</option>

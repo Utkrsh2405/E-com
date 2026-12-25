@@ -6,7 +6,7 @@ import type { Quote } from "@/lib/checkout/quote";
 
 export function Row({ label, value, strong, tone }: { label: React.ReactNode; value: React.ReactNode; strong?: boolean; tone?: "good" }) {
   return (
-    <div className={`flex justify-between gap-4 ${strong ? "text-base font-semibold" : "text-sm"} ${tone === "good" ? "text-green-700" : ""}`}>
+    <div className={`flex justify-between gap-4 ${strong ? "text-base font-semibold" : "text-sm"} ${tone === "good" ? "text-success" : ""}`}>
       <span>{label}</span>
       <span className="tabular-nums">{value}</span>
     </div>
@@ -33,7 +33,7 @@ export function Totals({ quote, final = false }: { quote: Quote; final?: boolean
         <Row label={t.taxIncluded ? "Includes taxes" : "Taxes"} value={formatMoney(t.taxPaise, cur)} />
       )}
       {t.giftCardPaise > 0 && <Row tone="good" label="Gift card" value={`-${formatMoney(t.giftCardPaise, cur)}`} />}
-      <div className="border-t border-neutral-200 pt-2">
+      <div className="border-t border-border pt-3">
         <Row strong label="Total" value={`${formatMoney(t.totalPaise, cur)} ${cur}`} />
       </div>
     </div>
@@ -47,7 +47,7 @@ export function CheckoutLink({ quote, busy, onNavigate }: { quote: Quote; busy: 
       href="/checkout"
       onClick={onNavigate}
       aria-disabled={blocked}
-      className={`block w-full rounded-md bg-black px-5 py-3 text-center font-medium text-white ${blocked ? "pointer-events-none opacity-50" : "hover:bg-neutral-800"}`}
+      className={`block w-full rounded-lg bg-accent px-5 py-3.5 transition-colors text-center font-medium text-accent-foreground ${blocked ? "pointer-events-none opacity-50" : "hover:bg-accent-hover"}`}
     >
       {busy ? "Updating..." : "Checkout"}
     </Link>

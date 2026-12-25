@@ -10,7 +10,7 @@ export default function IssueForm() {
     <Card>
       <CardHeader title="Issue gift cards" description="One card for a recipient, or up to 500 unassigned cards." />
       <CardBody>
-        <form action={action} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <form action={action} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Value (₹)" htmlFor="gc-amount" required><Input id="gc-amount" name="amount" inputMode="decimal" placeholder="1000" required /></Field>
           <Field label="Quantity" htmlFor="gc-qty" hint="Max 500"><Input id="gc-qty" name="quantity" inputMode="numeric" defaultValue="1" /></Field>
           <Field label="Expires on" htmlFor="gc-exp" hint="Optional"><Input id="gc-exp" name="expiresAt" type="date" /></Field>

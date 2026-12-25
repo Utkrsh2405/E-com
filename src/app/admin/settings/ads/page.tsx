@@ -14,7 +14,7 @@ export default async function AdsSettingsPage() {
         title="Ads & analytics"
         description="Pixels load on the storefront only for visitors who accept marketing cookies and have not enabled Do-Not-Track."
       />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {providers.map((p) => (
           <AdsCard key={p.provider} p={p} />
         ))}

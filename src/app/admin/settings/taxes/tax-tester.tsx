@@ -12,7 +12,7 @@ export default function TaxTester() {
     <Card>
       <CardHeader title="Tax calculator" description="Test how your rules apply to a sample cart line, including CGST+SGST vs IGST for India." />
       <CardBody>
-        <form action={action} className="grid gap-4 sm:grid-cols-3">
+        <form action={action} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Country" htmlFor="x-country">
             <Select id="x-country" name="country" defaultValue="IN">
               {COUNTRIES.map((c) => (

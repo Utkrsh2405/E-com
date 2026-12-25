@@ -55,14 +55,13 @@ export function ProductPurchase({ showShare = true }: { showShare?: boolean }) {
   const label = soldOut ? "Sold out" : badge.kind === "backorder" ? "Pre-order / backorder" : pending ? "Adding…" : "Add to cart";
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-1">
+    <div className="space-y-6">
+      <div className="space-y-2">
         <Price price={variant.price} size="lg" showDiscount taxIncluded={product.taxIncluded ? true : undefined} />
         <p className={`text-sm font-medium ${BADGE[badge.kind]}`} role="status" aria-live="polite">
           <span aria-hidden>● </span>
           {badge.text}
         </p>
-        <p className="text-xs text-muted">SKU: {variant.sku}</p>
       </div>
 
       {product.options.map((opt, i) => (
@@ -84,7 +83,7 @@ export function ProductPurchase({ showShare = true }: { showShare?: boolean }) {
                 </button>
               ) : (
                 <button key={val} type="button" disabled={disabled} aria-pressed={selected} onClick={() => setOption(i, val)}
-                  className={`min-w-11 rounded-md border px-3 py-2 text-sm ${base} ${selected ? "border-text bg-text text-surface" : "border-border-strong hover:border-text"} ${disabled ? "line-through" : ""}`}>
+                  className={`min-w-11 rounded-lg border px-4 py-2.5 text-sm font-medium ${base} ${selected ? "border-accent bg-accent text-accent-foreground" : "border-border-strong hover:border-text"} ${disabled ? "line-through" : ""}`}>
                   {val}
                 </button>
               );
@@ -97,15 +96,15 @@ export function ProductPurchase({ showShare = true }: { showShare?: boolean }) {
         <input type="hidden" name="variantId" value={variant.id} />
         <input type="hidden" name="qty" value={qty} />
         <div className="flex gap-3">
-          <div className="inline-flex h-12 items-center rounded-md border border-border-strong" role="group" aria-label="Quantity">
+          <div className="inline-flex h-12 items-center rounded-lg border border-border-strong" role="group" aria-label="Quantity">
             <button type="button" aria-label="Decrease quantity" disabled={qty <= 1} onClick={() => setQty(qty - 1)} className="h-full w-10 text-lg disabled:opacity-40">−</button>
             <input type="number" aria-label="Quantity" value={qty} min={1} max={max} onChange={(e) => setQty(Math.min(max, Number(e.target.value)))} className="h-full w-12 bg-transparent text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" />
             <button type="button" aria-label="Increase quantity" disabled={qty >= max} onClick={() => setQty(Math.min(max, qty + 1))} className="h-full w-10 text-lg disabled:opacity-40">+</button>
           </div>
-          <button ref={cta} type="submit" disabled={pending || soldOut} className="h-12 flex-1 rounded-md bg-accent px-4 font-medium text-accent-foreground transition hover:bg-accent-hover disabled:opacity-50">
+          <button ref={cta} type="submit" disabled={pending || soldOut} className="h-12 flex-1 rounded-lg bg-accent px-4 font-medium text-accent-foreground transition hover:bg-accent-hover disabled:opacity-50">
             {label}
           </button>
-          <WishlistButton productId={product.id} signedIn={product.signedIn} initial={product.wishlisted} className="!h-12 !w-12 !rounded-md" />
+          <WishlistButton productId={product.id} signedIn={product.signedIn} initial={product.wishlisted} className="!h-12 !w-12 !rounded-lg" />
         </div>
         {state.message && (
           <p role="status" className={state.ok ? "text-sm text-success" : "text-sm text-danger"}>
@@ -123,7 +122,7 @@ export function ProductPurchase({ showShare = true }: { showShare?: boolean }) {
             <p className="truncate text-sm font-medium">{product.title}</p>
             <p className="text-sm text-muted">{formatMoney(variant.price.pricePaise, variant.price.currency)}</p>
           </div>
-          <button type="submit" form="add-to-cart-form" tabIndex={ctaVisible ? -1 : 0} disabled={pending || soldOut} className="h-11 rounded-md bg-accent px-5 text-sm font-medium text-accent-foreground disabled:opacity-50">
+          <button type="submit" form="add-to-cart-form" tabIndex={ctaVisible ? -1 : 0} disabled={pending || soldOut} className="h-11 rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground disabled:opacity-50">
             {soldOut ? "Sold out" : "Add to cart"}
           </button>
         </div>

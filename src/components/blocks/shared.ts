@@ -86,7 +86,7 @@ export const backgroundObjectSchema = z.object({
   color: optColor,
   gradient: z
     .object({
-      from: colorOrToken.default("#4f46e5"),
+      from: colorOrToken.default("#0f5c4d"),
       to: colorOrToken.default("#9333ea"),
       via: optColor,
       angle: px(0, 360).default(135),

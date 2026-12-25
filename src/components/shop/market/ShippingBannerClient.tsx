@@ -18,7 +18,7 @@ export function ShippingBannerClient({ countryName, flag, currency, iso2 }: { co
         <button
           type="button"
           disabled={pending}
-          className="rounded-md border border-current px-2 py-0.5 text-xs font-medium hover:bg-surface/40 disabled:opacity-60"
+          className="rounded-lg border border-current px-2 py-0.5 text-xs font-medium hover:bg-surface/40 disabled:opacity-60"
           onClick={() =>
             start(async () => {
               await setMarketCountry(iso2);
@@ -33,7 +33,7 @@ export function ShippingBannerClient({ countryName, flag, currency, iso2 }: { co
           type="button"
           disabled={pending}
           aria-label="Dismiss"
-          className="rounded-md px-2 py-0.5 text-xs hover:bg-surface/40"
+          className="rounded-lg px-2 py-0.5 text-xs hover:bg-surface/40"
           onClick={() =>
             start(async () => {
               await dismissMarketBanner();

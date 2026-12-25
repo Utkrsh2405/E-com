@@ -12,10 +12,10 @@ export const CODE_EXAMPLES: readonly CodeExample[] = [
 button {
   font: inherit; font-weight: 600; cursor: pointer;
   padding: 12px 24px; border: 0; border-radius: 999px;
-  background: #4f46e5; color: #fff;
+  background: #0f5c4d; color: #fff;
   transition: transform .1s, background .2s;
 }
-button:hover { background: #4338ca; }
+button:hover { background: #0b473b; }
 button:active { transform: scale(.97); }`,
     js: `var n = 0;
 var btn = document.getElementById("btn");
@@ -51,7 +51,7 @@ btn.addEventListener("click", function () {
     css: `.hero {
   min-height: 320px; display: grid; place-content: center; gap: 12px; text-align: center;
   padding: 48px 24px; color: #fff;
-  background: linear-gradient(120deg, #4f46e5, #db2777, #f59e0b);
+  background: linear-gradient(120deg, #0f5c4d, #db2777, #f59e0b);
   background-size: 200% 200%;
   animation: shift 12s ease infinite;
 }

@@ -45,7 +45,7 @@ export function CouponClient({ code, copyLabel, copiedLabel }: { code: string; c
   return (
     <div className="inline-flex items-stretch overflow-hidden rounded-lg ring-2 ring-current/30">
       <code className="select-all px-4 py-2 font-mono text-lg font-bold tracking-widest" style={{ borderRight: "2px dashed currentColor" }}>{code}</code>
-      <button type="button" onClick={copy} className="bg-[var(--theme-primary,#4f46e5)] px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2">
+      <button type="button" onClick={copy} className="bg-[var(--theme-primary,#0f5c4d)] px-4 py-2 text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2">
         <span aria-live="polite">{copied ? copiedLabel : copyLabel}</span>
       </button>
     </div>
@@ -110,7 +110,7 @@ export function TabsClient({ labels, panels }: { labels: string[]; panels: React
                 go(labels.length - 1);
               }
             }}
-            className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium ${active === i ? "border-[var(--theme-primary,#4f46e5)] opacity-100" : "border-transparent opacity-60 hover:opacity-100"}`}
+            className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium ${active === i ? "border-[var(--theme-primary,#0f5c4d)] opacity-100" : "border-transparent opacity-60 hover:opacity-100"}`}
           >
             {l}
           </button>
@@ -144,7 +144,7 @@ export function BeforeAfterClient({ before, after, beforeAlt, afterAlt, beforeLa
         aria-label="Reveal before and after image"
         className="peer absolute inset-0 z-10 h-full w-full cursor-ew-resize opacity-0"
       />
-      <div className="pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-white shadow peer-focus-visible:[&>span]:ring-4 peer-focus-visible:[&>span]:ring-[var(--theme-primary,#4f46e5)]" style={{ left: `${pos}%` }}>
+      <div className="pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-white shadow peer-focus-visible:[&>span]:ring-4 peer-focus-visible:[&>span]:ring-[var(--theme-primary,#0f5c4d)]" style={{ left: `${pos}%` }}>
         <span className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-sm text-black shadow-lg" aria-hidden="true">&#8596;</span>
       </div>
     </div>

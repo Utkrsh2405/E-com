@@ -1,6 +1,6 @@
-import { STORE_THEME_ATTR, STORE_THEME_KEY, noFlashThemeScript } from "@/lib/theme";
+import { ADMIN_THEME_ATTR, STORE_THEME_ATTR, STORE_THEME_KEY, noFlashThemeScript } from "@/lib/theme";
 
-const SCRIPT = noFlashThemeScript(STORE_THEME_KEY, STORE_THEME_ATTR);
+const SCRIPT = noFlashThemeScript(STORE_THEME_KEY, STORE_THEME_ATTR, ADMIN_THEME_ATTR);
 
 /**
  * No-flash theme bootstrap for the storefront. Render once near the top of the (shop)/(home)

@@ -14,7 +14,7 @@ export function RoleForm({
   return (
     <form action={action} className="space-y-6">
       {id && <input type="hidden" name="id" value={id} />}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Role name" htmlFor="rl-name" required error={state?.fieldErrors?.name}>
           <Input id="rl-name" name="name" defaultValue={name} required minLength={3} maxLength={40} disabled={readOnly} />
         </Field>
@@ -26,7 +26,7 @@ export function RoleForm({
         {groups.map((g) => (
           <fieldset key={g.id} className="rounded-lg border border-border p-4">
             <legend className="px-1 text-[13px] font-semibold text-text">{g.label}</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {g.keys.map((k) => (
                 <Checkbox
                   key={k.key}

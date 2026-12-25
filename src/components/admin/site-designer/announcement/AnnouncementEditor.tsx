@@ -324,7 +324,7 @@ export function AnnouncementEditor({ initial, options, imported }: { initial: An
                   </div>
                   {schedOn ? (
                     <div className="mt-3 space-y-3">
-                      <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <label className="block text-xs text-muted">
                           Starts
                           <Input type="datetime-local" className="mt-1" value={isoToIstInput(cfg.startsAt)} onChange={(e) => patch({ startsAt: istInputToIso(e.target.value) || undefined })} />
@@ -355,7 +355,7 @@ export function AnnouncementEditor({ initial, options, imported }: { initial: An
                     />
                   </div>
                   {cdOn && cfg.countdown ? (
-                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <label className="block text-xs text-muted">
                         Ends at
                         <Input type="datetime-local" className="mt-1" value={isoToIstInput(cfg.countdown.endsAt)} onChange={(e) => patch({ countdown: { ...cfg.countdown!, endsAt: istInputToIso(e.target.value) } })} />

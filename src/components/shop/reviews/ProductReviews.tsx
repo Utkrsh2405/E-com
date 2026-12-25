@@ -10,7 +10,7 @@ export async function ProductReviews({ productId, defaultName = "" }: { productI
   return (
     <section id="reviews" aria-labelledby="reviews-h" className="scroll-mt-20 border-t border-border py-10">
       <h2 id="reviews-h" className="mb-6 text-2xl font-semibold">Customer reviews</h2>
-      <div className="grid gap-8 md:grid-cols-[18rem_1fr]">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-[18rem_1fr]">
         <div>
           {summary.count > 0 ? (
             <>

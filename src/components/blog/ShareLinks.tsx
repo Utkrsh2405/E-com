@@ -11,11 +11,11 @@ export function ShareLinks({ url, title }: { url: string; title: string }) {
     <nav aria-label="Share this post" className="flex flex-wrap items-center gap-2 text-sm">
       <span className="opacity-60">Share:</span>
       {links.map(([n, href]) => (
-        <a key={n} href={href} target="_blank" rel="noopener noreferrer nofollow" className="rounded-full border border-black/15 px-3 py-1 hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10">
+        <a key={n} href={href} target="_blank" rel="noopener noreferrer nofollow" className="rounded-full border border-border px-3 py-1 hover:bg-current/8">
           {n}
         </a>
       ))}
-      <a href={url} className="rounded-full border border-black/15 px-3 py-1 hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10" title="Right-click to copy link">
+      <a href={url} className="rounded-full border border-border px-3 py-1 hover:bg-current/8" title="Right-click to copy link">
         Copy link
       </a>
     </nav>

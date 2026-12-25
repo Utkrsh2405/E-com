@@ -75,7 +75,7 @@ export function Empty() {
     <div className="rounded-lg border border-dashed border-border-strong p-10 text-center">
       <h2 className="text-lg font-semibold">Your wishlist is empty</h2>
       <p className="mt-1 text-sm text-muted">Tap the heart on any product to save it for later.</p>
-      <Link href="/products" className="mt-4 inline-block rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground">Browse products</Link>
+      <Link href="/products" className="mt-4 inline-block rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-foreground">Browse products</Link>
     </div>
   );
 }

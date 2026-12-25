@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Icon } from "@/components/admin/icons";
 import { Badge, TableWrap, Table, THead, TBody, Tr, Th, Td, cn } from "@/components/ui";
 import type { BadgeTone } from "@/components/ui";
 import { stockLevel, toQuery, type ListParams, type ProductSort } from "@/lib/products/list-params";
@@ -98,7 +99,7 @@ export function ProductTable({ rows, total, params, collections, canWrite }: {
           return (
             <li key={p.id} className="flex gap-3 rounded-xl border border-border bg-surface p-3">
               {canWrite && <input type="checkbox" aria-label={`Select ${p.title}`} className="mt-1 accent-[var(--accent)]" checked={sel.has(p.id)} onChange={() => toggle(p.id)} />}
-              {p.thumb ? <img src={p.thumb} alt={p.thumbAlt} loading="lazy" className="h-14 w-14 rounded-lg border border-border object-cover" /> : <div className="h-14 w-14 rounded-lg border border-dashed border-border" />}
+              {p.thumb ? <img src={p.thumb} alt={p.thumbAlt} loading="lazy" className="h-14 w-14 rounded-lg border border-border object-cover" /> : <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-surface-muted text-muted"><Icon name="image" className="h-5 w-5 opacity-60" /></div>}
               <div className="min-w-0 flex-1">
                 <Link href={`/admin/products/${p.id}`} className="block truncate font-medium">{p.title}</Link>
                 <div className="text-xs text-muted">{p.status.charAt(0) + p.status.slice(1).toLowerCase()}{p.vendor ? ` · ${p.vendor}` : ""}</div>
@@ -140,7 +141,7 @@ export function ProductTable({ rows, total, params, collections, canWrite }: {
                 <Tr key={p.id} className={cn("group", sel.has(p.id) && "bg-accent/5")}>
                   {canWrite && <Td><input type="checkbox" aria-label={`Select ${p.title}`} className="accent-[var(--accent)]" checked={sel.has(p.id)} onChange={() => toggle(p.id)} /></Td>}
                   <Td>
-                    {p.thumb ? <img src={p.thumb} alt={p.thumbAlt} loading="lazy" className="h-11 w-11 rounded-lg border border-border object-cover" /> : <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-dashed border-border text-[10px] text-muted" title="No image">none</div>}
+                    {p.thumb ? <img src={p.thumb} alt={p.thumbAlt} loading="lazy" className="h-11 w-11 rounded-lg border border-border object-cover" /> : <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-dashed border-border bg-surface-muted text-muted" title="No image"><Icon name="image" className="h-4 w-4 opacity-60" /></div>}
                   </Td>
                   <Td className="min-w-56">
                     <div className="flex items-center gap-2">
@@ -171,7 +172,7 @@ export function ProductTable({ rows, total, params, collections, canWrite }: {
                   </Td>
                   <Td className="whitespace-nowrap text-right tabular-nums">
                     {single && canWrite ? (
-                      <div className="flex items-center justify-end gap-1"><span className="text-muted">₹</span><QuickCell variantId={single.id} kind="price" value={ov.price ?? single.pricePaise} onSaved={(v) => setOverride((o) => ({ ...o, [p.id]: { ...o[p.id], price: v } }))} /></div>
+                      <div className="flex items-center justify-end"><span className="text-muted">₹</span><QuickCell variantId={single.id} kind="price" value={ov.price ?? single.pricePaise} onSaved={(v) => setOverride((o) => ({ ...o, [p.id]: { ...o[p.id], price: v } }))} /></div>
                     ) : prices.length ? (
                       `₹${paiseToRupees(min)}${max > min ? ` - ₹${paiseToRupees(max)}` : ""}`
                     ) : "-"}

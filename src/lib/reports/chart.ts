@@ -5,7 +5,7 @@ import type { ReportResult } from "./run";
 // Dependency-free, theme-aware SVG charts. Text uses currentColor so the surrounding card colour (light or dark) applies.
 // Every string that reaches the markup is escaped. Returns null when there is nothing to plot.
 
-export const PALETTE = ["#6366f1", "#06b6d4", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#84cc16"];
+export const PALETTE = ["#1b7f6b", "#06b6d4", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#84cc16"];
 
 const W = 760;
 const compactFmt = new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 });

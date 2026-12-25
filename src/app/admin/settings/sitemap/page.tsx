@@ -12,7 +12,7 @@ export default async function SitemapSettingsPage() {
   return (
     <div>
       <PageHeader title="Sitemap" description="Control what search engines see at /sitemap.xml. Changes to products, collections, blog and pages refresh it automatically." />
-      <div className="mb-6 grid gap-3 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard label="URLs in sitemap" value={String(plan.entries.length)} />
         <StatCard label="Files" value={plan.layout.mode === "index" ? `${plan.layout.chunks} + index` : "1"} />
         <StatCard label="Skipped" value={String(plan.skipped.reduce((n, s) => n + s.count, 0))} />
@@ -23,7 +23,7 @@ export default async function SitemapSettingsPage() {
       {plan.skipped.length ? (
         <p className="mb-4 text-xs text-muted">Skipped: {plan.skipped.map((s) => `${s.count} ${s.reason}`).join(", ")}.</p>
       ) : null}
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
         <SitemapForm initial={plan.config} counts={plan.counts} />
         <Card className="self-start">
           <CardHeader title="XML preview" description={`First ${Math.min(200, plan.entries.length)} of ${plan.entries.length} URLs`} />

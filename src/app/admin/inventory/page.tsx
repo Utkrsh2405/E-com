@@ -47,7 +47,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Pr
         </Alert>
       )}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Stock value (cost)" value={money(summary.costPaise)} delta={summary.missingCost ? `${summary.missingCost} variants without cost` : undefined} deltaTone="danger" />
         <StatCard label="Retail value" value={money(summary.retailPaise)} />
         <StatCard label="Units on hand" value={summary.units.toLocaleString("en-IN")} />

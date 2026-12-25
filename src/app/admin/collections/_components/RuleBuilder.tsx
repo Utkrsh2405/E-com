@@ -124,7 +124,7 @@ export function RuleBuilder({ value, onChange, error }: { value: RuleDraft; onCh
           {value.conditions.map((c, i) => {
             const meta = FIELD_META[c.field];
             return (
-              <li key={keys[i] ?? i} className="grid gap-2 rounded-lg border border-border bg-surface-muted/40 p-2 sm:grid-cols-[1fr_1fr_1.2fr_auto]">
+              <li key={keys[i] ?? i} className="grid grid-cols-1 gap-2 rounded-lg border border-border bg-surface-muted/40 p-2 sm:grid-cols-[1fr_1fr_1.2fr_auto]">
                 <Select aria-label="Field" value={c.field} onChange={(e) => setField(i, e.target.value as RuleField)}>
                   {FIELDS.map((f) => <option key={f} value={f}>{FIELD_META[f].label}</option>)}
                 </Select>

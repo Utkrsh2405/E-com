@@ -150,7 +150,7 @@ export function SearchBox({ className = "", placeholder = "Search products", aut
             setOpen(true);
           }}
           onKeyDown={onKey}
-          className="h-9 w-full rounded-md border border-border-strong bg-transparent px-3 text-sm placeholder:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-1"
+          className="h-9 w-full rounded-lg border border-border-strong bg-transparent px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-1"
         />
       </form>
       {showPanel && (

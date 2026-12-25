@@ -357,7 +357,7 @@ export default function MarkdownEditor({
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-err` : undefined}
             placeholder="Start writing. Markdown: # headings, **bold**, *italic*, [link](url), - lists, ![alt](image-url)."
-            className="block h-[28rem] w-full resize-y bg-surface p-4 font-mono text-sm leading-relaxed text-text outline-none placeholder:text-muted/70 focus-visible:bg-surface"
+            className="block h-[28rem] w-full resize-y bg-surface p-4 font-mono text-sm leading-relaxed text-text outline-none focus-visible:bg-surface"
           />
         )}
         {showPreview && (

@@ -67,7 +67,7 @@ export function DescriptionEditor({ value, onChange, error }: { value: string; o
               role="tab"
               aria-selected={tab === m}
               onClick={() => setTab(m)}
-              className={cn("rounded-md px-2.5 py-1 capitalize", tab === m ? "bg-accent text-white" : "text-muted hover:text-text")}
+              className={cn("rounded-md px-2.5 py-1 capitalize", tab === m ? "bg-accent text-accent-foreground" : "text-muted hover:text-text")}
             >
               {m}
             </button>

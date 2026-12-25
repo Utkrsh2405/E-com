@@ -81,7 +81,7 @@ export const BackgroundSection = memo(function BackgroundSection({ ctl }: { ctl:
       {bg.type === "gradient" && (
         <div className="space-y-3">
           <div className="h-10 rounded-md border border-border" aria-hidden="true" style={{ background: gradientPreview(grad) }} />
-          <ColorPicker label="Start color" value={str(grad.from, "#4f46e5")} onChange={(v) => v && patch({ gradient: { ...grad, from: v } })} />
+          <ColorPicker label="Start color" value={str(grad.from, "#0f5c4d")} onChange={(v) => v && patch({ gradient: { ...grad, from: v } })} />
           <Switch checked={typeof grad.via === "string" && grad.via !== ""} onChange={(e) => patch({ gradient: { ...grad, via: e.target.checked ? "#ec4899" : undefined } })} label="Add a middle stop" />
           {typeof grad.via === "string" && grad.via !== "" && <ColorPicker label="Middle color" value={grad.via} onChange={(v) => v && patch({ gradient: { ...grad, via: v } })} />}
           <ColorPicker label="End color" value={str(grad.to, "#9333ea")} onChange={(v) => v && patch({ gradient: { ...grad, to: v } })} />
@@ -166,6 +166,6 @@ const str = (v: unknown, d: string) => (typeof v === "string" && v ? v : d);
 function gradientPreview(g: Obj): string {
   const c = (v: unknown, d: string) => (typeof v === "string" && HEX_RE.test(v) ? v : d);
   const angle = typeof g.angle === "number" ? Math.min(360, Math.max(0, Math.round(g.angle))) : 135;
-  const stops = [c(g.from, "#4f46e5"), typeof g.via === "string" && HEX_RE.test(g.via) ? g.via : null, c(g.to, "#9333ea")].filter(Boolean).join(",");
+  const stops = [c(g.from, "#0f5c4d"), typeof g.via === "string" && HEX_RE.test(g.via) ? g.via : null, c(g.to, "#9333ea")].filter(Boolean).join(",");
   return `linear-gradient(${angle}deg,${stops})`;
 }

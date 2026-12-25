@@ -8,6 +8,7 @@ export function Sparkline({
   height = 28,
   label,
   fill = true,
+  className,
 }: {
   values: readonly (number | null)[];
   color?: string;
@@ -15,6 +16,7 @@ export function Sparkline({
   height?: number;
   label?: string;
   fill?: boolean;
+  className?: string;
 }) {
   const nums = values.filter((v): v is number => v !== null && Number.isFinite(v));
   if (nums.length < 2) return <svg width={width} height={height} aria-hidden="true" />;
@@ -33,7 +35,7 @@ export function Sparkline({
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className="overflow-visible"
+      className={`overflow-visible ${className ?? ""}`}
     >
       {fill && <path d={areaPath(pts, height - pad, true)} fill={color} opacity="0.12" />}
       <path d={linePath(pts, true)} fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />

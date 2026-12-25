@@ -67,7 +67,7 @@ export default function RulesEditor({ initial, titles: initialTitles }: { initia
             title={r.name || `Rule ${i + 1}`}
             actions={<Button size="sm" variant="ghost" onClick={() => setRules((x) => x.filter((_, k) => k !== i))}>Delete</Button>}
           />
-          <CardBody className="grid gap-4 md:grid-cols-2">
+          <CardBody className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field label="Name" htmlFor={`n-${r.id}`}><Input id={`n-${r.id}`} maxLength={80} value={r.name} onChange={(e) => patch(i, { name: e.target.value })} /></Field>
             <div className="grid grid-cols-2 items-end gap-3">
               <Field label="Priority" htmlFor={`pr-${r.id}`} hint="Lower runs first"><Input id={`pr-${r.id}`} type="number" min={0} max={1000} value={r.priority} onChange={(e) => patch(i, { priority: Math.max(0, Math.min(1000, Number(e.target.value) || 0)) })} /></Field>

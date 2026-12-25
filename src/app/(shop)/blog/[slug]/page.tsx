@@ -43,9 +43,9 @@ async function PostContent({ slug }: { slug: string }) {
     getAdjacentPosts(post.slug, post.publishedAt),
   ]);
   const headings = extractHeadings(post.body);
-  const box = "rounded-xl border border-black/10 p-4 dark:border-white/15";
+  const box = "rounded-xl border border-border p-4";
   return (
-    <article className="mx-auto max-w-3xl p-6">
+    <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(buildArticleJsonLd(src, base)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(crumbs) }} />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm opacity-70">
@@ -59,10 +59,10 @@ async function PostContent({ slug }: { slug: string }) {
       {(post.category || post.tags.length > 0) && (
         <div className="mt-3 flex flex-wrap gap-2 text-xs">
           {post.category && (
-            <Link href={`/blog?category=${encodeURIComponent(post.category)}`} className="rounded-full border border-black/15 px-3 py-1 font-medium dark:border-white/20">{post.category}</Link>
+            <Link href={`/blog?category=${encodeURIComponent(post.category)}`} className="rounded-full border border-border px-3 py-1 font-medium">{post.category}</Link>
           )}
           {post.tags.map((t) => (
-            <Link key={t} href={`/blog?tag=${encodeURIComponent(t)}`} className="rounded-full border border-black/15 px-3 py-1 opacity-80 dark:border-white/20">#{t}</Link>
+            <Link key={t} href={`/blog?tag=${encodeURIComponent(t)}`} className="rounded-full border border-border px-3 py-1 opacity-80">#{t}</Link>
           ))}
         </div>
       )}
@@ -73,9 +73,9 @@ async function PostContent({ slug }: { slug: string }) {
       )}
       <div className="mt-6"><Toc headings={headings} /></div>
       <MarkdownBody source={post.body} />
-      <div className="mt-8 border-t border-black/10 pt-4 dark:border-white/15"><ShareLinks url={url} title={post.title} /></div>
+      <div className="mt-8 border-t border-border pt-4"><ShareLinks url={url} title={post.title} /></div>
       {(prev || next) && (
-        <nav aria-label="More posts" className="mt-8 grid gap-4 text-sm sm:grid-cols-2">
+        <nav aria-label="More posts" className="mt-8 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
           {prev ? <Link href={`/blog/${prev.slug}`} rel="prev" className={box}><span className="block text-xs opacity-60">← Previous</span>{prev.title}</Link> : <span />}
           {next ? <Link href={`/blog/${next.slug}`} rel="next" className={`${box} text-right`}><span className="block text-xs opacity-60">Next →</span>{next.title}</Link> : <span />}
         </nav>
@@ -83,7 +83,7 @@ async function PostContent({ slug }: { slug: string }) {
       {related.length > 0 && (
         <section className="mt-10" aria-labelledby="related">
           <h2 id="related" className="mb-4 text-xl font-semibold">Related posts</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <BlogCard key={r.id} post={r} />)}</div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <BlogCard key={r.id} post={r} />)}</div>
         </section>
       )}
     </article>

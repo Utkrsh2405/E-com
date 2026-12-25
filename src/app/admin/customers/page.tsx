@@ -7,6 +7,7 @@ import { filtersToQuery, filtersToRules, PAGE_SIZE, parseCustomerFilters } from 
 import { listCustomers, listSegments } from "@/lib/customers/queries";
 import { bulkCustomerAction } from "@/lib/customers/actions";
 import { Alert, Badge, Button, ButtonLink, EmptyState, Field, Input, PageHeader, Pagination, Select, Table, TableWrap, TBody, Td, Th, THead, Tr } from "@/components/ui";
+import { Icon } from "@/components/admin/icons";
 import { SelectAll } from "./_components/SelectAll";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
@@ -29,6 +30,7 @@ async function CustomersList({ searchParams }: { searchParams: SP }) {
   const returnQuery = filtersToQuery(f);
   const ok = typeof sp.ok === "string" ? sp.ok : "";
   const error = typeof sp.error === "string" ? sp.error : "";
+  const advanced = [f.tag, f.spentMin, f.spentMax, f.ordersMin, f.ordersMax, f.consent, f.country, f.state, f.last, f.sort !== "newest"].filter(Boolean).length;
   const filtered = !!(f.q || f.tag || f.spentMin || f.spentMax || f.ordersMin || f.ordersMax || f.consent || f.country || f.state || f.last);
 
   return (
@@ -48,17 +50,25 @@ async function CustomersList({ searchParams }: { searchParams: SP }) {
 
       {segments.length > 0 && (
         <nav aria-label="Saved segments" className="mb-4 flex flex-wrap gap-2">
-          <Link href="/admin/customers" className={`rounded-full border px-3 py-1 text-[13px] ${!f.segment ? "border-accent bg-accent text-white" : "border-border-strong text-text hover:bg-surface-muted"}`}>All customers</Link>
+          <Link href="/admin/customers" className={`rounded-full border px-3 py-1 text-[13px] ${!f.segment ? "border-accent bg-accent text-accent-foreground" : "border-border-strong text-text hover:bg-surface-muted"}`}>All customers</Link>
           {segments.map((s) => (
-            <Link key={s.id} href={`/admin/customers?segment=${s.id}`} className={`rounded-full border px-3 py-1 text-[13px] ${f.segment === s.id ? "border-accent bg-accent text-white" : "border-border-strong text-text hover:bg-surface-muted"}`}>{s.name}</Link>
+            <Link key={s.id} href={`/admin/customers?segment=${s.id}`} className={`rounded-full border px-3 py-1 text-[13px] ${f.segment === s.id ? "border-accent bg-accent text-accent-foreground" : "border-border-strong text-text hover:bg-surface-muted"}`}>{s.name}</Link>
           ))}
         </nav>
       )}
 
-      <form method="get" className="mb-4 rounded-xl border border-border bg-surface p-4">
+      <form method="get" className="mb-4 rounded-xl border border-border bg-surface p-3 shadow-card">
         {f.segment && <input type="hidden" name="segment" value={f.segment} />}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="Search" htmlFor="q"><Input id="q" name="q" defaultValue={f.q} placeholder="Name, email or phone" /></Field>
+        <div className="flex gap-2">
+          <Input type="search" name="q" aria-label="Search customers" defaultValue={f.q} placeholder="Search by name, email or phone" className="min-w-0 flex-1" />
+          <Button type="submit" variant="secondary">Search</Button>
+        </div>
+        <details open={advanced > 0} className="group mt-2">
+          <summary className="inline-flex h-8 list-none items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-muted hover:text-text">
+            <Icon name="chevronDown" className="h-3.5 w-3.5 -rotate-90 transition-transform group-open:rotate-0" />
+            Filters and sorting{advanced > 0 ? ` (${advanced} on)` : ""}
+          </summary>
+        <div className="grid grid-cols-1 gap-3 px-1 pb-1 pt-2 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Tag" htmlFor="tag"><Input id="tag" name="tag" defaultValue={f.tag} placeholder="vip" /></Field>
           <Field label={`Spent from (${currency})`} htmlFor="spentMin"><Input id="spentMin" name="spentMin" inputMode="decimal" defaultValue={f.spentMin} /></Field>
           <Field label={`Spent up to (${currency})`} htmlFor="spentMax"><Input id="spentMax" name="spentMax" inputMode="decimal" defaultValue={f.spentMax} /></Field>
@@ -82,11 +92,12 @@ async function CustomersList({ searchParams }: { searchParams: SP }) {
               <option value="newest">Newest</option><option value="spent">Total spent</option><option value="orders">Orders</option><option value="last_order">Last order</option><option value="name">Name</option>
             </Select>
           </Field>
-          <div className="flex items-end gap-2">
-            <Button type="submit" variant="primary">Apply</Button>
-            {(filtered || f.segment) && <ButtonLink href="/admin/customers" variant="ghost">Clear</ButtonLink>}
+          <div className="flex items-end">
+            <Button type="submit" variant="primary">Apply filters</Button>
           </div>
         </div>
+        </details>
+        {(filtered || f.segment) && <ButtonLink href="/admin/customers" variant="ghost" size="sm">Clear all</ButtonLink>}
         {filtered && (
           <p className="mt-3 text-[13px] text-muted">
             Want to reuse this filter? <Link className="text-accent hover:underline" href="/admin/customers/segments">Create a segment</Link> with the same rules.
@@ -145,7 +156,7 @@ async function CustomersList({ searchParams }: { searchParams: SP }) {
           </TableWrap>
         </form>
       )}
-      <Pagination prevHref={f.page > 1 ? href(f.page - 1) : null} nextHref={f.page < pages ? href(f.page + 1) : null} summary={`Page ${f.page} of ${pages} (${total} customers)`} />
+      <Pagination prevHref={f.page > 1 ? href(f.page - 1) : null} nextHref={f.page < pages ? href(f.page + 1) : null} summary={`Page ${f.page} of ${pages} (${total} ${total === 1 ? "customer" : "customers"})`} />
     </div>
   );
 }

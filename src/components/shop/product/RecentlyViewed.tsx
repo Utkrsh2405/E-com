@@ -1,5 +1,6 @@
 "use client";
 
+import { ImagePlaceholder } from "../ProductImage";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -48,7 +49,7 @@ export function RecentlyViewed({ currentId }: { currentId: string }) {
         {cards.map((p) => (
           <li key={p.id}>
             <Link href={`/products/${p.slug}`} className="group block">
-              {p.image ? <img src={p.image.url} alt={p.image.alt ?? ""} width={300} height={300} loading="lazy" decoding="async" className="aspect-square w-full rounded-md object-cover" /> : <div className="aspect-square rounded-md bg-surface-muted" />}
+              {p.image ? <img src={p.image.url} alt={p.image.alt ?? ""} width={300} height={300} loading="lazy" decoding="async" className="aspect-square w-full rounded-lg object-cover" /> : <ImagePlaceholder className="aspect-square rounded-lg" />}
               <p className="mt-1 line-clamp-2 text-sm group-hover:underline">{p.title}</p>
               <p className="text-sm text-muted">{p.available ? p.price : "Sold out"}</p>
             </Link>

@@ -18,7 +18,7 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
   return (
     <div className="space-y-6">
       <PageHeader title="Subscribers" description="People who signed up through your storefront popup." actions={<ButtonLink href="/admin/marketing/subscribers/export" variant="secondary">Export CSV</ButtonLink>} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Subscribed" value={String(all.filter((s) => !s.unsubscribed).length)} />
         <StatCard label="Unsubscribed" value={String(all.filter((s) => s.unsubscribed).length)} />
         <StatCard label="Total" value={String(all.length)} />

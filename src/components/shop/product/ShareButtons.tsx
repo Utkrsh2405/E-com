@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const btn = "inline-flex h-8 items-center rounded-md border border-border-strong px-2.5 text-xs font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ring";
+const btn = "inline-flex h-8 items-center rounded-full border border-border-strong px-3 transition-colors text-xs font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-ring";
 
 /** Copy link / WhatsApp / X. The URL is taken from the current location (https/http only) at click time. */
 export function ShareButtons({ title }: { title: string }) {

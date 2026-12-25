@@ -67,7 +67,7 @@ export function StepType({ v, set, err, mode, editing, codeLocked }: StepProps) 
       {mode === "single" && (
         <fieldset>
           <legend className="mb-2 text-[13px] font-medium">Method</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Choice name="method" value="CODE" active={v.method === "CODE"} onSelect={() => set({ method: "CODE" })} title="Discount code">Customers enter a code at checkout.</Choice>
             <Choice name="method" value="AUTOMATIC" active={v.method === "AUTOMATIC"} onSelect={() => set({ method: "AUTOMATIC" })} title="Automatic">Applied to qualifying carts without a code.</Choice>
           </div>
@@ -84,7 +84,7 @@ export function StepType({ v, set, err, mode, editing, codeLocked }: StepProps) 
       )}
       <fieldset>
         <legend className="mb-2 text-[13px] font-medium">Type</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {TYPES.map((t) => (
             <Choice key={t.v} name="type" value={t.v} active={v.type === t.v} onSelect={() => set({ type: t.v, ...(t.v === "FREE_SHIPPING" ? { scope: "ALL" as const } : {}) })} title={t.t}>{t.d}</Choice>
           ))}
@@ -111,7 +111,7 @@ export function StepValue({ v, set, err }: StepProps) {
   if (v.type === "BUY_X_GET_Y") {
     return (
       <div className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Customer buys (qty)" htmlFor="d-buy" error={err.buyQty}><Input id="d-buy" inputMode="numeric" value={v.buyQty} onChange={(e) => set({ buyQty: e.target.value })} /></Field>
           <Field label="Customer gets (qty)" htmlFor="d-get" error={err.getQty}><Input id="d-get" inputMode="numeric" value={v.getQty} onChange={(e) => set({ getQty: e.target.value })} /></Field>
           <Field label="Discount on those (%)" htmlFor="d-gp" error={err.getPercent} hint="100 = free"><Input id="d-gp" inputMode="decimal" value={v.getPercent} onChange={(e) => set({ getPercent: e.target.value })} /></Field>
@@ -165,7 +165,7 @@ export function StepScope({ v, set, err, products, collections, setProducts, set
   if (v.type === "FREE_SHIPPING") return <p className="text-sm text-muted">Free shipping applies to the whole order.</p>;
   return (
     <div className="space-y-4">
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <Choice name="scope" value="ALL" active={v.scope === "ALL"} onSelect={() => set({ scope: "ALL" })} title="All products" />
         <Choice name="scope" value="PRODUCTS" active={v.scope === "PRODUCTS"} onSelect={() => set({ scope: "PRODUCTS" })} title="Specific products" />
         <Choice name="scope" value="COLLECTIONS" active={v.scope === "COLLECTIONS"} onSelect={() => set({ scope: "COLLECTIONS" })} title="Specific collections" />
@@ -188,7 +188,7 @@ export function StepScope({ v, set, err, products, collections, setProducts, set
 
 export function StepRequirements({ v, set, err }: StepProps) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label="Minimum spend (₹)" htmlFor="d-min" error={err.minSubtotal} hint="Measured on the items the discount applies to.">
         <Input id="d-min" inputMode="decimal" value={v.minSubtotal} onChange={(e) => set({ minSubtotal: e.target.value })} />
       </Field>
@@ -212,7 +212,7 @@ export function StepEligibility({ v, set, err }: StepProps) {
 
 export function StepLimits({ v, set, err, mode }: StepProps) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label={mode === "batch" ? "Uses per code" : "Total usage limit"} htmlFor="d-ul" error={err.usageLimit} hint={mode === "batch" ? "1 makes every code single-use." : "Blank = unlimited."}>
         <Input id="d-ul" inputMode="numeric" value={v.usageLimit} onChange={(e) => set({ usageLimit: e.target.value })} />
       </Field>
@@ -235,7 +235,7 @@ const fromLocal = (s: string) => (s ? new Date(s).toISOString() : "");
 export function StepDates({ v, set, err }: StepProps) {
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Start" htmlFor="d-start" error={err.startsAt}><Input id="d-start" type="datetime-local" value={toLocal(v.startsAt)} onChange={(e) => set({ startsAt: fromLocal(e.target.value) })} /></Field>
         <Field label="End" htmlFor="d-end" error={err.endsAt}><Input id="d-end" type="datetime-local" value={toLocal(v.endsAt)} onChange={(e) => set({ endsAt: fromLocal(e.target.value) })} /></Field>
       </div>

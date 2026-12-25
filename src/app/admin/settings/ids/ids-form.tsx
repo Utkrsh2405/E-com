@@ -58,7 +58,7 @@ export function IdRulesForm({ initial, products, withoutPid }: { initial: IdRule
           {msg.text}
         </Alert>
       )}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader title="SKU rule" description="Used when a variant is created without a SKU." />
           <CardBody className="space-y-4">
@@ -109,7 +109,7 @@ export function IdRulesForm({ initial, products, withoutPid }: { initial: IdRule
       <Card>
         <CardHeader title="Live preview" description="Try your rule on a sample product." />
         <CardBody className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
             <Field label="Title" htmlFor="ex-title">
               <Input id="ex-title" value={ex.title} onChange={(e) => setEx({ ...ex, title: e.target.value })} />
             </Field>

@@ -80,7 +80,7 @@ export default function TagInput({
           }}
           onBlur={() => add(draft)}
           placeholder={value.length >= max ? `Max ${max}` : placeholder}
-          className="min-w-24 flex-1 bg-transparent py-0.5 text-sm text-text outline-none placeholder:text-muted/80"
+          className="min-w-24 flex-1 bg-transparent py-0.5 text-sm text-text outline-none"
         />
       </div>
       {suggestions.length > 0 && (

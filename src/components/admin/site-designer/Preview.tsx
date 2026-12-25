@@ -91,7 +91,7 @@ export function Preview({ doc, tab, viewport, selected, onSelect }: Props) {
       : "";
 
   return (
-    <div ref={outer} className="w-full">
+    <div ref={outer} data-store-theme="light" className="w-full">
       <style>{hl(hover, "hover") + hl(selected, "sel")}</style>
       <div
         style={{ height: height || undefined, width: Math.round(fw * scale) }}

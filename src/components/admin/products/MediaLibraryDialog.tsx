@@ -82,7 +82,7 @@ export function MediaLibraryDialog({ onClose, onSelect, exclude, max }: { onClos
                   >
                     <img src={i.url} alt={i.altText ?? ""} loading="lazy" className="h-full w-full object-cover" />
                     {used && <span className="absolute inset-x-0 bottom-0 bg-black/60 py-0.5 text-[10px] text-white">Already added</span>}
-                    {on && <span className="absolute right-1 top-1 rounded-full bg-accent px-1.5 text-[10px] text-white">{[...sel.keys()].indexOf(i.id) + 1}</span>}
+                    {on && <span className="absolute right-1 top-1 rounded-full bg-accent px-1.5 text-[10px] text-accent-foreground">{[...sel.keys()].indexOf(i.id) + 1}</span>}
                   </button>
                 </li>
               );

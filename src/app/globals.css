@@ -1,114 +1,122 @@
 @import "tailwindcss";
 
-:root {
+/*
+ * One palette for the whole product: pine (action), clay (offers), and green-tinted neutrals.
+ * Every page reads these tokens; components never hard-code colors. Contrast is checked in src/lib/design/palette.test.ts.
+ * An element with data-store-theme="light" is always light (used by the page editor and design previews).
+ */
+:root,
+[data-store-theme="light"] {
+  color-scheme: light;
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #14201c;
 
-  /* Design tokens (admin + shared UI primitives) */
-  --canvas: #f7f7f8;
+  --canvas: #f6f8f6;
   --surface: #ffffff;
-  --surface-muted: #f4f4f5;
-  --border: #e4e4e7;
-  --border-strong: #d1d1d6;
-  --text: #18181b;
-  --muted: #5b6270;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
+  --surface-muted: #eff3f0;
+  --border: #e0e6e2;
+  --border-strong: #c3cec8;
+  --text: #14201c;
+  --muted: #55645d;
+  --accent: #0f5c4d;
+  --accent-hover: #0b473b;
   --accent-foreground: #ffffff;
-  --accent-soft: #eef2ff;
-  --accent-soft-foreground: #3730a3;
-  --success: #15803d;
-  --success-soft: #ecfdf3;
-  --warning: #b45309;
-  --warning-soft: #fffbeb;
-  --danger: #b91c1c;
-  --danger-soft: #fef2f2;
-  --info: #1d4ed8;
-  --info-soft: #eff6ff;
-  --ring: #6366f1;
+  --accent-soft: #e2f0eb;
+  --accent-soft-foreground: #0b473b;
+  --offer: #b0441c;
+  --offer-foreground: #ffffff;
+  --success: #17713a;
+  --success-soft: #e6f5ea;
+  --warning: #8a4b08;
+  --warning-soft: #fdf3dc;
+  --danger: #b3261e;
+  --danger-foreground: #ffffff;
+  --danger-soft: #fdecea;
+  --info: #1d5a9e;
+  --info-soft: #e7f0fa;
+  --ring: #1b7f6b;
   --radius: 8px;
   --radius-lg: 12px;
+  --shadow-1: 0 1px 2px rgb(20 32 28 / 0.05);
+  --shadow-2: 0 2px 4px rgb(20 32 28 / 0.04), 0 10px 24px -8px rgb(20 32 28 / 0.12);
 }
 
-/* Explicit theme override (admin ThemeSwitch sets html[data-theme]). Admin tokens only:
-   --background/--foreground (storefront) are intentionally untouched by the override blocks. */
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-/* Storefront explicit override (StorefrontThemeToggle sets html[data-store-theme]). Independent of
-   the admin data-theme attribute above, so the two preferences can differ. */
-:root[data-store-theme="light"] {
-  color-scheme: light;
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Dark palette. Admin (data-theme) and storefront (data-store-theme) keep separate preferences, but only one of the
+ * two attributes is ever set: each area's switch clears the other one (see the two theme scripts).
+ */
+:root[data-theme="dark"],
 :root[data-store-theme="dark"] {
   color-scheme: dark;
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #0c1210;
+  --foreground: #ecf2ef;
+  --canvas: #0c1210;
+  --surface: #131b18;
+  --surface-muted: #1b2521;
+  --border: #26322d;
+  --border-strong: #3b4a43;
+  --text: #ecf2ef;
+  --muted: #9fafa7;
+  --accent: #5fcfb3;
+  --accent-hover: #85dfc8;
+  --accent-foreground: #04231b;
+  --accent-soft: #143a30;
+  --accent-soft-foreground: #a9ead8;
+  --offer: #f0956b;
+  --offer-foreground: #2b0f03;
+  --success: #6fd392;
+  --success-soft: #10301c;
+  --warning: #f0bd62;
+  --warning-soft: #33240a;
+  --danger: #f58b82;
+  --danger-foreground: #2d0705;
+  --danger-soft: #3a1512;
+  --info: #84b7f0;
+  --info-soft: #12283f;
+  --ring: #5fcfb3;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 28px -8px rgb(0 0 0 / 0.6);
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --canvas: #09090b;
-  --surface: #111113;
-  --surface-muted: #18181b;
-  --border: #27272a;
-  --border-strong: #3f3f46;
-  --text: #f4f4f5;
-  --muted: #a1a1aa;
-  --accent: #818cf8;
-  --accent-hover: #a5b4fc;
-  --accent-foreground: #0b0b1a;
-  --accent-soft: #1e1b4b;
-  --accent-soft-foreground: #c7d2fe;
-  --success: #4ade80;
-  --success-soft: #052e16;
-  --warning: #fbbf24;
-  --warning-soft: #2a1d05;
-  --danger: #f87171;
-  --danger-soft: #2b0b0b;
-  --info: #60a5fa;
-  --info-soft: #0b1b3a;
-  --ring: #818cf8;
-}
-
 @media (prefers-color-scheme: dark) {
-  /* Storefront vars follow the OS unless an explicit data-store-theme override is set. */
-  :root:not([data-store-theme="light"]):not([data-store-theme="dark"]) {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-  /* Admin tokens follow the OS unless an explicit data-theme override is set (independent of the above). */
-  :root:not([data-theme="light"]) {
-    --canvas: #09090b;
-    --surface: #111113;
-    --surface-muted: #18181b;
-    --border: #27272a;
-    --border-strong: #3f3f46;
-    --text: #f4f4f5;
-    --muted: #a1a1aa;
-    --accent: #818cf8;
-    --accent-hover: #a5b4fc;
-    --accent-foreground: #0b0b1a;
-    --accent-soft: #1e1b4b;
-    --accent-soft-foreground: #c7d2fe;
-    --success: #4ade80;
-    --success-soft: #052e16;
-    --warning: #fbbf24;
-    --warning-soft: #2a1d05;
-    --danger: #f87171;
-    --danger-soft: #2b0b0b;
-    --info: #60a5fa;
-    --info-soft: #0b1b3a;
-    --ring: #818cf8;
+  /* Same values as above, for visitors who have not picked a mode. */
+  :root:not([data-theme="light"]):not([data-store-theme="light"]) {
+    color-scheme: dark;
+    --background: #0c1210;
+    --foreground: #ecf2ef;
+    --canvas: #0c1210;
+    --surface: #131b18;
+    --surface-muted: #1b2521;
+    --border: #26322d;
+    --border-strong: #3b4a43;
+    --text: #ecf2ef;
+    --muted: #9fafa7;
+    --accent: #5fcfb3;
+    --accent-hover: #85dfc8;
+    --accent-foreground: #04231b;
+    --accent-soft: #143a30;
+    --accent-soft-foreground: #a9ead8;
+    --offer: #f0956b;
+    --offer-foreground: #2b0f03;
+    --success: #6fd392;
+    --success-soft: #10301c;
+    --warning: #f0bd62;
+    --warning-soft: #33240a;
+    --danger: #f58b82;
+    --danger-foreground: #2d0705;
+    --danger-soft: #3a1512;
+    --info: #84b7f0;
+    --info-soft: #12283f;
+    --ring: #5fcfb3;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 28px -8px rgb(0 0 0 / 0.6);
   }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -122,31 +130,83 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-foreground: var(--accent-soft-foreground);
+  --color-offer: var(--offer);
+  --color-offer-foreground: var(--offer-foreground);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
   --color-danger-soft: var(--danger-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-ring: var(--ring);
+  --shadow-card: var(--shadow-1);
+  --shadow-float: var(--shadow-2);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Merchant brand color as text: blended toward the surrounding text color, so it reads on light and dark sections. */
+@utility text-brand {
+  color: color-mix(in oklab, var(--theme-primary, #0f5c4d) 55%, currentColor);
 }
 
-/* Admin/app scope: system font stack, scoped so the storefront is untouched. */
+@layer base {
+  /* Hint text keeps the readable muted tone everywhere (browsers and opacity utilities make it too faint). */
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "cv11", "ss03";
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  progress {
+    accent-color: var(--accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--accent-soft-foreground);
+  }
+}
+
+/* App pages (admin, account, sign-in) sit on the tinted canvas so cards lift off it. */
 .app-scope {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background: var(--canvas);
   color: var(--text);
-  -webkit-font-smoothing: antialiased;
 }
-.app-scope :focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

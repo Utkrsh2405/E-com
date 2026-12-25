@@ -25,7 +25,7 @@ export default async function GiftCardsPage({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-6">
       <PageHeader title="Gift cards" description="Issue, track and manage store credit." actions={<ButtonLink href="/api/admin/discounts/export?kind=gift-cards" variant="secondary">Export CSV</ButtonLink>} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Outstanding balance" value={money(r.outstandingPaise)} />
         <StatCard label="Total issued" value={money(r.issuedPaise)} />
         <StatCard label="Active cards" value={String(r.cards)} />

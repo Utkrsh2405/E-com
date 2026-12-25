@@ -27,10 +27,10 @@ export function CartLink({ staticCount }: { staticCount?: number }) {
   }, [staticCount]);
 
   return (
-    <Link href="/cart" aria-label={count ? `Cart, ${count} items` : "Cart"} className="relative inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-black/5">
+    <Link href="/cart" aria-label={count ? `Cart, ${count} items` : "Cart"} className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-current/8">
       <BagIcon />
       {count > 0 ? (
-        <span className="absolute right-0.5 top-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-neutral-900 px-1 text-[10px] font-semibold leading-4 text-white">
+        <span className="absolute right-0.5 top-0.5 inline-flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-4 text-accent-foreground">
           {count > 99 ? "99+" : count}
         </span>
       ) : null}

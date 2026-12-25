@@ -26,7 +26,7 @@ export default function RedirectForm({
   return (
     <form action={action} className="space-y-4">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
-      <div className="grid gap-4 md:grid-cols-[1fr_1fr_200px]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_1fr_200px]">
         <Field label="From path" htmlFor="rd-from" error={fe.fromPath} required>
           <Input id="rd-from" {...bind("fromPath")} placeholder="/old-path" className="font-mono" required aria-invalid={fe.fromPath ? true : undefined} />
         </Field>

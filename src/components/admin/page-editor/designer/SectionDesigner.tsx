@@ -466,7 +466,7 @@ export function SectionDesigner({ canEditCode, onInsert, onClose }: Props) {
                 step={4}
                 value={p.gap ?? 8}
                 onChange={(e) => h.commit((t) => setGap(t, b.id, Number(e.target.value)))}
-                className="h-1 w-20 accent-[var(--color-accent,#6366f1)]"
+                className="h-1 w-20 accent-[var(--color-accent,#1b7f6b)]"
               />
               <span className="w-6 text-text">{p.gap ?? 8}</span>
             </span>

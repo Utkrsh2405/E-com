@@ -121,7 +121,7 @@ export function ListToolbar({ params, facets }: { params: ListParams; facets: Fa
         <Select aria-label="Sort" value={sortValue} onChange={(e) => { const [sort, dir] = e.target.value.split(":"); go({ sort: sort as ListParams["sort"], dir: dir as ListParams["dir"] }); }} className="h-10 w-40">
           {sortOptions.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </Select>
-        <Select aria-label="Page size" value={params.size} onChange={(e) => go({ size: Number(e.target.value) as ListParams["size"] })} className="h-10 w-24">
+        <Select aria-label="Page size" value={params.size} onChange={(e) => go({ size: Number(e.target.value) as ListParams["size"] })} className="h-10 w-32">
           {PAGE_SIZES.map((n) => <option key={n} value={n}>{n} / page</option>)}
         </Select>
       </div>

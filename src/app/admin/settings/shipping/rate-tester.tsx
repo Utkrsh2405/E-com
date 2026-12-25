@@ -11,7 +11,7 @@ export default function RateTester() {
     <Card>
       <CardHeader title="Rate tester" description="Runs the exact engine the storefront uses. Enter a destination and cart to see the options a customer would get." />
       <CardBody>
-        <form action={action} className="grid gap-4 sm:grid-cols-3">
+        <form action={action} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Country" htmlFor="t-country">
             <Select id="t-country" name="country" defaultValue="IN">
               {COUNTRIES.map((c) => (

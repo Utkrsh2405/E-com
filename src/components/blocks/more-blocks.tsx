@@ -13,7 +13,7 @@ import { blockSchema, imageSchema, linkSchema, text } from "./shared";
 
 /* ---------- shared helpers (also used by advanced-blocks.tsx) ---------- */
 
-export const PRIMARY = "bg-[var(--theme-primary,#4f46e5)] text-white";
+export const PRIMARY = "bg-[var(--theme-primary,#0f5c4d)] text-white";
 export const BTN = `inline-block rounded-lg ${PRIMARY} px-5 py-2.5 text-sm font-semibold no-underline focus-visible:outline-2 focus-visible:outline-offset-2`;
 export const CARD = "rounded-xl p-5 ring-1 ring-current/15";
 const MAXI = 12;
@@ -101,7 +101,7 @@ export const StatsCounters: BlockDef<StatsProps> = {
                 {s.label}
                 {s.note && <span className="block text-xs font-normal opacity-60">{s.note}</span>}
               </dt>
-              <dd className="m-0 text-4xl font-bold tracking-tight text-[var(--theme-primary,#4f46e5)] sm:text-5xl">{s.value}</dd>
+              <dd className="m-0 text-4xl font-bold tracking-tight text-brand sm:text-5xl">{s.value}</dd>
             </div>
           ))}
         </dl>
@@ -171,11 +171,11 @@ export const PricingTable: BlockDef<PricingProps> = {
     return (
       <div className={box(ctx, "max-w-6xl")}>
         <Head {...p} />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
           {plans.map((pl, i) => {
             const href = safeHref(pl.cta.href);
             return (
-              <div key={i} className={`relative flex flex-col rounded-2xl p-6 ${pl.highlight ? "ring-2 ring-[var(--theme-primary,#4f46e5)] shadow-lg" : "ring-1 ring-current/15"}`}>
+              <div key={i} className={`relative flex flex-col rounded-2xl p-6 ${pl.highlight ? "ring-2 ring-[var(--theme-primary,#0f5c4d)] shadow-lg" : "ring-1 ring-current/15"}`}>
                 {pl.badge && <span className={`absolute -top-3 left-6 rounded-full ${PRIMARY} px-3 py-0.5 text-xs font-semibold`}>{pl.badge}</span>}
                 <h3 className="text-lg font-semibold">{pl.name}</h3>
                 {pl.description && <p className="mt-1 text-sm opacity-70">{pl.description}</p>}
@@ -186,7 +186,7 @@ export const PricingTable: BlockDef<PricingProps> = {
                 <ul className="mt-5 flex-1 space-y-2 text-sm">
                   {lines(pl.features, 15).map((f, k) => (
                     <li key={k} className="flex gap-2">
-                      <FeatureIconSvg name="check" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--theme-primary,#4f46e5)]" />
+                      <FeatureIconSvg name="check" className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -327,7 +327,7 @@ export const TeamMembers: BlockDef<TeamProps> = {
                   </div>
                 )}
                 <h3 className="mt-4 font-semibold">{href ? <Link href={href} className="hover:underline">{m.name}</Link> : m.name}</h3>
-                {m.role && <p className="text-sm text-[var(--theme-primary,#4f46e5)]">{m.role}</p>}
+                {m.role && <p className="text-sm text-brand">{m.role}</p>}
                 {m.bio && <p className="mx-auto mt-2 max-w-xs text-sm opacity-75">{m.bio}</p>}
               </div>
             );
@@ -483,7 +483,7 @@ export const ComparisonTable: BlockDef<ComparisonProps> = {
                   <span className="sr-only">Feature</span>
                 </th>
                 {cols.map((c, i) => (
-                  <th key={i} scope="col" className={`p-3 text-center font-semibold ${c.highlight ? "bg-current/5 text-[var(--theme-primary,#4f46e5)]" : ""}`}>
+                  <th key={i} scope="col" className={`p-3 text-center font-semibold ${c.highlight ? "bg-current/5 text-brand" : ""}`}>
                     {c.name}
                   </th>
                 ))}
@@ -500,7 +500,7 @@ export const ComparisonTable: BlockDef<ComparisonProps> = {
                       <td key={ci} className={`p-3 text-center ${c.highlight ? "bg-current/5" : ""}`}>
                         {k === "yes" ? (
                           <>
-                            <FeatureIconSvg name="check" className="mx-auto h-5 w-5 text-[var(--theme-primary,#4f46e5)]" />
+                            <FeatureIconSvg name="check" className="mx-auto h-5 w-5 text-brand" />
                             <span className="sr-only">Yes</span>
                           </>
                         ) : k === "no" ? (
@@ -571,7 +571,7 @@ export const NewsletterSignup: BlockDef<NewsletterProps> = {
           {p.text && <p className="mt-2 opacity-75">{p.text}</p>}
           <NewsletterForm action={action} className="mx-auto mt-5 flex max-w-md flex-col gap-2 sm:flex-row">
             <label className="sr-only" htmlFor={`${ctx.id}-email`}>Email address</label>
-            <input id={`${ctx.id}-email`} type="email" name={p.fieldName} required placeholder={p.placeholder} autoComplete="email" className="min-w-0 flex-1 rounded-lg border border-current/25 bg-transparent px-4 py-2.5 text-sm placeholder:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1" />
+            <input id={`${ctx.id}-email`} type="email" name={p.fieldName} required placeholder={p.placeholder} autoComplete="email" className="min-w-0 flex-1 rounded-lg border border-current/25 bg-transparent px-4 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-1" />
             <button type={action ? "submit" : "button"} className={`${BTN} cursor-pointer`}>{p.buttonLabel}</button>
           </NewsletterForm>
           {p.consent && <p className="mt-3 text-xs opacity-60">{p.consent}</p>}
@@ -685,7 +685,7 @@ export const ProductSpotlight: BlockDef<SpotlightProps> = {
     const hasImg = !!safeHref(p.image.url);
     return (
       <div className={box(ctx, "max-w-6xl")}>
-        <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+        <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12">
           <div className={p.side === "right" ? "md:order-2" : ""}>
             {hasImg ? (
               <Pic img={p.image} className="aspect-square w-full rounded-2xl object-cover" />
@@ -710,7 +710,7 @@ export const ProductSpotlight: BlockDef<SpotlightProps> = {
               <ul className="mt-4 space-y-1.5 text-sm">
                 {lines(p.bullets, 8).map((b, i) => (
                   <li key={i} className="flex gap-2">
-                    <FeatureIconSvg name="check" className="mt-0.5 h-4 w-4 shrink-0 text-[var(--theme-primary,#4f46e5)]" />
+                    <FeatureIconSvg name="check" className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                     {b}
                   </li>
                 ))}
@@ -900,7 +900,7 @@ export const VideoTextSplit: BlockDef<VideoTextProps> = {
     const href = safeHref(p.link.href);
     return (
       <div className={box(ctx, "max-w-6xl")}>
-        <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+        <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12">
           <div className={p.side === "right" ? "md:order-2" : ""}>
             <div className="aspect-video w-full overflow-hidden rounded-xl bg-current/10 ring-1 ring-current/10">
               {v?.kind === "mp4" ? (
@@ -975,7 +975,7 @@ export const TrustBadges: BlockDef<TrustProps> = {
         <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-x-8 gap-y-3 p-0 text-sm font-medium">
           {items.map((b, i) => (
             <li key={i} className="flex items-center gap-2">
-              <FeatureIconSvg name={b.icon} className="h-5 w-5 text-[var(--theme-primary,#4f46e5)]" />
+              <FeatureIconSvg name={b.icon} className="h-5 w-5 text-brand" />
               {b.label}
             </li>
           ))}
@@ -1032,7 +1032,7 @@ export const BenefitsStrip: BlockDef<BenefitsProps> = {
         <ul className={`m-0 grid list-none gap-5 p-0 ${p.layout === "row" ? "sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]" : "max-w-xl"}`}>
           {items.map((b, i) => (
             <li key={i} className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-current/10 text-[var(--theme-primary,#4f46e5)]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-current/10 text-brand">
                 <FeatureIconSvg name={b.icon} className="h-5 w-5" />
               </span>
               <span>

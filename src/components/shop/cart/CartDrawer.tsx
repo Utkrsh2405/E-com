@@ -52,7 +52,7 @@ export function CartButton({ className = "" }: { className?: string }) {
         <path d="M6 7h12l-1 13H7L6 7Z" />
         <path d="M9 7a3 3 0 0 1 6 0" />
       </svg>
-      {count > 0 && <span className="absolute -right-2 -top-2 grid min-w-5 place-items-center rounded-full bg-black px-1 text-[11px] leading-5 text-white">{count}</span>}
+      {count > 0 && <span className="absolute -right-2 -top-2 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] leading-5 text-accent-foreground">{count}</span>}
     </button>
   );
 }
@@ -80,9 +80,9 @@ function DrawerBody({ initial, onClose }: { initial: Quote; onClose: () => void 
         )}
       </div>
       {q.lines.length > 0 && (
-        <div className="space-y-3 border-t border-neutral-200 p-4">
+        <div className="space-y-3 border-t border-border p-4">
           <DiscountBox quote={q} c={c} />
-          {c.message && <p role={c.message.tone === "error" ? "alert" : "status"} className={`text-sm ${c.message.tone === "error" ? "text-red-600" : "text-green-700"}`}>{c.message.text}</p>}
+          {c.message && <p role={c.message.tone === "error" ? "alert" : "status"} className={`text-sm ${c.message.tone === "error" ? "text-danger" : "text-success"}`}>{c.message.text}</p>}
           <Totals quote={q} />
           <CheckoutLink quote={q} busy={c.busy} onNavigate={onClose} />
           <Link href="/cart" onClick={onClose} className="block text-center text-sm underline">
@@ -164,15 +164,15 @@ export function CartDrawer() {
         aria-modal="true"
         aria-label="Shopping cart"
         tabIndex={-1}
-        className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-xl outline-none"
+        className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-surface text-text shadow-float outline-none"
       >
-        <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <h2 className="font-semibold">Your cart</h2>
-          <button type="button" onClick={close} aria-label="Close" className="grid size-9 place-items-center rounded-md hover:bg-neutral-100">
+          <button type="button" onClick={close} aria-label="Close" className="grid size-9 place-items-center rounded-lg hover:bg-surface-muted">
             &times;
           </button>
         </div>
-        {quote ? <DrawerBody key={gen} initial={quote} onClose={close} /> : <p className="p-6 text-neutral-600">Loading...</p>}
+        {quote ? <DrawerBody key={gen} initial={quote} onClose={close} /> : <p className="p-6 text-muted">Loading...</p>}
       </div>
     </div>
   );

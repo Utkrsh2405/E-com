@@ -25,7 +25,7 @@ export default async function AbandonedPage({ searchParams }: { searchParams: Pr
         description="Recover lost sales with automatic, consent-aware reminder emails."
         actions={<ButtonLink href={exportHref} variant="secondary">Export CSV</ButtonLink>}
       />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Abandoned value (open)" value={kpi.abandonedValue} />
         <StatCard label="Open checkouts" value={String(kpi.openCount)} />
         <StatCard label="Recovery rate (30d)" value={`${kpi.recoveryRatePct}%`} delta={`${kpi.recoveredCount} of ${kpi.created}`} />

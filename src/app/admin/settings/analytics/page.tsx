@@ -75,7 +75,7 @@ export default async function AnalyticsSettingsPage() {
         />
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         {ga4 && (
           <Section
             p={ga4}

@@ -54,7 +54,7 @@ export function KeyManager({ keys }: { keys: Row[] }) {
           <Field label="Name" htmlFor="k-name" hint="For example: Warehouse sync"><Input id="k-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></Field>
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-text">Scopes</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {API_SCOPES.map((s) => (
                 <label key={s} className="flex cursor-pointer items-start gap-2 rounded-lg border border-border p-3 text-sm hover:bg-surface-muted">
                   <input type="checkbox" className="mt-0.5" checked={scopes.includes(s)} onChange={(e) => setScopes((cur) => (e.target.checked ? [...cur, s] : cur.filter((x) => x !== s)))} />

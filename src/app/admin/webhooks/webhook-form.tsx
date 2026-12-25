@@ -39,7 +39,7 @@ export function WebhookForm({
           </Field>
           <fieldset>
             <legend className="mb-2 text-[13px] font-medium text-text">Events</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {allEvents.map((ev) => (
                 <div key={ev} className="rounded-lg border border-border px-3 py-2 hover:bg-surface-muted">
                   <Checkbox

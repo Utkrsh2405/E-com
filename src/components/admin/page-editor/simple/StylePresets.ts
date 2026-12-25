@@ -78,7 +78,7 @@ export function bgHexOf(style: Obj, colors: Record<string, string>): string | nu
   if (p === "light") return colors.background ?? "#ffffff";
   if (p === "soft") return "#f5f5f5";
   if (p === "dark") return "#171717";
-  if (p === "brand") return bg === "accent" ? "#4f46e5" : (colors.primary ?? null);
+  if (p === "brand") return bg === "accent" ? "#0f5c4d" : (colors.primary ?? null);
   if (p === "custom") {
     if (typeof bg === "string" && HEX_RE.test(bg)) return bg;
     if (isObj(bg) && bg.type === "color" && typeof bg.color === "string") return HEX_RE.test(bg.color) ? bg.color : (colors[bg.color] ?? null);

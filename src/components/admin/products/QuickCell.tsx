@@ -52,7 +52,8 @@ export function QuickCell({ variantId, kind, value, onSaved, disabled }: {
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => (invalid ? setDraft(null) : void commit())}
         onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") setDraft(null); }}
-        className={`h-8 w-24 rounded-md border bg-transparent px-2 text-right text-sm tabular-nums transition-colors hover:border-border-strong focus:border-ring focus:outline-2 focus:outline-ring ${invalid || err ? "border-danger" : "border-transparent"} ${busy ? "opacity-60" : ""}`}
+        style={{ width: `calc(${Math.max(3, (draft ?? shown).length)}ch + ${kind === "price" ? 0.4 : 0.9}rem)` }}
+        className={`h-8 rounded-md border bg-transparent px-1.5 text-right text-sm tabular-nums transition-colors hover:border-border-strong focus:border-ring focus:outline-2 focus:outline-ring ${invalid || err ? "border-danger" : "border-transparent"} ${busy ? "opacity-60" : ""}`}
       />
       {err && <p role="alert" className="max-w-32 text-[11px] text-danger">{err}</p>}
     </div>

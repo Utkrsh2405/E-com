@@ -22,24 +22,24 @@ export function CatalogCard({ product: p, pricing, priority = false }: { product
 
   return (
     <article className="group relative">
-      <Link href={`/products/${p.slug}`} className="block focus-visible:outline-2 focus-visible:outline-ring">
-        <div className="relative overflow-hidden rounded-lg bg-surface-muted">
+      <Link href={`/products/${p.slug}`} className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
+        <div className="relative overflow-hidden rounded-xl bg-surface-muted">
           <ProductImage image={p.image} priority={priority} sizes="(min-width: 1024px) 25vw, 50vw" className="aspect-square w-full transition duration-300 group-hover:scale-[1.03]" />
           {p.hoverImage && (
             <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 max-md:hidden">
               <ProductImage image={p.hoverImage} className="h-full w-full" />
             </div>
           )}
-          <div className="pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1">
-            {!available && <span className="rounded bg-text px-2 py-0.5 text-xs font-medium text-surface">Sold out</span>}
-            {available && pct > 0 && <span className="rounded bg-danger px-2 py-0.5 text-xs font-medium text-white">Save {pct}%</span>}
-            {low && <span className="rounded bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">Only {totalStock} left</span>}
-            {backorder && <span className="rounded bg-info-soft px-2 py-0.5 text-xs font-medium text-info">Backorder</span>}
+          <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">
+            {!available && <span className="rounded-full bg-text px-2.5 py-1 text-xs font-medium text-surface">Sold out</span>}
+            {available && pct > 0 && <span className="rounded-full bg-offer px-2.5 py-1 text-xs font-medium text-offer-foreground">Save {pct}%</span>}
+            {low && <span className="rounded-full bg-warning-soft px-2.5 py-1 text-xs font-medium text-warning">Only {totalStock} left</span>}
+            {backorder && <span className="rounded-full bg-info-soft px-2.5 py-1 text-xs font-medium text-info">Backorder</span>}
           </div>
         </div>
-        <div className="mt-2 space-y-0.5">
-          {p.vendor && <p className="text-xs uppercase tracking-wide text-muted">{p.vendor}</p>}
-          <h3 className="text-sm font-medium leading-snug group-hover:underline">{p.title}</h3>
+        <div className="mt-3 space-y-1">
+          {p.vendor && <p className="text-[13px] text-muted">{p.vendor}</p>}
+          <h3 className="text-[15px] font-medium leading-snug underline-offset-4 group-hover:underline">{p.title}</h3>
           {p.rating && <Stars value={p.rating.avg} count={p.rating.count} size={12} />}
           {cheapest ? (
             <Price price={{ pricePaise: cheapest.price, comparePaise: cheapest.compare, currency: pricing.currency }} prefix={varied ? "From" : undefined} size="sm" taxIncluded={pricing.taxIncluded ? true : undefined} />
@@ -48,7 +48,7 @@ export function CatalogCard({ product: p, pricing, priority = false }: { product
           )}
         </div>
       </Link>
-      <div className="absolute right-2 top-2">
+      <div className="absolute right-3 top-3">
         <WishlistButton productId={p.id} signedIn={pricing.signedIn} initial={pricing.wishlistIds.has(p.id)} />
       </div>
     </article>

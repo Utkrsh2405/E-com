@@ -35,7 +35,7 @@ export default async function BatchPage({ params, searchParams }: { params: Prom
         }
       />
       {sp.created && <Alert tone="success" className="mb-4">Generated {sp.created.slice(0, 6)} unique codes.</Alert>}
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Codes" value={String(b.total)} />
         <StatCard label="Active" value={String(b.active)} />
         <StatCard label="Used at least once" value={String(b.used)} />

@@ -169,7 +169,7 @@ export function MediaManager({ media, onChange, canUpload = true }: { media: Med
                 >
                   <div className="relative aspect-square overflow-hidden rounded-md bg-surface-muted">
                     <img src={m.url} alt={m.alt} loading="lazy" className="h-full w-full object-cover" draggable={false} />
-                    {i === 0 && <span className="absolute left-1.5 top-1.5 rounded bg-accent px-1.5 py-0.5 text-[10px] font-medium text-white">Primary</span>}
+                    {i === 0 && <span className="absolute left-1.5 top-1.5 rounded bg-accent px-1.5 py-0.5 text-[10px] font-medium text-accent-foreground">Primary</span>}
                     <input type="checkbox" aria-label={`Select image ${i + 1}`} checked={picked.has(m.mediaId)} onChange={() => togglePick(m.mediaId)} className="absolute right-1.5 top-1.5 h-4 w-4 accent-[var(--accent)]" />
                     <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/50 px-1 py-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
                       <button type="button" aria-label="Move earlier" disabled={i === 0} onClick={() => move(i, i - 1)} className="px-1.5 text-white disabled:opacity-30">&larr;</button>

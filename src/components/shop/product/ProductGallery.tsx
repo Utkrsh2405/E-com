@@ -1,6 +1,7 @@
 "use client";
 
 import { responsive } from "@/lib/media/responsive";
+import { ImagePlaceholder } from "@/components/shop/ProductImage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useProductState } from "./ProductState";
 
@@ -43,7 +44,7 @@ export function ProductGallery({ layout = "thumbs", className = "" }: { layout?:
     };
   }, [lightbox, go]);
 
-  if (images.length === 0) return <div className={`aspect-square w-full rounded-lg bg-surface-muted ${className}`} role="img" aria-label="No image available" />;
+  if (images.length === 0) return <ImagePlaceholder className={`aspect-square w-full rounded-2xl ${className}`} label="No image available" />;
   const cur = images[Math.min(index, images.length - 1)];
 
   const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -64,7 +65,7 @@ export function ProductGallery({ layout = "thumbs", className = "" }: { layout?:
   return (
     <div className={className}>
       <div
-        className="group relative aspect-square cursor-zoom-in touch-pan-y overflow-hidden rounded-lg bg-surface-muted"
+        className="group relative aspect-square cursor-zoom-in touch-pan-y overflow-hidden rounded-2xl bg-surface-muted"
         onMouseMove={onMove}
         onMouseLeave={() => setZoom(null)}
         onClick={() => setLightbox(true)}
@@ -101,7 +102,7 @@ export function ProductGallery({ layout = "thumbs", className = "" }: { layout?:
         <ul className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Product images">
           {images.map((im, i) => (
             <li key={im.id} className="shrink-0">
-              <button type="button" onClick={() => setIndex(i)} aria-label={`Show image ${i + 1}`} aria-current={i === index} className={`block overflow-hidden rounded-md border-2 ${i === index ? "border-text" : "border-transparent hover:border-border-strong"}`}>
+              <button type="button" onClick={() => setIndex(i)} aria-label={`Show image ${i + 1}`} aria-current={i === index} className={`block overflow-hidden rounded-lg border-2 ${i === index ? "border-accent" : "border-transparent hover:border-border-strong"}`}>
                 <img {...responsive(im.url, "72px")} alt="" width={72} height={72} loading="lazy" decoding="async" className="h-16 w-16 object-cover sm:h-[72px] sm:w-[72px]" />
               </button>
             </li>

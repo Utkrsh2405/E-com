@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/components/ui";
+import { Icon } from "./icons";
 import { NAV_GROUPS } from "./nav";
 import { RECENT_KEY, isAdminHref, parseRecent, pushRecent, rank, type RecentItem } from "./CommandPaletteLogic";
 
@@ -145,7 +146,7 @@ export function CommandPalette() {
           placeholder="Search or jump to..."
           autoComplete="off"
           spellCheck={false}
-          className="w-full border-b border-border bg-transparent px-4 py-3.5 text-[15px] text-text outline-none placeholder:text-muted"
+          className="w-full border-b border-border bg-transparent px-4 py-3.5 text-[15px] text-text outline-none"
         />
         <ul id="palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
           {entries.length === 0 && <li className="px-3 py-8 text-center text-sm text-muted">No results for &quot;{q}&quot;</li>}
@@ -181,8 +182,10 @@ export function CommandPalette() {
 /** Small trigger button for the top bar (optional). */
 export function CommandPaletteButton({ className }: { className?: string }) {
   return (
-    <button type="button" onClick={() => window.dispatchEvent(new Event("admin:open-palette"))} aria-label="Open command palette" className={cn("hidden h-9 items-center gap-2 rounded-lg border border-border bg-surface-muted px-3 text-[13px] text-muted hover:text-text sm:flex", className)}>
-      Search <kbd className="rounded border border-border bg-surface px-1.5 text-[11px]">Ctrl K</kbd>
+    <button type="button" onClick={() => window.dispatchEvent(new Event("admin:open-palette"))} aria-label="Search the admin" className={cn("flex h-9 min-w-0 items-center gap-2.5 rounded-lg border border-border bg-surface-muted px-3 text-left text-[13px] text-muted transition-colors hover:border-border-strong hover:text-text", className)}>
+      <Icon name="search" className="h-4 w-4 shrink-0" />
+      <span className="flex-1 truncate">Search pages and actions</span>
+      <kbd className="hidden shrink-0 rounded border border-border bg-surface px-1.5 font-sans text-[11px] sm:block">Ctrl K</kbd>
     </button>
   );
 }

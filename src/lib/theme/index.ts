@@ -18,14 +18,16 @@ export function themeAttr(pref: ThemePref): "light" | "dark" | null {
 /** Storefront-specific storage key + attribute (kept separate from the admin ones on purpose). */
 export const STORE_THEME_KEY = "store-theme";
 export const STORE_THEME_ATTR = "data-store-theme";
+/** Admin attribute. Only one of the two is ever on <html>, so the palettes cannot mix. */
+export const ADMIN_THEME_ATTR = "data-theme";
 
 /**
  * Builds the tiny inline no-flash bootstrap script: reads `key` from localStorage before paint
- * and sets/removes `attr` on <html> accordingly. Returned as a string so it can be embedded via
+ * and sets or removes `attr` on <html>, clearing `other` (the opposite area). Returned as a string so it can be embedded via
  * dangerouslySetInnerHTML from a server component; it contains no user-controlled data.
  */
-export function noFlashThemeScript(key: string, attr: string): string {
+export function noFlashThemeScript(key: string, attr: string, other: string): string {
   const k = JSON.stringify(key);
   const a = JSON.stringify(attr);
-  return `try{var t=localStorage.getItem(${k});var e=document.documentElement;if(t==="light"||t==="dark"){e.setAttribute(${a},t)}else{e.removeAttribute(${a})}}catch(_){}`;
+  return `try{var t=localStorage.getItem(${k});var e=document.documentElement;e.removeAttribute(${JSON.stringify(other)});if(t==="light"||t==="dark"){e.setAttribute(${a},t)}else{e.removeAttribute(${a})}}catch(_){}`;
 }

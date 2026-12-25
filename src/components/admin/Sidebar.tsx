@@ -17,7 +17,7 @@ function activeHref(pathname: string, groups: NavGroup[]): string | null {
 }
 
 const SB_KEY = "admin-sidebar-collapsed";
-// Groups the user has opened. Everything else stays folded so the menu fits on one screen.
+// Groups that are open. Everything else stays folded so the menu fits on one screen.
 const GROUPS_KEY = "admin-sidebar-open";
 const DEFAULT_OPEN = '["Overview"]';
 
@@ -107,7 +107,8 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
   useEffect(() => {
     if (!currentGroup) return;
     const opened = parseGroups(readGroups());
-    if (!opened.includes(currentGroup)) writeGroups([...opened, currentGroup]);
+    // Moving to another section folds the ones left open, so the menu stays short.
+    if (!opened.includes(currentGroup)) writeGroups([currentGroup]);
   }, [currentGroup]);
   const toggleGroup = (label: string) => {
     const opened = parseGroups(readGroups());
@@ -204,7 +205,20 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
           </button>
         </div>
 
-        <nav aria-label="Admin navigation" className="flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-3 py-4">
+        <nav aria-label="Admin navigation" className="flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden px-3 py-3">
+          <Link
+            href="/admin"
+            onClick={onClose}
+            title="Home"
+            aria-current={pathname === "/admin" ? "page" : undefined}
+            className={cn(
+              "flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
+              pathname === "/admin" ? "bg-accent-soft text-accent-soft-foreground" : "text-text hover:bg-surface-muted",
+            )}
+          >
+            <Icon name="home" className={cn("h-[18px] w-[18px] shrink-0", pathname === "/admin" ? "text-accent" : "text-muted")} />
+            <span className="sb-label">Home</span>
+          </Link>
           {groups.map((g, gi) => {
             const isOpen = openGroups.includes(g.label);
             const listId = `sb-group-${gi}`;
@@ -215,13 +229,14 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
                 onClick={() => toggleGroup(g.label)}
                 aria-expanded={isOpen}
                 aria-controls={listId}
-                className="sb-group-btn mb-1 flex h-7 w-full items-center justify-between rounded-md px-3 text-[11px] font-semibold uppercase tracking-wider text-muted hover:text-text"
+                className="sb-group-btn mb-0.5 flex h-9 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-text transition-colors hover:bg-surface-muted"
               >
-                <span>{g.label}</span>
-                <Icon name="chevronDown" className={cn("h-3.5 w-3.5 transition-transform", !isOpen && "-rotate-90")} />
+                <Icon name={g.icon} className={cn("h-[18px] w-[18px] shrink-0", g.label === currentGroup ? "text-accent" : "text-muted")} />
+                <span className="flex-1 truncate text-left">{g.label}</span>
+                <Icon name="chevronDown" className={cn("h-3.5 w-3.5 text-muted transition-transform", !isOpen && "-rotate-90")} />
               </button>
               <div className="sb-divider mx-2 my-1 hidden border-t border-border" aria-hidden="true" />
-              <ul id={listId} hidden={!isOpen} className="sb-items space-y-0.5">
+              <ul id={listId} hidden={!isOpen} className="sb-items mb-2 ml-[21px] space-y-0.5 border-l border-border pl-3">
                 {g.items.map((i) => {
                   const active = i.href === current;
                   return (
@@ -232,14 +247,13 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
                         aria-current={active ? "page" : undefined}
                         title={i.label}
                         className={cn(
-                          "group relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
+                          "group relative flex h-8 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors",
                           active
                             ? "bg-accent-soft text-accent-soft-foreground"
                             : "text-muted hover:bg-surface-muted hover:text-text",
                         )}
                       >
-                        {active && <span className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r bg-accent" aria-hidden="true" />}
-                        <Icon name={i.icon} className={cn("h-[18px] w-[18px] shrink-0", active ? "text-accent" : "text-muted group-hover:text-text")} />
+                        <Icon name={i.icon} className={cn("sb-icon h-[18px] w-[18px] shrink-0", active ? "text-accent" : "text-muted group-hover:text-text")} />
                         <span className="sb-label truncate">{i.label}</span>
                       </Link>
                     </li>

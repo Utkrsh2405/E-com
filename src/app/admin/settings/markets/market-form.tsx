@@ -63,13 +63,13 @@ export function MarketForm({ initial, taken, baseCurrency, samples }: { initial:
   const needsRate = !primary && currency !== baseCurrency && (fx === null || !Number.isFinite(fx) || fx <= 0);
 
   return (
-    <form action={action} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+    <form action={action} className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="countries" value={f.countries.join(",")} />
       <div className="space-y-4">
         <Card>
           <CardHeader title="Market" description="A market groups countries that share a currency and pricing rules." />
-          <CardBody className="grid gap-4 sm:grid-cols-2">
+          <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Name" htmlFor="name" required error={fe.name}>
               <Input
                 id="name"
@@ -95,7 +95,7 @@ export function MarketForm({ initial, taken, baseCurrency, samples }: { initial:
 
         <Card>
           <CardHeader title="Currency and pricing" description={primary ? "This is the primary market: catalog prices are used as-is." : `Prices convert from the base currency (${baseCurrency}) unless a variant has an explicit price for this market.`} />
-          <CardBody className="grid gap-4 sm:grid-cols-2">
+          <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Currency" htmlFor="currency" required error={fe.currency} hint={primary && !isNew ? `Changing the base currency does not convert existing catalog prices.` : undefined}>
               <Select id="currency" name="currency" value={f.currency} onChange={(e) => set("currency", e.target.value)} aria-invalid={Boolean(fe.currency)}>
                 <option value="">Select...</option>

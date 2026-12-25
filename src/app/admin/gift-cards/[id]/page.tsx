@@ -31,12 +31,12 @@ export default async function GiftCardPage({ params, searchParams }: { params: P
         }
       />
       {notice && <Alert tone="info">{notice.slice(0, 120)}</Alert>}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Balance" value={money(c.balancePaise)} />
         <StatCard label="Initial value" value={money(c.initialPaise)} />
         <StatCard label="Expires" value={c.expiresAt ? c.expiresAt.toISOString().slice(0, 10) : "Never"} />
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Card>
             <CardHeader title="Ledger" />

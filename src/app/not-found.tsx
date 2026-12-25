@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Page not found", robots: { index: fa
 export default function NotFound() {
   return (
     <>
-      <Suspense fallback={<div className="h-14 border-b border-neutral-200" />}>
+      <Suspense fallback={<div className="h-14 border-b border-border" />}>
         <SiteHeader />
       </Suspense>
       <NotFoundContent />

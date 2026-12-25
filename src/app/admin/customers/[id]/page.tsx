@@ -55,20 +55,20 @@ async function CustomerDetail({ params, searchParams }: Props) {
       />
       {(ok || error) && <div className="mb-4">{ok ? <Alert tone="success">{ok}</Alert> : <Alert tone="danger">{error}</Alert>}</div>}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Orders" value={String(c.orders.length)} />
         <StatCard label="Lifetime value" value={ltv.length ? ltv.map((r) => formatMoney(r._sum.totalPaise ?? 0, r.currency)).join(" + ") : "-"} />
         <StatCard label="Average order value" value={paidCount && ltv.length === 1 ? formatMoney(Math.round((ltv[0]._sum.totalPaise ?? 0) / paidCount), ltv[0].currency) : "-"} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-6">
           <Card>
             <CardHeader title="Contact and consent" />
             <CardBody>
               <form action={updateCustomer} className="space-y-4">
                 <input type="hidden" name="id" value={c.id} />
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Field label="Name" htmlFor="name"><Input id="name" name="name" defaultValue={c.name ?? ""} maxLength={120} disabled={!canWrite} /></Field>
                   <Field label="Phone" htmlFor="phone"><Input id="phone" name="phone" defaultValue={c.phone ?? ""} maxLength={30} disabled={!canWrite} inputMode="tel" /></Field>
                 </div>

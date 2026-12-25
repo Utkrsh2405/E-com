@@ -2,11 +2,12 @@ import type { PermissionKey } from "@/lib/rbac";
 import type { IconName } from "./icons";
 
 export type NavItem = { href: string; label: string; icon: IconName; permission?: PermissionKey; description?: string };
-export type NavGroup = { label: string; items: NavItem[] };
+export type NavGroup = { label: string; icon: IconName; items: NavItem[] };
 
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Overview",
+    icon: "chart",
     items: [
       { href: "/admin/dashboard", label: "Dashboard", icon: "dashboard", description: "Store performance at a glance" },
       { href: "/admin/speed", label: "Store speed", icon: "chart", permission: "reports:read", description: "Page speed, API delays and SEO health" },
@@ -16,6 +17,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Orders",
+    icon: "cart",
     items: [
       { href: "/admin/orders", label: "Orders", icon: "cart", permission: "orders:read", description: "Fulfil and track customer orders" },
       { href: "/admin/draft-orders", label: "Draft orders", icon: "pen", permission: "draft-orders:write", description: "Create orders on behalf of customers" },
@@ -25,6 +27,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Products",
+    icon: "box",
     items: [
       { href: "/admin/products", label: "Products", icon: "box", permission: "products:read", description: "Manage your catalog and inventory" },
       { href: "/admin/collections", label: "Collections", icon: "layers", permission: "collections:write", description: "Group products into collections" },
@@ -35,6 +38,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Customers",
+    icon: "users",
     items: [
       { href: "/admin/customers", label: "Customers", icon: "users", permission: "customers:read", description: "Customer profiles and segments" },
       { href: "/admin/reviews", label: "Reviews", icon: "pen", permission: "reviews:moderate", description: "Moderate product reviews" },
@@ -42,6 +46,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Marketing",
+    icon: "megaphone",
     items: [
       { href: "/admin/marketing", label: "Marketing", icon: "megaphone", permission: "settings:manage", description: "Popups, subscribers and cross-sell" },
       { href: "/admin/discounts", label: "Discounts", icon: "sparkle", permission: "discounts:manage", description: "Codes and automatic discounts" },
@@ -50,6 +55,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Online store",
+    icon: "store",
     items: [
       { href: "/admin/design", label: "Design", icon: "palette", permission: "pages:write", description: "Theme and appearance" },
       { href: "/admin/design/header-footer", label: "Header and footer", icon: "layers", permission: "settings:manage", description: "Design the header and footer" },
@@ -61,6 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "SEO",
+    icon: "search",
     items: [
       { href: "/admin/seo", label: "SEO", icon: "search", permission: "seo:write", description: "Search metadata and defaults" },
       { href: "/admin/redirects", label: "Redirects", icon: "redirect", permission: "seo:write", description: "Manage URL redirects" },
@@ -72,6 +79,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Store settings",
+    icon: "settings",
     items: [
       { href: "/admin/settings/store", label: "Store", icon: "store", permission: "settings:manage", description: "Store profile and checkout" },
       { href: "/admin/settings/markets", label: "Markets", icon: "home", permission: "markets:manage", description: "Countries, currencies and prices" },
@@ -85,6 +93,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Integrations",
+    icon: "plug",
     items: [
       { href: "/admin/settings", label: "Integrations", icon: "settings", permission: "integrations:manage", description: "All integrations in one place" },
       { href: "/admin/settings/email", label: "Email", icon: "mail", permission: "integrations:manage", description: "Email provider for codes and notifications" },
@@ -100,6 +109,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Team & system",
+    icon: "shield",
     items: [
       { href: "/admin/users", label: "Users", icon: "users", permission: "users:manage", description: "Invite and manage staff and customers" },
       { href: "/admin/roles", label: "Roles", icon: "shield", permission: "users:manage", description: "Custom roles and permissions" },

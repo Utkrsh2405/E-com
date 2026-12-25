@@ -25,7 +25,7 @@ export default function RuleForm({ initial }: { initial?: RuleView }) {
   return (
     <form action={action} className="space-y-4">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Rule name" htmlFor={`tn-${k}`} error={fe.name} required>
           <Input id={`tn-${k}`} name="name" defaultValue={initial?.name} maxLength={80} placeholder="GST 18%" required />
         </Field>

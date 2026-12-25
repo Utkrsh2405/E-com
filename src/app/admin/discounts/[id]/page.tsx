@@ -36,7 +36,7 @@ export default async function EditDiscountPage({ params, searchParams }: { param
       />
       {saved && <Alert tone="success" className="mb-4">Saved.</Alert>}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Redemptions" value={String(stats.count)} />
         <StatCard label="Discount given" value={money(stats.discountPaise)} />
         <StatCard label="Revenue influenced" value={money(stats.revenuePaise)} />
@@ -51,7 +51,7 @@ export default async function EditDiscountPage({ params, searchParams }: { param
         codeLocked={!!d.batchId}
       />
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Card>
             <CardHeader title="Recent redemptions" actions={<a className="text-sm text-accent hover:underline" href={`/api/admin/discounts/export?kind=redemptions&id=${d.id}`}>Export CSV</a>} />

@@ -36,7 +36,7 @@ export default async function EmailSettingsPage() {
         </Alert>
       )}
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         {providers.map((p) => (
           <ProviderCard key={p.provider} p={p} />
         ))}

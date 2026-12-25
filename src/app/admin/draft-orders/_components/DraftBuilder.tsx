@@ -128,7 +128,7 @@ export function DraftBuilder({ initial, draftId, currency, countries, canSearchC
   function needsReasonAny() { return s.lines.some((l) => needsReason(l) && !l.reason.trim()); }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_22rem]">
       <div className="min-w-0 space-y-6">
         <Card>
           <CardHeader title="Customer" description="Search an existing customer or enter an email to create one." />
@@ -157,7 +157,7 @@ export function DraftBuilder({ initial, draftId, currency, countries, canSearchC
                     )}
                   </div>
                 )}
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <Input value={s.customer.email} onChange={(e) => set({ customer: { ...s.customer, email: e.target.value } })} type="email" placeholder="Email (new customer)" aria-label="Email" />
                   <Input value={s.customer.name} onChange={(e) => set({ customer: { ...s.customer, name: e.target.value } })} placeholder="Name" aria-label="Name" />
                   <Input value={s.customer.phone} onChange={(e) => set({ customer: { ...s.customer, phone: e.target.value } })} placeholder="Phone" aria-label="Phone" />
@@ -194,7 +194,7 @@ export function DraftBuilder({ initial, draftId, currency, countries, canSearchC
                   <div className="min-w-0 text-sm"><p className="font-medium text-text">{l.title}</p><p className="text-xs text-muted">{l.sku}</p></div>
                   <Button type="button" variant="ghost" size="sm" onClick={() => set({ lines: s.lines.filter((_, j) => j !== i) })}>Remove</Button>
                 </div>
-                <div className="mt-2 grid gap-2 sm:grid-cols-[6rem_9rem_1fr]">
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-[6rem_9rem_1fr]">
                   <Input type="number" min={1} max={9999} value={l.quantity} aria-label="Quantity" onChange={(e) => setLine(i, { quantity: Math.max(1, Math.min(9999, Math.floor(Number(e.target.value)) || 1)) })} />
                   <Input inputMode="decimal" value={l.price} aria-label={`Unit price (${currency})`} onChange={(e) => setLine(i, { price: e.target.value })} aria-invalid={l.price.trim() !== "" && parseMajor(l.price, currency) === null} />
                   {needsReason(l) ? <Input value={l.reason} maxLength={200} placeholder="Reason for custom price (required)" aria-label="Reason for custom price" onChange={(e) => setLine(i, { reason: e.target.value })} /> : <span className="self-center text-xs text-muted">{l.basePaise !== null && `List price ${m(l.basePaise)}`}</span>}
@@ -203,7 +203,7 @@ export function DraftBuilder({ initial, draftId, currency, countries, canSearchC
             ))}
 
             {s.customLines.map((c, i) => (
-              <div key={i} className="grid gap-2 rounded-lg border border-dashed border-border-strong p-3 sm:grid-cols-[1fr_6rem_9rem_auto]">
+              <div key={i} className="grid grid-cols-1 gap-2 rounded-lg border border-dashed border-border-strong p-3 sm:grid-cols-[1fr_6rem_9rem_auto]">
                 <Input value={c.title} placeholder="Custom item name" aria-label="Custom item name" maxLength={160} onChange={(e) => set({ customLines: s.customLines.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)) })} />
                 <Input type="number" min={1} value={c.quantity} aria-label="Quantity" onChange={(e) => set({ customLines: s.customLines.map((x, j) => (j === i ? { ...x, quantity: Math.max(1, Math.floor(Number(e.target.value)) || 1) } : x)) })} />
                 <Input inputMode="decimal" value={c.price} placeholder={`Price (${currency})`} aria-label="Custom item price" onChange={(e) => set({ customLines: s.customLines.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)) })} />
@@ -218,7 +218,7 @@ export function DraftBuilder({ initial, draftId, currency, countries, canSearchC
         <Card>
           <CardHeader title="Discount" />
           <CardBody className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Field label="Manual discount" htmlFor="dtype">
                 <Select id="dtype" value={s.discountType} onChange={(e) => set({ discountType: e.target.value as BuilderState["discountType"] })}>
                   <option value="none">None</option><option value="percent">Percentage</option><option value="fixed">Fixed amount</option>
@@ -239,7 +239,7 @@ export function DraftBuilder({ initial, draftId, currency, countries, canSearchC
         <Card>
           <CardHeader title="Delivery" description="Address drives shipping rates and tax." />
           <CardBody className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Input value={s.address.name} onChange={(e) => set({ address: { ...s.address, name: e.target.value } })} placeholder="Recipient name" aria-label="Recipient name" />
               <Input value={s.address.phone} onChange={(e) => set({ address: { ...s.address, phone: e.target.value } })} placeholder="Phone" aria-label="Recipient phone" />
               <Input className="sm:col-span-2" value={s.address.line1} onChange={(e) => set({ address: { ...s.address, line1: e.target.value } })} placeholder="Address line 1" aria-label="Address line 1" />
@@ -263,7 +263,7 @@ export function DraftBuilder({ initial, draftId, currency, countries, canSearchC
               </Select>
             </Field>
             {s.shipping.mode === "custom" && (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Input value={s.shipping.name} maxLength={80} onChange={(e) => set({ shipping: { ...s.shipping, name: e.target.value } })} placeholder="Shipping name, e.g. Hand delivery" aria-label="Custom shipping name" />
                 <Input inputMode="decimal" value={s.shipping.price} onChange={(e) => set({ shipping: { ...s.shipping, price: e.target.value } })} placeholder={`Amount (${currency})`} aria-label="Custom shipping amount" />
               </div>

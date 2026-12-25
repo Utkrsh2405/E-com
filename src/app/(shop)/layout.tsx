@@ -26,7 +26,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
       <Suspense fallback={null}>
         <AnalyticsTracker />
       </Suspense>
-      <Suspense fallback={<div className="h-14 border-b border-neutral-200" />}>
+      <Suspense fallback={<div className="h-14 border-b border-border" />}>
         <SiteHeader />
       </Suspense>
       <main className="theme-root flex-1">{children}</main>

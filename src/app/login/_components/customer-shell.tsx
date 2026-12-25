@@ -1,21 +1,24 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { StorefrontThemeScript } from "@/components/theme/StorefrontThemeScript";
 
-/** Centered card layout for the customer-facing auth pages. */
+/** Centered card layout for the customer-facing auth pages. Follows the storefront light/dark choice. */
 export function CustomerShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <main className="app-scope flex min-h-screen flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        <Link href="/" className="mb-6 inline-block text-sm text-muted hover:text-text">
-          &larr; Back to store
-        </Link>
-        <div className="rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
-          <h1 className="text-2xl font-semibold tracking-tight text-text">{title}</h1>
-          {subtitle && <p className="mb-6 mt-1 text-sm text-muted">{subtitle}</p>}
-          {!subtitle && <div className="mb-6" />}
-          {children}
+    <>
+      <StorefrontThemeScript />
+      <main className="app-scope flex min-h-screen flex-col items-center justify-center px-4 py-12">
+        <div className="w-full max-w-[26rem]">
+          <Link href="/" className="mb-5 inline-flex items-center gap-1.5 rounded text-sm font-medium text-muted hover:text-text">
+            <span aria-hidden="true">&larr;</span> Back to store
+          </Link>
+          <div className="rounded-2xl border border-border bg-surface p-6 shadow-float sm:p-8">
+            <h1 className="text-[26px] font-semibold leading-tight text-text">{title}</h1>
+            {subtitle ? <p className="mb-7 mt-1.5 text-sm text-muted">{subtitle}</p> : <div className="mb-7" />}
+            {children}
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

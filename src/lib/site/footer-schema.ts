@@ -55,7 +55,7 @@ export const DEFAULT_FOOTER: FooterConfig = {
   columns: [{ type: "menu", title: "", source: "footer" }],
   social: emptySocial,
   payments: [],
-  copyright: "",
+  copyright: "© {year} All rights reserved.",
   legalLinks: [],
   backToTop: false,
   style: { bg: "", fg: "", border: true, align: "left" },

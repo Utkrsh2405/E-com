@@ -15,6 +15,7 @@ function readPref(): ThemePref {
 function apply(pref: ThemePref) {
   const a = themeAttr(pref);
   const el = document.documentElement;
+  el.removeAttribute("data-theme");
   if (a) el.setAttribute(STORE_THEME_ATTR, a);
   else el.removeAttribute(STORE_THEME_ATTR);
 }
@@ -27,6 +28,7 @@ function useStorefrontTheme(): [ThemePref, (p: ThemePref) => void, boolean] {
     // Read the persisted preference after mount so server and first client render agree (no SSR mismatch).
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPref(readPref());
+    apply(readPref()); // soft navigation from the admin skips the inline script
     setReady(true);
     const onStorage = (e: StorageEvent) => {
       if (e.key !== STORE_THEME_KEY && e.key !== null) return;
@@ -76,7 +78,7 @@ export function StorefrontThemeToggle({ className = "inline-flex" }: { className
       onClick={() => set(dark ? "light" : "dark")}
       aria-label={label}
       title={label}
-      className={`${className} h-10 w-10 shrink-0 items-center justify-center rounded-md hover:bg-black/5`}
+      className={`${className} h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-current/8`}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
         <path d={dark ? SUN : MOON} />

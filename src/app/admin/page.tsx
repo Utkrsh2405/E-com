@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { auth } from "@/auth";
 import { Icon } from "@/components/admin/icons";
 import { NAV_GROUPS } from "@/components/admin/nav";
+import { StoreSnapshot, StoreSnapshotSkeleton } from "@/components/admin/home/StoreSnapshot";
 import { SetupGuide } from "@/components/admin/onboarding/SetupGuide";
 import { Alert, PageHeader } from "@/components/ui";
 import { getSiteUrl, isPublicSiteUrl } from "@/lib/site-url";
@@ -9,7 +11,7 @@ import { getRequestOrigin } from "@/lib/request-origin";
 
 const QUICK = ["/admin/products", "/admin/orders", "/admin/collections", "/admin/media", "/admin/pages", "/admin/seo", "/admin/reports", "/admin/settings/payments"];
 
-export default async function AdminHome() {
+async function AdminHomeContent() {
   const session = await auth();
   const perms = session?.user?.permissions ?? [];
   const name = session?.user?.name?.split(" ")[0] || session?.user?.email?.split("@")[0] || "there";
@@ -21,7 +23,7 @@ export default async function AdminHome() {
   const addressMissing = isPublicSiteUrl(origin) && !isPublicSiteUrl(getSiteUrl());
   return (
     <div>
-      <PageHeader title={`Welcome back, ${name}`} description="Pick up where you left off. Jump into a section below or use the menu." />
+      <PageHeader title={`Welcome back, ${name}`} description="Here is what needs your attention today." />
       {addressMissing && (
         <div className="mb-6">
           <Alert tone="warning" title="Set your site address">
@@ -31,17 +33,26 @@ export default async function AdminHome() {
         </div>
       )}
       <div className="mb-6">
-        <SetupGuide />
+        <Suspense fallback={<StoreSnapshotSkeleton />}>
+          <StoreSnapshot permissions={perms} />
+        </Suspense>
       </div>
+      <Suspense fallback={null}>
+        <div className="mb-8 empty:hidden">
+          <SetupGuide />
+        </div>
+      </Suspense>
       {items.length === 0 ? (
         <p className="text-sm text-muted">Your role has no admin sections assigned yet.</p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <>
+        <h2 className="mb-3 text-[15px] font-semibold text-text">Go to</h2>
+        <ul className="grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((i) => (
             <li key={i.href}>
               <Link
                 href={i.href}
-                className="group flex h-full items-start gap-4 rounded-xl border border-border bg-surface p-5 transition-colors hover:border-border-strong hover:bg-surface-muted"
+                className="group flex h-full items-start gap-4 rounded-xl border border-border bg-surface p-5 shadow-card transition hover:border-border-strong hover:shadow-float"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
                   <Icon name={i.icon} className="h-5 w-5" />
@@ -55,7 +66,16 @@ export default async function AdminHome() {
             </li>
           ))}
         </ul>
+        </>
       )}
     </div>
+  );
+}
+
+export default function AdminHome() {
+  return (
+    <Suspense fallback={<StoreSnapshotSkeleton />}>
+      <AdminHomeContent />
+    </Suspense>
   );
 }

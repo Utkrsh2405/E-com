@@ -109,7 +109,7 @@ async function Summary({ range }: { range: RangeKey }) {
   const [api, latency] = await Promise.all([getApiStats(range).catch(() => null), getDbLatency().catch(() => null)]);
   const o = api?.overall;
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <StatCard label="API typical delay (p50)" value={o?.p50 != null ? formatMs(o.p50) : "No data"} delta={o ? `${o.total} requests` : undefined} />
       <StatCard label="API slow delay (p95)" value={o?.p95 != null ? formatMs(o.p95) : "No data"} delta="19 in 20 requests are faster" />
       <StatCard

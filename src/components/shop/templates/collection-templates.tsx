@@ -12,14 +12,14 @@ const Heading = ({ title, count, center = false }: { title: string; count?: numb
     <nav aria-label="Breadcrumb" className="mb-2 text-xs text-muted">
       <Link href="/" className="hover:underline">Home</Link> / <Link href="/collections" className="hover:underline">Collections</Link> / <span aria-current="page">{title}</span>
     </nav>
-    <h1 className="text-3xl font-semibold">{title}</h1>
+    <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
     {count !== undefined && <p className="mt-1 text-sm text-muted">{count} {count === 1 ? "product" : "products"}</p>}
   </header>
 );
 
 function Faceted({ collection, searchParams, columns, layout, wide }: CollectionTemplateProps & { columns: 3 | 4; layout: "sidebar" | "top"; wide?: boolean }) {
   return (
-    <div className={`mx-auto ${wide ? "max-w-7xl" : "max-w-6xl"} p-4 sm:p-6`}>
+    <div className={`mx-auto ${wide ? "max-w-7xl" : "max-w-6xl"} px-4 py-10 sm:px-6`}>
       <Heading title={collection.title} count={collection.products.length} />
       <Suspense fallback={<CatalogSkeleton columns={columns} />}>
         <CatalogView scope={{ kind: "collection", slug: collection.slug }} searchParams={searchParams ?? {}} basePath={`/collections/${collection.slug}`} columns={columns} layout={layout} />
@@ -39,7 +39,7 @@ export const SidebarFilterCollection = (p: CollectionTemplateProps) => <Faceted 
 
 export function EditorialLookbookCollection({ collection }: CollectionTemplateProps) {
   return (
-    <div className="mx-auto max-w-5xl space-y-12 p-6">
+    <div className="mx-auto max-w-5xl space-y-12 px-4 py-10 sm:px-6">
       <h1 className="text-center text-5xl font-light tracking-tight">{collection.title}</h1>
       {collection.products.length === 0 && <p className="text-center text-muted">No products in this collection yet.</p>}
       {collection.products.map((p, i) => (

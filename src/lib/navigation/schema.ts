@@ -32,7 +32,13 @@ export const handleSchema = z.enum(HANDLES);
 export const FALLBACK_ITEMS: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Products", href: "/products" },
+  { label: "Collections", href: "/collections" },
   { label: "Blog", href: "/blog" },
   { label: "Cart", href: "/cart" },
 ];
+/** Default header menu without its Cart link, for headers that already show the cart icon. A menu the merchant saved is returned as is. */
+export function withoutDefaultCart(items: NavItem[], showsCartIcon: boolean): NavItem[] {
+  const isDefault = items.length === FALLBACK_ITEMS.length && items.every((i, n) => i.href === FALLBACK_ITEMS[n].href && i.label === FALLBACK_ITEMS[n].label);
+  return showsCartIcon && isDefault ? items.filter((i) => i.href !== "/cart") : items;
+}
 export const fallbackFor = (h: Handle): NavItem[] => (h ? FALLBACK_ITEMS : FALLBACK_ITEMS);

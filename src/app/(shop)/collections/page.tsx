@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/lib/db";
 import { ProductImage } from "@/components/shop/ProductImage";
+import { ButtonLink, EmptyState } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Collections", alternates: { canonical: "/collections" } };
 
@@ -33,20 +34,20 @@ async function getCollectionTiles() {
 export default async function CollectionsPage() {
   const tiles = await getCollectionTiles();
   return (
-    <div className="mx-auto max-w-6xl p-4 sm:p-6">
-      <h1 className="mb-6 text-3xl font-semibold">Collections</h1>
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <h1 className="mb-8 text-3xl font-semibold sm:text-4xl">Collections</h1>
       {tiles.length === 0 ? (
-        <p className="text-muted">No collections yet.</p>
+        <EmptyState title="No collections yet" description="Browse the full range instead." action={<ButtonLink href="/products" variant="primary">Shop all products</ButtonLink>} />
       ) : (
-        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6">
           {tiles.map((c, i) => (
             <li key={c.slug}>
               <Link href={`/collections/${c.slug}`} className="group block">
-                <div className="overflow-hidden rounded-lg bg-surface-muted">
+                <div className="overflow-hidden rounded-xl bg-surface-muted">
                   <ProductImage image={c.image ? { url: c.image.url, alt: c.image.altText, width: c.image.width, height: c.image.height } : null} priority={i < 3} className="aspect-[4/3] w-full transition duration-300 group-hover:scale-105" />
                 </div>
-                <h2 className="mt-2 font-medium group-hover:underline">{c.title}</h2>
-                {!c.smart && <p className="text-xs text-muted">{c.count} {c.count === 1 ? "product" : "products"}</p>}
+                <h2 className="mt-3 text-lg font-medium underline-offset-4 group-hover:underline">{c.title}</h2>
+                {!c.smart && <p className="text-sm text-muted">{c.count} {c.count === 1 ? "product" : "products"}</p>}
               </Link>
             </li>
           ))}

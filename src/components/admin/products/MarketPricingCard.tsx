@@ -28,7 +28,7 @@ export function MarketPricingCard({ s, markets, setVariants, canManageMarkets, f
         <CardBody>
           <p className="text-sm text-muted">No active markets yet. Create a market (for example USA or Europe) to set country-wise prices here.</p>
           {canManageMarkets ? (
-            <Link href="/admin/markets" className="mt-3 inline-flex h-9 items-center rounded-lg bg-accent px-3 text-sm font-medium text-white hover:opacity-90">Create a market</Link>
+            <Link href="/admin/markets" className="mt-3 inline-flex h-9 items-center rounded-lg bg-accent px-3 text-sm font-medium text-accent-foreground hover:opacity-90">Create a market</Link>
           ) : (
             <p className="mt-2 text-xs text-muted">Ask an admin with markets access to create one.</p>
           )}

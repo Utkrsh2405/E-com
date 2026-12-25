@@ -45,7 +45,7 @@ export default function RateForm({ zoneId, initial }: { zoneId: string; initial?
     <form action={action} className="space-y-4">
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="zoneId" value={zoneId} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Rate name" htmlFor={`rn-${k}`} error={err("name")} required>
           <Input id={`rn-${k}`} name="name" defaultValue={initial?.name} maxLength={80} placeholder="Standard delivery" required />
         </Field>
@@ -61,7 +61,7 @@ export default function RateForm({ zoneId, initial }: { zoneId: string; initial?
         </Field>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {type !== "FREE" && (
           <Field label={type === "PICKUP" ? "Pickup fee" : "Price"} htmlFor={`rp-${k}`} error={err("price")}>
             <Input id={`rp-${k}`} name="price" inputMode="decimal" defaultValue={m(initial?.pricePaise)} placeholder="0.00" />
@@ -75,7 +75,7 @@ export default function RateForm({ zoneId, initial }: { zoneId: string; initial?
       </div>
 
       {(type === "WEIGHT_BASED" || type === "FLAT") && (
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Min weight (g)" htmlFor={`rw1-${k}`} hint="Inclusive" error={err("minWeightGrams")}>
             <Input id={`rw1-${k}`} name="minWeightGrams" inputMode="numeric" defaultValue={initial?.minWeightGrams ?? ""} />
           </Field>
@@ -85,7 +85,7 @@ export default function RateForm({ zoneId, initial }: { zoneId: string; initial?
         </div>
       )}
       {(type === "PRICE_BASED" || type === "FLAT") && (
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Min subtotal" htmlFor={`rs1-${k}`} hint="Inclusive" error={err("minSubtotal")}>
             <Input id={`rs1-${k}`} name="minSubtotal" inputMode="decimal" defaultValue={m(initial?.minSubtotalPaise)} />
           </Field>
@@ -95,7 +95,7 @@ export default function RateForm({ zoneId, initial }: { zoneId: string; initial?
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Field label="Delivery min (days)" htmlFor={`re1-${k}`} error={err("etaMinDays")}>
           <Input id={`re1-${k}`} name="etaMinDays" inputMode="numeric" defaultValue={initial?.etaMinDays ?? ""} />
         </Field>

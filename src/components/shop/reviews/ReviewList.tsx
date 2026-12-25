@@ -47,7 +47,7 @@ export function ReviewList({ productId, initial, total }: { productId: string; i
               {r.authorName} · <time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</time>
             </p>
             {r.reply && (
-              <div className="mt-3 rounded-md border-l-4 border-accent bg-surface-muted p-3 text-sm">
+              <div className="mt-3 rounded-lg bg-surface-muted p-3 text-sm">
                 <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Reply from the store</p>
                 <p className="whitespace-pre-line break-words">{r.reply}</p>
               </div>
@@ -56,7 +56,7 @@ export function ReviewList({ productId, initial, total }: { productId: string; i
         ))}
       </ul>
       {more && (
-        <button type="button" onClick={load} disabled={busy} className="mt-4 h-10 rounded-md border border-border-strong px-4 text-sm font-medium hover:bg-surface-muted disabled:opacity-50">
+        <button type="button" onClick={load} disabled={busy} className="mt-4 h-10 rounded-lg border border-border-strong px-4 text-sm font-medium hover:bg-surface-muted disabled:opacity-50">
           {busy ? "Loading…" : "Load more reviews"}
         </button>
       )}

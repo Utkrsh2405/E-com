@@ -39,7 +39,7 @@ export function UploadStep({ onUploaded, recent }: { onUploaded: (jobId: string)
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader title="1. Download a template" description="CSV in a Shopify-compatible format with extra columns for PID, HSN, SEO and market prices." />
         <CardBody className="space-y-3">

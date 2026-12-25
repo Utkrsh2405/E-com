@@ -67,20 +67,20 @@ export const headerConfigSchema = z.strictObject({
 });
 export type HeaderConfig = z.infer<typeof headerConfigSchema>;
 
-/** Equivalent to the original hard-coded header (text logo "Store", menu on the right). */
+/** Used until the merchant saves a header: text logo, menu on the right, and the search, account and cart links every shopper needs. */
 export const DEFAULT_HEADER: HeaderConfig = {
   layout: "logo-left",
   menuPosition: "right",
-  sticky: false,
+  sticky: true,
   transparentOverHero: false,
   logo: { imageUrl: "", text: "Store", height: 32 },
   announcement: { enabled: false, messages: [], bg: "", fg: "", dismissible: true, rotateSeconds: 6 },
   mega: [],
-  showSearch: false,
-  showAccount: false,
-  showCart: false,
+  showSearch: true,
+  showAccount: true,
+  showCart: true,
   showCountrySwitcher: false,
-  style: { bg: "", fg: "", border: true, shadow: "none", height: 56, font: "inherit", uppercaseMenu: false, sidePosition: "left", sideWidth: 240 },
+  style: { bg: "", fg: "", border: true, shadow: "none", height: 64, font: "inherit", uppercaseMenu: false, sidePosition: "left", sideWidth: 240 },
   mobileMenu: "drawer",
 };
 

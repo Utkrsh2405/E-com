@@ -37,7 +37,7 @@ async function KpiBody({ env }: { env: Env }) {
   const dl = d.deltas;
   const cur = d.current;
   return (
-    <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3">
       <KpiCard label="Revenue" value={t.revenue} format="inr" delta={dl ? dl.revenue : undefined} compareLabel={cl} spark={cur.map((p) => p.revenue)} />
       <KpiCard label="Orders" value={t.orders} format="int" delta={dl ? dl.orders : undefined} compareLabel={cl} spark={cur.map((p) => p.orders)} />
       <KpiCard label="Average order value" value={t.aov} format="inr" delta={dl ? dl.aov : undefined} compareLabel={cl} spark={cur.map((p) => p.aov)} />
@@ -51,10 +51,10 @@ async function KpiBody({ env }: { env: Env }) {
 function KpiRow({ env }: { env: Env }) {
   return (
     <section aria-label="Key metrics" className="space-y-3">
-      <Suspense fallback={<div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">{Array.from({ length: 6 }, (_, i) => <ChartSkeleton key={i} height={116} />)}</div>}>
+      <Suspense fallback={<div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <ChartSkeleton key={i} height={116} />)}</div>}>
         <KpiBody env={env} />
       </Suspense>
-      <p className="text-[12px] text-muted">
+      <p className="max-w-3xl text-[13px] text-muted">
         Revenue and orders count paid and fulfilled orders. All times are Asia/Kolkata. Conversion rate is not shown: visitor sessions are not stored historically (see the Live tab for live sessions and carts).
       </p>
     </section>

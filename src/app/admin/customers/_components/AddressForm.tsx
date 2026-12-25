@@ -7,7 +7,7 @@ type Addr = { id?: string; line1?: string; line2?: string | null; city?: string;
 export function AddressFields({ a = {}, idPrefix }: { a?: Addr; idPrefix: string }) {
   const f = (n: string) => `${idPrefix}-${n}`;
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <Input id={f("line1")} name="line1" required maxLength={200} defaultValue={a.line1} placeholder="Address line 1" aria-label="Address line 1" className="sm:col-span-2" />
       <Input id={f("line2")} name="line2" maxLength={200} defaultValue={a.line2 ?? ""} placeholder="Address line 2 (optional)" aria-label="Address line 2" className="sm:col-span-2" />
       <Input id={f("city")} name="city" required maxLength={100} defaultValue={a.city} placeholder="City" aria-label="City" />

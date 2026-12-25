@@ -15,9 +15,9 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center rounded-xl border border-dashed border-border-strong px-6 py-12 text-center", className)}>
+    <div className={cn("flex flex-col items-center rounded-xl border border-dashed border-border-strong bg-surface px-6 py-14 text-center", className)}>
       {icon && (
-        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-muted [&>svg]:h-5 [&>svg]:w-5">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent [&>svg]:h-5 [&>svg]:w-5">
           {icon}
         </div>
       )}

@@ -44,14 +44,14 @@ const fontEnum = z.enum(FONT_KEYS as [FontKey, ...FontKey[]]);
 export const themeSchema = z.object({
   colors: z
     .object({
-      primary: hex("#4f46e5"),
+      primary: hex("#0f5c4d"),
       secondary: hex("#171717"),
       accent: hex("#f59e0b"),
       background: hex("#ffffff"),
       text: hex("#171717"),
       muted: hex("#f5f5f5"),
     })
-    .default({ primary: "#4f46e5", secondary: "#171717", accent: "#f59e0b", background: "#ffffff", text: "#171717", muted: "#f5f5f5" }),
+    .default({ primary: "#0f5c4d", secondary: "#171717", accent: "#f59e0b", background: "#ffffff", text: "#171717", muted: "#f5f5f5" }),
   fonts: z
     .object({ heading: fontEnum.default("inherit"), body: fontEnum.default("inherit") })
     .default({ heading: "inherit", body: "inherit" }),

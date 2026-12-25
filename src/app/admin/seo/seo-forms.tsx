@@ -20,7 +20,7 @@ export function DefaultsForm({
       <Field label="Default Open Graph image URL" htmlFor="seo-og" error={fe.defaultOgImage} hint="Shown when a page is shared and has no image of its own.">
         <Input id="seo-og" name="defaultOgImage" defaultValue={initial.defaultOgImage} placeholder="https://..." aria-invalid={fe.defaultOgImage ? true : undefined} />
       </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field label="Organization name" htmlFor="seo-org" error={fe.orgName}>
           <Input id="seo-org" name="orgName" defaultValue={initial.orgName} maxLength={120} aria-invalid={fe.orgName ? true : undefined} />
         </Field>

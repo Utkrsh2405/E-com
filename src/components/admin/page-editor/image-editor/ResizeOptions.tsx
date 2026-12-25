@@ -14,7 +14,7 @@ export function ResizeOptions({ value, onChange }: { value: ResizeOpts; onChange
       <legend className="px-1 text-[13px] font-medium">Optimize</legend>
       <Checkbox checked={value.on} onChange={(e) => onChange({ ...value, on: e.target.checked })} label="Resize before upload" />
       {value.on && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="block text-xs font-medium text-muted">
             Max width or height
             <Select value={String(value.maxSide)} onChange={(e) => onChange({ ...value, maxSide: Number(e.target.value) })} className="mt-1 h-8 text-[13px]">

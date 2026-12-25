@@ -4,13 +4,13 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom";
 
 const BASE_CSS = `
-html,body{margin:0;padding:0;background:#fff;color:#171717}
+html,body{margin:0;padding:0;background:var(--background);color:var(--foreground)}
 body{min-height:100vh;overflow-x:hidden}
 iframe,video{pointer-events:none!important}
 [data-pe-root] a,[data-pe-root] button{cursor:default}
-[data-pe-root] ::selection{background:rgba(79,70,229,.25)}
+[data-pe-root] ::selection{background:rgba(15,92,77,.25)}
 [data-pe-dragging] *{cursor:grabbing!important}
-@keyframes pe-flash{0%{box-shadow:inset 0 0 0 9999px rgba(79,70,229,.22)}100%{box-shadow:inset 0 0 0 9999px rgba(79,70,229,0)}}
+@keyframes pe-flash{0%{box-shadow:inset 0 0 0 9999px rgba(15,92,77,.22)}100%{box-shadow:inset 0 0 0 9999px rgba(15,92,77,0)}}
 [data-pe-flash]{animation:pe-flash 1.1s ease-out 1}
 @media (prefers-reduced-motion:reduce){[data-pe-flash]{animation:none}}
 `;
@@ -53,6 +53,7 @@ export function FrameHost({ width, height, scale, title, children, onDoc }: Prop
     if (!doc || !doc.body) return;
     const parentRoot = document.documentElement;
     doc.documentElement.className = parentRoot.className.replace(/\bdark\b/g, "").trim();
+    doc.documentElement.setAttribute("data-store-theme", "light"); // the canvas always shows the light store
     doc.documentElement.lang = parentRoot.lang || "en";
     doc.body.className = document.body.className;
     syncStyles(document, doc);

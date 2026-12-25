@@ -213,7 +213,7 @@ async function ReportsView({ searchParams }: { searchParams: SP }) {
           </div>
 
           {totals && (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {def.metrics.map((m, i) => {
                 const v = totals[m] ?? 0;
                 const pv = prevTotals?.[m];
@@ -390,7 +390,7 @@ async function ReportsView({ searchParams }: { searchParams: SP }) {
 
           <details className="rounded-lg border border-border bg-surface-muted/50 px-4 py-3">
             <summary className="cursor-pointer font-medium text-text">5 · Filters (optional)</summary>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="flex items-center gap-2 sm:col-span-2">
                 <input type="checkbox" name="excludeCancelled" defaultChecked={def.filters.excludeCancelled} className="h-4 w-4 accent-[var(--accent)]" />
                 Exclude cancelled orders
@@ -411,7 +411,7 @@ async function ReportsView({ searchParams }: { searchParams: SP }) {
           </details>
 
           <div className="space-y-3 border-t border-border pt-5">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Save as" htmlFor="rp-name">
                 <Input id="rp-name" name="name" defaultValue={current?.name ?? ""} maxLength={100} placeholder="e.g. Monday morning review" />
               </Field>

@@ -300,7 +300,7 @@ export function DesignerShell({ initial, published: publishedProp, destinations 
         </div>
 
         {/* ===== Body ===== */}
-        <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid grid-cols-1 min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">
           {/* Preview */}
           <section aria-label="Preview" className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-surface-muted max-lg:pb-20">
             <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
@@ -408,7 +408,7 @@ export function DesignerShell({ initial, published: publishedProp, destinations 
       {/* ===== Toast ===== */}
       <div role="status" aria-live="polite" className="pointer-events-none fixed bottom-20 left-1/2 z-50 -translate-x-1/2 lg:bottom-6">
         {toast ? (
-          <div className={cn("pointer-events-auto flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm shadow-xl", toast.tone === "ok" ? "bg-neutral-900 text-white" : "bg-danger text-white")}>
+          <div className={cn("pointer-events-auto flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm shadow-xl", toast.tone === "ok" ? "bg-text text-surface" : "bg-danger text-danger-foreground")}>
             <span>{toast.text}</span>
             {toast.undo ? (
               <button type="button" onClick={() => { toast.undo?.(); setToast(null); }} className="rounded px-1.5 py-0.5 font-semibold underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-white">

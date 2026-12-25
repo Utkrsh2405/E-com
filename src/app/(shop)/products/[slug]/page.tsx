@@ -108,7 +108,7 @@ async function ProductContent({ params, searchParams }: Props) {
 
 export default function ProductPage(props: Props) {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-6xl animate-pulse p-6"><div className="grid gap-8 md:grid-cols-2"><div className="aspect-square rounded-lg bg-surface-muted" /><div className="space-y-4"><div className="h-8 w-3/4 rounded bg-surface-muted" /><div className="h-6 w-1/3 rounded bg-surface-muted" /><div className="h-12 rounded bg-surface-muted" /></div></div></div>}>
+    <Suspense fallback={<div className="mx-auto max-w-6xl animate-pulse p-6"><div className="grid grid-cols-1 gap-8 md:grid-cols-2"><div className="aspect-square rounded-lg bg-surface-muted" /><div className="space-y-4"><div className="h-8 w-3/4 rounded bg-surface-muted" /><div className="h-6 w-1/3 rounded bg-surface-muted" /><div className="h-12 rounded bg-surface-muted" /></div></div></div>}>
       <ProductContent {...props} />
     </Suspense>
   );

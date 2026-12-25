@@ -11,7 +11,7 @@ export default async function CourierSettingsPage() {
     <div>
       <Breadcrumbs items={[{ label: "Settings", href: "/admin/settings" }, { label: "Couriers" }]} />
       <PageHeader title="Couriers" description="Connect shipping partners to create and track shipments." />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {providers.map((p) => (
           <ProviderCard key={p.provider} p={p} />
         ))}

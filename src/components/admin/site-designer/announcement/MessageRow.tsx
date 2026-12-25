@@ -88,7 +88,7 @@ export function MessageRow({ message: m, index, count, options, showErrors, auto
             </span>
           </div>
           {linkOpen ? (
-            <div className="grid gap-2 rounded-lg bg-surface-muted p-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 rounded-lg bg-surface-muted p-3 sm:grid-cols-2">
               <label className="block text-xs text-muted">
                 Button text
                 <Input

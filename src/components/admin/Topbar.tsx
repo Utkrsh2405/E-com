@@ -8,7 +8,7 @@ import { AdminShortcuts } from "./shortcuts/AdminShortcuts";
 
 export function Topbar({ onMenu, menuOpen, children }: { onMenu: () => void; menuOpen: boolean; children?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-surface/90 px-4 backdrop-blur sm:px-6 lg:px-8">
       <button
         type="button"
         onClick={onMenu}
@@ -19,8 +19,8 @@ export function Topbar({ onMenu, menuOpen, children }: { onMenu: () => void; men
       >
         <Icon name="menu" className="h-5 w-5" />
       </button>
+      <CommandPaletteButton className="w-full max-w-md" />
       <div className="ml-auto flex items-center gap-2">
-        <CommandPaletteButton />
         <ThemeToggleButtonControl />
         {children}
       </div>

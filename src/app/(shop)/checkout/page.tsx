@@ -39,9 +39,9 @@ async function loadCustomer(): Promise<{ prefill: Prefill; addresses: SavedAddre
 async function CheckoutContent() {
   const lines = await readCartLines();
   const empty = (
-    <div className="rounded-lg border border-dashed border-neutral-300 p-10 text-center">
+    <div className="rounded-2xl border border-dashed border-border-strong px-6 py-20 text-center">
       <p className="text-lg font-medium">Your cart is empty</p>
-      <Link href="/products" className="mt-3 inline-block underline">
+      <Link href="/products" className="mt-6 inline-block rounded-lg bg-accent px-5 py-3 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover">
         Continue shopping
       </Link>
     </div>
@@ -50,7 +50,7 @@ async function CheckoutContent() {
 
   const meta = await readCartMeta();
   const [initial, customer] = await Promise.all([quoteCheckout({ country: meta.country ?? undefined, state: meta.state, postalCode: meta.pin }), loadCustomer()]);
-  if ("error" in initial && !("quote" in initial)) return <p className="text-red-600">{initial.error}</p>;
+  if ("error" in initial && !("quote" in initial)) return <p className="text-danger">{initial.error}</p>;
   if (!("quote" in initial) || initial.quote.lines.length === 0) return empty;
   const q = initial.quote;
   return (
@@ -73,9 +73,9 @@ async function CheckoutContent() {
 
 export default function CheckoutPage() {
   return (
-    <div className="mx-auto max-w-6xl p-4 pb-28 sm:p-6 md:pb-6">
-      <h1 className="mb-6 text-3xl font-semibold">Checkout</h1>
-      <Suspense fallback={<p className="text-neutral-600">Loading checkout...</p>}>
+    <div className="mx-auto max-w-6xl px-4 pb-28 pt-10 sm:px-6 md:pb-10">
+      <h1 className="mb-8 text-3xl font-semibold sm:text-4xl">Checkout</h1>
+      <Suspense fallback={<p className="text-muted">Loading checkout...</p>}>
         <CheckoutContent />
       </Suspense>
     </div>

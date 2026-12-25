@@ -60,11 +60,11 @@ export function SdkPay({ payment }: { payment: SdkPayment }) {
   return (
     <div className="space-y-3">
       <p>Complete your payment to confirm your order.</p>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-      <button onClick={() => void open()} className="rounded-md bg-black px-5 py-2.5 text-white">
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      <button onClick={() => void open()} className="rounded-lg bg-accent px-5 py-2.5 text-accent-foreground">
         Pay now
       </button>
-      <p className="text-sm text-neutral-500">
+      <p className="text-sm text-muted">
         Already paid? <a className="underline" href={payment.successUrl}>View your order</a>
       </p>
     </div>

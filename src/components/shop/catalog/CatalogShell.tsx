@@ -56,10 +56,10 @@ export function CatalogShell({ basePath, params, facets, total, currency, digits
     params.vendors.length + params.types.length + params.tags.length + (params.min !== null || params.max !== null ? 1 : 0) + (params.inStock ? 1 : 0) + Object.values(params.options).reduce((n, v) => n + v.length, 0);
 
   const section = (title: string, body: ReactNode, openByDefault = true) => (
-    <details open={openByDefault} className="group border-b border-border py-3">
+    <details open={openByDefault} className="group border-b border-border py-4">
       <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium">
         {title}
-        <span aria-hidden className="text-muted transition group-open:rotate-180">⌄</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </summary>
       <div className="mt-3 space-y-2">{body}</div>
     </details>
@@ -118,7 +118,7 @@ export function CatalogShell({ basePath, params, facets, total, currency, digits
                   className={`h-8 w-8 rounded-full border-2 transition ${sel ? "border-text ring-2 ring-ring" : "border-border"}`} style={{ backgroundColor: color }} />
               ) : (
                 <button key={v.value} type="button" onClick={next} aria-pressed={sel}
-                  className={`min-w-10 rounded-md border px-2.5 py-1 text-sm transition ${sel ? "border-text bg-text text-surface" : "border-border-strong hover:border-text"}`}>
+                  className={`min-w-10 rounded-lg border px-2.5 py-1 text-sm transition ${sel ? "border-accent bg-accent text-accent-foreground" : "border-border-strong hover:border-text"}`}>
                   {v.value}
                 </button>
               );
@@ -132,9 +132,9 @@ export function CatalogShell({ basePath, params, facets, total, currency, digits
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+      <div className="mb-6 flex items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <button type="button" onClick={() => setOpen(true)} className="inline-flex h-9 items-center gap-2 rounded-md border border-border-strong px-3 text-sm font-medium lg:hidden">
+          <button type="button" onClick={() => setOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 text-sm font-medium text-text shadow-card lg:hidden">
             Filters{activeCount > 0 && <span className="rounded-full bg-accent px-1.5 text-xs text-accent-foreground">{activeCount}</span>}
           </button>
           <p className="text-sm text-muted" role="status" aria-live="polite">
@@ -142,11 +142,11 @@ export function CatalogShell({ basePath, params, facets, total, currency, digits
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm">
-          <span className="text-muted">Sort by</span>
+          <span className="text-muted max-sm:sr-only">Sort by</span>
           <select
             value={params.sort}
             onChange={(e) => go({ ...params, sort: e.target.value as SortKey })}
-            className="h-9 rounded-md border border-border-strong bg-surface px-2 text-sm"
+            className="h-10 rounded-lg border border-border-strong bg-surface px-3 text-sm text-text shadow-card"
           >
             {sortKeys.map((k) => (
               <option key={k} value={k}>
@@ -157,7 +157,7 @@ export function CatalogShell({ basePath, params, facets, total, currency, digits
         </label>
       </div>
       {chips}
-      <div className={layout === "sidebar" ? "grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]" : ""}>
+      <div className={layout === "sidebar" ? "grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)]" : ""}>
         {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
         <aside
           aria-label="Filters"
@@ -169,7 +169,7 @@ export function CatalogShell({ basePath, params, facets, total, currency, digits
         >
           <div className="mb-2 flex items-center justify-between lg:hidden">
             <h2 className="text-base font-semibold">Filters</h2>
-            <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="rounded-md px-2 py-1 text-sm underline">
+            <button ref={closeRef} type="button" onClick={() => setOpen(false)} className="rounded-lg px-2 py-1 text-sm underline">
               Close
             </button>
           </div>
@@ -179,7 +179,7 @@ export function CatalogShell({ basePath, params, facets, total, currency, digits
               Clear all filters
             </button>
           )}
-          <button type="button" onClick={() => setOpen(false)} className="mt-4 h-10 w-full rounded-md bg-accent text-sm font-medium text-accent-foreground lg:hidden">
+          <button type="button" onClick={() => setOpen(false)} className="mt-4 h-11 w-full rounded-lg bg-accent text-sm font-medium text-accent-foreground lg:hidden">
             Show {total} {total === 1 ? "product" : "products"}
           </button>
         </aside>

@@ -13,9 +13,9 @@ async function CartContent() {
 
 export default function CartPage() {
   return (
-    <div className="mx-auto max-w-5xl p-6">
-      <h1 className="mb-6 text-3xl font-semibold">Your cart</h1>
-      <Suspense fallback={<p className="text-neutral-600">Loading cart...</p>}>
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <h1 className="mb-8 text-3xl font-semibold sm:text-4xl">Your cart</h1>
+      <Suspense fallback={<p className="text-muted">Loading cart...</p>}>
         <CartContent />
       </Suspense>
     </div>

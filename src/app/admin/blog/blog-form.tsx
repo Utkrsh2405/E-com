@@ -284,7 +284,7 @@ export default function BlogForm({
         </div>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         {/* Main column */}
         <div className="min-w-0 space-y-5">
           <div>
@@ -298,7 +298,7 @@ export default function BlogForm({
               required
               maxLength={LIMITS.title}
               aria-invalid={fe.title ? true : undefined}
-              className="w-full border-0 border-b border-border bg-transparent px-0 pb-2 text-3xl font-semibold leading-tight text-text outline-none placeholder:text-muted/60 focus-visible:border-ring aria-[invalid=true]:border-danger"
+              className="w-full border-0 border-b border-border bg-transparent px-0 pb-2 text-3xl font-semibold leading-tight text-text outline-none focus-visible:border-ring aria-[invalid=true]:border-danger"
             />
             {fe.title && <p role="alert" className="mt-1 text-[13px] text-danger">{fe.title}</p>}
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -327,7 +327,7 @@ export default function BlogForm({
                 }}
                 placeholder="auto-generated-from-title"
                 aria-invalid={fe.slug ? true : undefined}
-                className="min-w-0 flex-1 bg-transparent font-mono text-text outline-none placeholder:text-muted/60 aria-[invalid=true]:text-danger"
+                className="min-w-0 flex-1 bg-transparent font-mono text-text outline-none aria-[invalid=true]:text-danger"
               />
               <button
                 type="button"

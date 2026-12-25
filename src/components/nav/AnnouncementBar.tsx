@@ -74,7 +74,7 @@ export function AnnouncementBar({ config, preview = false }: { config: HeaderCon
             }
             window.dispatchEvent(new Event(EVT));
           }}
-          className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded hover:bg-white/10"
+          className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded hover:bg-current/8"
         >
           <CloseIcon className="h-4 w-4" />
         </button>

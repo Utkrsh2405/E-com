@@ -51,7 +51,7 @@ export function PresetGallery({ presets, categories, activeId }: { presets: Gall
             onChange={(e) => setQ(e.target.value)}
             placeholder={`Search ${presets.length} presets, e.g. "state", "profit", "hourly"`}
             aria-label="Search report presets"
-            className="w-full rounded-lg border border-border bg-surface py-2.5 pl-9 pr-3 text-sm text-text placeholder:text-muted focus-visible:outline-2 focus-visible:outline-ring"
+            className="w-full rounded-lg border border-border bg-surface py-2.5 pl-9 pr-3 text-sm text-text focus-visible:outline-2 focus-visible:outline-ring"
           />
         </div>
         <span className="text-xs text-muted" aria-live="polite">{shown.length} of {presets.length} presets</span>
@@ -68,7 +68,7 @@ export function PresetGallery({ presets, categories, activeId }: { presets: Gall
         ))}
       </div>
 
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {shown.map((p) => (
           <li key={p.id}>
             <Link

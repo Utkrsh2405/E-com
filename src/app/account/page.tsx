@@ -1,7 +1,8 @@
+import { formatDay } from "@/lib/dates";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Avatar } from "@/components/account/Avatar";
-import { Alert, Card, CardBody, CardHeader, EmptyState, PageHeader } from "@/components/ui";
+import { Alert, ButtonLink, Card, CardBody, CardHeader, EmptyState, PageHeader } from "@/components/ui";
 import { StatusBadge } from "@/components/ui/sales";
 import { hasPendingTempPassword } from "@/lib/users/data";
 import { listOwnOrders } from "@/lib/users/orders";
@@ -20,18 +21,18 @@ async function Dashboard() {
           You are using a temporary password. <Link href="/account/security" className="underline">Choose a new one</Link>.
         </Alert>
       )}
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader title="Recent orders" actions={total > 3 ? <Link href="/account/orders" className="text-[13px] text-accent hover:underline">View all</Link> : undefined} />
           <CardBody>
             {orders.length === 0 ? (
-              <EmptyState title="No orders yet" description="When you place an order it will show up here." />
+              <EmptyState title="No orders yet" description="When you place an order it will show up here." action={<ButtonLink href="/products" variant="primary">Start shopping</ButtonLink>} />
             ) : (
               <ul className="divide-y divide-border">
                 {orders.map((o) => (
-                  <li key={o.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                  <li key={o.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 text-sm">
                     <Link href={`/account/orders/${o.id}`} className="font-medium text-accent hover:underline">Order #{o.number}</Link>
-                    <span className="text-muted">{o.createdAt.toISOString().slice(0, 10)}</span>
+                    <span className="text-muted">{formatDay(o.createdAt)}</span>
                     <StatusBadge status={o.status} />
                     <span className="tabular-nums">{formatINR(o.totalPaise)}</span>
                   </li>
@@ -47,7 +48,7 @@ async function Dashboard() {
             <div className="min-w-0 text-sm">
               <p className="truncate font-medium text-text">{user.name || "No name set"}</p>
               <p className="truncate text-muted">{user.email}</p>
-              <p className="text-xs text-muted">Member since {user.createdAt.toISOString().slice(0, 10)}</p>
+              <p className="text-xs text-muted">Member since {formatDay(user.createdAt)}</p>
             </div>
           </CardBody>
         </Card>

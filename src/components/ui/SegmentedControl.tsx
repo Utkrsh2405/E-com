@@ -14,7 +14,7 @@ export function SegmentedControl({ items, className, label = "Sections" }: { ite
           aria-current={it.active ? "page" : undefined}
           className={cn(
             "whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-            it.active ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text",
+            it.active ? "bg-surface text-text shadow-card" : "text-muted hover:text-text",
           )}
         >
           {it.label}

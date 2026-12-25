@@ -80,7 +80,7 @@ export function AddSectionGallery({ disabled, onPick, onClose, heading = "Add a 
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search, for example photo, reviews or button"
-            className="h-11 w-full rounded-lg border border-border-strong bg-surface pl-9 pr-3 text-sm text-text placeholder:text-muted focus-visible:outline-2 focus-visible:outline-ring"
+            className="h-11 w-full rounded-lg border border-border-strong bg-surface pl-9 pr-3 text-sm text-text focus-visible:outline-2 focus-visible:outline-ring"
           />
         </label>
       </div>

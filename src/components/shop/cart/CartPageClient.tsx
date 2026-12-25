@@ -13,10 +13,10 @@ export function CartPageClient({ initial }: { initial: Quote }) {
 
   if (q.lines.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-neutral-300 p-10 text-center">
-        <p className="text-lg font-medium">Your cart is empty</p>
-        <p className="mt-1 text-neutral-600">Looks like you haven&apos;t added anything yet.</p>
-        <Link href="/products" className="mt-4 inline-block rounded-md bg-black px-5 py-2.5 text-white">
+      <div className="rounded-2xl border border-dashed border-border-strong px-6 py-20 text-center">
+        <p className="text-xl font-semibold">Your cart is empty</p>
+        <p className="mt-1 text-muted">Looks like you haven&apos;t added anything yet.</p>
+        <Link href="/products" className="mt-6 inline-block rounded-lg bg-accent px-5 py-3 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover">
           Continue shopping
         </Link>
       </div>
@@ -24,7 +24,7 @@ export function CartPageClient({ initial }: { initial: Quote }) {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_380px]">
       <div>
         <FreeShippingBar quote={q} />
         <CartLines quote={q} c={c} />
@@ -35,18 +35,18 @@ export function CartPageClient({ initial }: { initial: Quote }) {
           <Upsell quote={q} c={c} />
         </div>
       </div>
-      <aside className="h-fit space-y-4 rounded-lg border border-neutral-200 p-4 lg:sticky lg:top-6">
-        <h2 className="font-semibold">Order summary</h2>
+      <aside className="h-fit space-y-5 rounded-2xl border border-border bg-surface p-6 text-text shadow-card lg:sticky lg:top-24">
+        <h2 className="text-lg font-semibold">Order summary</h2>
         <DiscountBox quote={q} c={c} />
         {c.message && (
-          <p role={c.message.tone === "error" ? "alert" : "status"} className={`text-sm ${c.message.tone === "error" ? "text-red-600" : c.message.tone === "success" ? "text-green-700" : "text-neutral-600"}`}>
+          <p role={c.message.tone === "error" ? "alert" : "status"} className={`text-sm ${c.message.tone === "error" ? "text-danger" : c.message.tone === "success" ? "text-success" : "text-muted"}`}>
             {c.message.text}
           </p>
         )}
         <ShippingEstimator quote={q} c={c} />
         <Totals quote={q} />
         <CheckoutLink quote={q} busy={c.busy} />
-        <p className="text-xs text-neutral-500">Shipping, taxes and gift cards are finalized at checkout.</p>
+        <p className="text-xs text-muted">Shipping, taxes and gift cards are finalized at checkout.</p>
       </aside>
     </div>
   );

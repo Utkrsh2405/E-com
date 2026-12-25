@@ -46,7 +46,7 @@ export function SitemapForm({ initial, counts }: { initial: SitemapConfig; count
             <span>Type</span><span>Change frequency</span><span>Priority</span>
           </div>
           {SITEMAP_TYPES.map((t) => (
-            <div key={t} className="grid items-center gap-3 sm:grid-cols-[1.4fr_1fr_1fr]">
+            <div key={t} className="grid grid-cols-1 items-center gap-3 sm:grid-cols-[1.4fr_1fr_1fr]">
               <Switch label={`${TYPE_LABEL[t]}${counts[t] != null ? ` (${counts[t]})` : ""}`} checked={cfg.include[t]} onChange={(e) => upd((d) => void (d.include[t] = e.target.checked))} />
               <Select aria-label={`${TYPE_LABEL[t]} change frequency`} value={cfg.changefreq[t]} onChange={(e) => upd((d) => void (d.changefreq[t] = e.target.value as ChangeFreq))}>
                 {CHANGEFREQS.map((f) => <option key={f} value={f}>{f}</option>)}
@@ -70,7 +70,7 @@ export function SitemapForm({ initial, counts }: { initial: SitemapConfig; count
           <div className="space-y-2">
             <p className="text-sm font-medium">Custom URLs</p>
             {cfg.extraUrls.map((x, i) => (
-              <div key={i} className="grid items-center gap-2 sm:grid-cols-[1fr_8rem_6rem_auto]">
+              <div key={i} className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[1fr_8rem_6rem_auto]">
                 <Input aria-label="URL" value={x.url} placeholder="/lookbook or https://..." onChange={(e) => upd((d) => void (d.extraUrls[i].url = e.target.value))} />
                 <Select aria-label="Change frequency" value={x.changefreq} onChange={(e) => upd((d) => void (d.extraUrls[i].changefreq = e.target.value as ChangeFreq))}>
                   {CHANGEFREQS.map((f) => <option key={f} value={f}>{f}</option>)}
@@ -88,7 +88,7 @@ export function SitemapForm({ initial, counts }: { initial: SitemapConfig; count
 
       <Card>
         <CardHeader title="Output" />
-        <CardBody className="grid gap-4 sm:grid-cols-3">
+        <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1">
             <label htmlFor="sm-lm" className="block text-sm font-medium">Last modified source</label>
             <Select id="sm-lm" value={cfg.lastModSource} onChange={(e) => upd((d) => void (d.lastModSource = e.target.value as SitemapConfig["lastModSource"]))}>

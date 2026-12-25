@@ -36,7 +36,7 @@ export default async function ShippingSettingsPage() {
       {presets.length > 0 && (
         <Card>
           <CardHeader title="Quick start presets" description="One click creates a zone with sensible rates you can edit afterwards." />
-          <CardBody className="grid gap-3 sm:grid-cols-2">
+          <CardBody className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {presets.map((p) => (
               <form key={p.key} action={applyPreset} className="rounded-lg border border-border p-4">
                 <input type="hidden" name="preset" value={p.key} />

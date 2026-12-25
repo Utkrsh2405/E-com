@@ -49,7 +49,7 @@ export function FrequentlyBought({ items }: { items: BundleItem[] }) {
       </ul>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <p className="text-sm">Total: <strong>{formatMoney(total, items[0]?.currency ?? "INR")}</strong></p>
-        <button type="button" onClick={addAll} disabled={pending || chosen.length === 0} className="h-10 rounded-md bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-50">
+        <button type="button" onClick={addAll} disabled={pending || chosen.length === 0} className="h-10 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-50">
           {pending ? "Adding…" : `Add ${chosen.length} to cart`}
         </button>
         <span role="status" aria-live="polite" className="text-sm text-muted">{msg}</span>

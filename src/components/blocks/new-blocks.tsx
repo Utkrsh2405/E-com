@@ -82,7 +82,7 @@ export const Section: BlockDef<SectionProps> = {
       if (!ctx.editing) return null;
       return (
         <div className={`${box(ctx, "max-w-6xl")} py-6`}>
-          <div className="rounded border border-dashed border-neutral-300 p-4 text-center text-sm text-neutral-500">Empty section: add blocks inside</div>
+          <div className="rounded border border-dashed border-current/15 p-4 text-center text-sm text-neutral-500">Empty section: add blocks inside</div>
         </div>
       );
     }
@@ -281,10 +281,10 @@ export const TextBlock: BlockDef<TextProps> = {
 /* ---------- Button ---------- */
 
 const BTN_STYLE: Record<string, string> = {
-  primary: "bg-[color:var(--theme-primary,#4f46e5)] text-white hover:opacity-90",
+  primary: "bg-[color:var(--theme-primary,#0f5c4d)] text-white hover:opacity-90",
   secondary: "bg-[color:var(--theme-secondary,#171717)] text-white hover:opacity-90",
-  outline: "border border-[color:var(--theme-primary,#4f46e5)] text-[color:var(--theme-primary,#4f46e5)] hover:bg-neutral-100",
-  ghost: "text-[color:var(--theme-primary,#4f46e5)] hover:bg-neutral-100",
+  outline: "border border-[color:var(--theme-primary,#0f5c4d)] text-brand hover:bg-current/8",
+  ghost: "text-brand hover:bg-current/8",
 };
 const BTN_SIZE: Record<string, string> = { sm: "px-3 py-1.5 text-sm", md: "px-5 py-2.5 text-sm", lg: "px-7 py-3.5 text-base" };
 

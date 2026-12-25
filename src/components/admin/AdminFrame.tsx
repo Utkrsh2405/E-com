@@ -24,6 +24,7 @@ export function useSetAdminChromeHidden(hidden: boolean) {
 
 // Rail layout is pure CSS keyed off <html data-sb="c"> (desktop only), so the mobile drawer is untouched.
 const RAIL_CSS = `
+.admin-aside .sb-icon{display:none}
 @media (min-width:1024px){
   .admin-aside{transition:width .2s ease}
   .admin-wrap{padding-left:16rem;transition:padding-left .2s ease}
@@ -32,6 +33,8 @@ const RAIL_CSS = `
   html[data-sb="c"] .admin-aside .sb-label,
   html[data-sb="c"] .admin-aside .sb-group-btn{display:none}
   html[data-sb="c"] .admin-aside .sb-divider{display:block}
+  html[data-sb="c"] .admin-aside .sb-icon{display:block}
+  html[data-sb="c"] .admin-aside .sb-items{margin:0;padding:0;border:0}
   html[data-sb="c"] .admin-aside .sb-items[hidden]{display:block}
   html[data-sb="c"] .admin-aside a{justify-content:center;padding-left:0;padding-right:0}
   html[data-sb="c"] .admin-aside .sb-head{flex-direction:column;justify-content:center;gap:.25rem;height:auto;padding:.5rem 0}
@@ -63,7 +66,7 @@ export function AdminFrame({ groups, userMenu, children }: { groups: NavGroup[];
               {userMenu}
             </Topbar>
           </div>
-          <main id="admin-main" className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+          <main id="admin-main" className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
             {children}
           </main>
         </div>

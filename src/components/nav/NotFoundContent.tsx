@@ -5,16 +5,16 @@ import { getPopularCollections } from "@/lib/site/popular";
 
 // Colours follow the site theme (--background / --foreground) so the page is readable in both light and dark mode.
 const primary =
-  "inline-flex h-11 items-center rounded-md bg-[var(--foreground)] px-5 text-sm font-medium text-[var(--background)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2";
+  "inline-flex h-11 items-center rounded-lg bg-accent px-5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2";
 const outline =
-  "inline-flex h-11 items-center rounded-md border border-neutral-400/60 px-5 text-sm font-medium hover:bg-neutral-500/10 focus-visible:outline-2 focus-visible:outline-offset-2";
+  "inline-flex h-11 items-center rounded-lg border border-border-strong px-5 text-sm font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2";
 
 async function PopularCollections() {
   const items = await getPopularCollections();
   if (!items.length) return null;
   return (
     <section aria-labelledby="nf-popular" className="mt-10">
-      <h2 id="nf-popular" className="text-sm font-semibold uppercase tracking-wide opacity-70">
+      <h2 id="nf-popular" className="text-sm font-semibold">
         Popular collections
       </h2>
       <ul className="mt-3 flex flex-wrap justify-center gap-2">
@@ -22,7 +22,7 @@ async function PopularCollections() {
           <li key={c.slug}>
             <Link
               href={`/collections/${encodeURIComponent(c.slug)}`}
-              className="inline-flex rounded-full border border-neutral-400/60 px-4 py-2 text-sm hover:bg-neutral-500/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="inline-flex rounded-full border border-border-strong px-4 py-2 text-sm hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               {c.title}
             </Link>
@@ -37,8 +37,8 @@ async function PopularCollections() {
 export function NotFoundContent() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-4 py-20 text-center">
-      <p className="text-sm font-semibold opacity-70">Error 404</p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">We could not find that page</h1>
+      <p className="text-7xl font-semibold tracking-tight text-accent">404</p>
+      <h1 className="mt-4 text-3xl font-semibold sm:text-4xl">We could not find that page</h1>
       <p className="mt-3 opacity-75">The link may be old or mistyped. Try searching, or head back to the shop.</p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link href="/" className={primary}>

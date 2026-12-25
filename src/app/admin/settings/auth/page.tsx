@@ -76,7 +76,7 @@ async function Content() {
             AUTH_FACEBOOK_ID / AUTH_FACEBOOK_SECRET environment variables are used instead.
           </p>
         </div>
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           {google && (
             <div className="space-y-4">
               <ProviderCard p={google} />

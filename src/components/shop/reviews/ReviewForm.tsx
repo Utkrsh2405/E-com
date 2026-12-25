@@ -5,7 +5,7 @@ import { submitReview, type ReviewFormState } from "@/lib/reviews/actions";
 import { REVIEW_LIMITS } from "@/lib/reviews/validate";
 
 const initial: ReviewFormState = { ok: false, message: "" };
-const field = "w-full rounded-md border border-border-strong bg-transparent px-3 py-2 text-sm aria-[invalid=true]:border-danger";
+const field = "w-full rounded-lg border border-border-strong bg-transparent px-3 py-2 text-sm aria-[invalid=true]:border-danger";
 
 export function ReviewForm({ productId, defaultName = "" }: { productId: string; defaultName?: string }) {
   const [state, action, pending] = useActionState(submitReview, initial);
@@ -13,10 +13,10 @@ export function ReviewForm({ productId, defaultName = "" }: { productId: string;
   const [rating, setRating] = useState(0);
   const err = state.fieldErrors ?? {};
 
-  if (state.ok) return <p role="status" className="mt-6 rounded-md bg-success-soft p-3 text-sm text-success">{state.message}</p>;
+  if (state.ok) return <p role="status" className="mt-6 rounded-lg bg-success-soft p-3 text-sm text-success">{state.message}</p>;
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-6 h-10 rounded-md border border-border-strong px-4 text-sm font-medium hover:bg-surface-muted">
+      <button type="button" onClick={() => setOpen(true)} className="mt-6 h-10 rounded-lg border border-border-strong px-4 text-sm font-medium hover:bg-surface-muted">
         Write a review
       </button>
     );
@@ -60,8 +60,8 @@ export function ReviewForm({ productId, defaultName = "" }: { productId: string;
       </div>
       {state.message && !state.ok && <p role="alert" className="text-sm text-danger">{state.message}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={pending} className="h-10 rounded-md bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-50">{pending ? "Submitting…" : "Submit review"}</button>
-        <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-md px-3 text-sm underline">Cancel</button>
+        <button type="submit" disabled={pending} className="h-10 rounded-lg bg-accent px-4 text-sm font-medium text-accent-foreground disabled:opacity-50">{pending ? "Submitting…" : "Submit review"}</button>
+        <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-lg px-3 text-sm underline">Cancel</button>
       </div>
       <p className="text-xs text-muted">Reviews are moderated before they appear. Plain text only.</p>
     </form>

@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 const wrap: CSSProperties = { padding: "72px 24px 96px", textAlign: "center", color: "#525252", font: "14px/1.5 system-ui,sans-serif" };
-const primary: CSSProperties = { background: "#4f46e5", color: "#fff", border: 0, borderRadius: 10, padding: "11px 20px", font: "600 14px system-ui,sans-serif", cursor: "pointer" };
+const primary: CSSProperties = { background: "#0f5c4d", color: "#fff", border: 0, borderRadius: 10, padding: "11px 20px", font: "600 14px system-ui,sans-serif", cursor: "pointer" };
 const secondary: CSSProperties = { background: "#fff", color: "#171717", border: "1px solid #d4d4d4", borderRadius: 10, padding: "10px 20px", font: "600 14px system-ui,sans-serif", cursor: "pointer" };
 
 /** Drawn with SVG so it needs no image files. Rendered inside the canvas frame (inline styles only). */
@@ -15,7 +15,7 @@ function Illustration() {
       <rect x="36" y="46" width="128" height="30" rx="6" fill="#eef2ff" stroke="#a5b4fc" strokeWidth="1.5" strokeDasharray="5 4" />
       <rect x="36" y="86" width="60" height="8" rx="4" fill="#e5e5e5" />
       <rect x="36" y="100" width="90" height="8" rx="4" fill="#f0f0f0" />
-      <circle cx="164" cy="104" r="14" fill="#4f46e5" />
+      <circle cx="164" cy="104" r="14" fill="#0f5c4d" />
       <path d="M164 97v14M157 104h14" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
@@ -54,7 +54,7 @@ export function AddHereTarget({ onClick }: { onClick: () => void }) {
           e.stopPropagation();
           onClick();
         }}
-        style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", maxWidth: 720, margin: "0 auto", minHeight: 72, border: "2px dashed #a5b4fc", borderRadius: 14, background: "#f5f7ff", color: "#4338ca", font: "600 15px system-ui,sans-serif", cursor: "pointer" }}
+        style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", maxWidth: 720, margin: "0 auto", minHeight: 72, border: "2px dashed #a5b4fc", borderRadius: 14, background: "#f5f7ff", color: "#0b473b", font: "600 15px system-ui,sans-serif", cursor: "pointer" }}
       >
         <span aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }}>
           +

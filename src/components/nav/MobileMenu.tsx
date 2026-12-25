@@ -56,23 +56,23 @@ export function MobileMenu({ items, style, extra }: { items: NavItem[]; style: H
         aria-expanded={open}
         aria-controls={id}
         aria-label={open ? "Close menu" : "Open menu"}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-lg hover:bg-current/8 focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         {open ? <CloseIcon /> : <MenuIcon />}
       </button>
       {open ? (
-        <nav id={id} aria-label="Mobile" className={`absolute z-40 max-h-[80vh] overflow-y-auto border-neutral-200 bg-[var(--hdr-bg,var(--background))] p-4 text-[var(--hdr-fg,var(--foreground))] shadow-lg ${panel}`}>
+        <nav id={id} aria-label="Mobile" className={`absolute z-40 max-h-[80vh] overflow-y-auto border-border bg-[var(--hdr-bg,var(--surface))] p-4 text-[var(--hdr-fg,var(--foreground))] shadow-float ${panel}`}>
           <ul className="space-y-1 text-base">
             {items.map((it) => (
               <li key={`${it.label}|${it.href}`}>
-                <A href={it.href} onClick={() => setOpen(false)} className="block rounded px-2 py-2 font-medium hover:bg-black/5">
+                <A href={it.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2.5 font-medium hover:bg-current/8">
                   {it.label}
                 </A>
                 {it.children?.length ? (
-                  <ul className="ml-3 border-l border-neutral-200 pl-2">
+                  <ul className="ml-3 border-l border-border pl-2">
                     {it.children.map((c) => (
                       <li key={`${c.label}|${c.href}`}>
-                        <A href={c.href} onClick={() => setOpen(false)} className="block rounded px-2 py-1.5 text-sm opacity-80 hover:bg-black/5">
+                        <A href={c.href} onClick={() => setOpen(false)} className="block rounded px-2 py-1.5 text-sm opacity-80 hover:bg-current/8">
                           {c.label}
                         </A>
                       </li>
@@ -83,7 +83,7 @@ export function MobileMenu({ items, style, extra }: { items: NavItem[]; style: H
             ))}
             {extra?.map((x) => (
               <li key={x.href}>
-                <A href={x.href} onClick={() => setOpen(false)} className="block rounded px-2 py-2 hover:bg-black/5">
+                <A href={x.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2.5 font-medium hover:bg-current/8">
                   {x.label}
                 </A>
               </li>

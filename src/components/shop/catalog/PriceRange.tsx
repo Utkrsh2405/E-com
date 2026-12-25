@@ -60,12 +60,12 @@ export function PriceRange({
         <input type="range" min={lo} max={hi} step={step} value={b} aria-label="Maximum price slider" onChange={(e) => setB(Math.max(clamp(Number(e.target.value)), a))} className={thumb} />
       </div>
       <div className="mt-3 flex items-center gap-2 text-sm">
-        <label className="flex flex-1 items-center gap-1 rounded-md border border-border-strong px-2">
+        <label className="flex flex-1 items-center gap-1 rounded-lg border border-border-strong px-2">
           <span className="text-muted">{sym}</span>
           <input type="number" inputMode="decimal" aria-label="Minimum price" value={a} min={lo} max={hi} onChange={(e) => setA(Math.min(clamp(Number(e.target.value)), b))} className="h-8 w-full bg-transparent outline-none" />
         </label>
         <span aria-hidden className="text-muted">to</span>
-        <label className="flex flex-1 items-center gap-1 rounded-md border border-border-strong px-2">
+        <label className="flex flex-1 items-center gap-1 rounded-lg border border-border-strong px-2">
           <span className="text-muted">{sym}</span>
           <input type="number" inputMode="decimal" aria-label="Maximum price" value={b} min={lo} max={hi} onChange={(e) => setB(Math.max(clamp(Number(e.target.value)), a))} className="h-8 w-full bg-transparent outline-none" />
         </label>

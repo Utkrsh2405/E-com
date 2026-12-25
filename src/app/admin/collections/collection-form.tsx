@@ -62,7 +62,7 @@ export function CollectionForm({
       <input type="hidden" name="ruleSet" value={type === "SMART" ? JSON.stringify(rules) : ""} />
       <input type="hidden" name="productIds" value={type === "MANUAL" ? JSON.stringify(products.map((p) => p.id)) : "[]"} />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader title="Details" description="Name and URL of the collection." />
@@ -99,7 +99,7 @@ export function CollectionForm({
 
           <Card>
             <CardHeader title="Images" description="Shown on collection cards and as the page banner. Uploads go to the media library." />
-            <CardBody className="grid gap-6 sm:grid-cols-2">
+            <CardBody className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <ImageField label="Collection image" hint="Square, at least 800px." value={meta.image} onChange={(image) => patch({ image })} />
               <ImageField label="Banner" hint="Wide, around 1600x500." wide value={meta.banner} onChange={(banner) => patch({ banner })} />
             </CardBody>

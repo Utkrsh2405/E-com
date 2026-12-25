@@ -25,7 +25,7 @@ function href(p: { q?: string; category?: string; tag?: string; page?: number })
 }
 
 const chip = (active: boolean) =>
-  `rounded-full border px-3 py-1 text-sm ${active ? "border-current font-semibold" : "border-black/15 opacity-80 hover:opacity-100 dark:border-white/20"}`;
+  `rounded-full border px-3 py-1 text-sm ${active ? "border-accent bg-accent-soft font-medium text-accent-soft-foreground" : "border-border opacity-80 hover:opacity-100"}`;
 
 async function Listing({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
@@ -50,8 +50,8 @@ async function Listing({ searchParams }: { searchParams: SP }) {
       <form action="/blog" role="search" className="mb-4 flex gap-2">
         {category && <input type="hidden" name="category" value={category} />}
         {tag && <input type="hidden" name="tag" value={tag} />}
-        <input type="search" name="q" defaultValue={q} placeholder="Search posts" aria-label="Search posts" className="w-full rounded-lg border border-black/15 bg-transparent px-3 py-2 dark:border-white/20" />
-        <button type="submit" className="rounded-lg border border-black/15 px-4 py-2 dark:border-white/20">Search</button>
+        <input type="search" name="q" defaultValue={q} placeholder="Search posts" aria-label="Search posts" className="w-full rounded-lg border border-border bg-transparent px-3 py-2" />
+        <button type="submit" className="rounded-lg border border-border px-4 py-2">Search</button>
       </form>
       {tax.categories.length > 0 && (
         <nav aria-label="Categories" className="mb-3 flex flex-wrap gap-2">
@@ -82,7 +82,7 @@ async function Listing({ searchParams }: { searchParams: SP }) {
       ) : (
         <>
           {hero && <div className="mb-6"><BlogCard post={hero} featured priority /></div>}
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((p) => <BlogCard key={p.id} post={p} />)}
           </div>
         </>
@@ -100,8 +100,8 @@ async function Listing({ searchParams }: { searchParams: SP }) {
 
 export default function BlogIndexPage({ searchParams }: { searchParams: SP }) {
   return (
-    <div className="mx-auto max-w-6xl p-6">
-      <h1 className="mb-6 text-3xl font-semibold">Blog</h1>
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <h1 className="mb-8 text-3xl font-semibold sm:text-4xl">Blog</h1>
       <Suspense fallback={<p className="opacity-60">Loading...</p>}>
         <Listing searchParams={searchParams} />
       </Suspense>

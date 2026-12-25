@@ -18,7 +18,7 @@ export default async function PluginsPage() {
         Only modules marked &quot;Available&quot; have working functionality today. Placeholders save the switch but have no effect until the
         feature is built.
       </Alert>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {PLUGINS.map((p) => {
           const on = states[p.id];
           return (

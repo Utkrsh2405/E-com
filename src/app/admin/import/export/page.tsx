@@ -30,11 +30,11 @@ export default async function ExportPage() {
       <Alert tone="info" className="mb-6">
         Exports contain customer and order data. Handle the files carefully. Every download is recorded in the audit log, and cells that start with = + - or @ are prefixed with an apostrophe to prevent spreadsheet formula injection.
       </Alert>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="lg:col-span-2">
           <CardHeader title="Products and variants" description={`${n(nProducts)} products in the catalog. Leave filters empty to export everything.`} />
           <CardBody>
-            <form method="get" action="/api/admin/import/export/products" className="grid gap-4 md:grid-cols-4">
+            <form method="get" action="/api/admin/import/export/products" className="grid grid-cols-1 gap-4 md:grid-cols-4">
               <Field label="Search" htmlFor="p-q" hint="Title, handle or SKU">
                 <Input id="p-q" name="q" maxLength={100} />
               </Field>
@@ -81,7 +81,7 @@ export default async function ExportPage() {
         <Card>
           <CardHeader title="Orders" description={`${n(nOrders)} orders. One row per line item, with order totals repeated.`} />
           <CardBody>
-            <form method="get" action="/api/admin/import/export/orders" className="grid gap-4 sm:grid-cols-2">
+            <form method="get" action="/api/admin/import/export/orders" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="From" htmlFor="o-from">
                 <Input id="o-from" name="from" type="date" />
               </Field>

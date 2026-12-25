@@ -88,7 +88,7 @@ export function StoreForm({ profile, checkout }: { profile: StoreProfile; checko
         <CardHeader title="Store profile" description="Shown on invoices, emails and the storefront footer." actions={<Button loading={busy === "p"} onClick={saveP}>Save profile</Button>} />
         <CardBody className="space-y-6">
           {pm && <Alert tone={pm.tone}>{pm.text}</Alert>}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Store name" htmlFor="s-name" required><Input id="s-name" value={p.name} onChange={(e) => set("name", e.target.value)} maxLength={120} /></Field>
             <Field label="Legal business name" htmlFor="s-legal"><Input id="s-legal" value={p.legalName ?? ""} onChange={(e) => set("legalName", e.target.value)} /></Field>
             <Field label="Contact email" htmlFor="s-email"><Input id="s-email" type="email" value={p.email ?? ""} onChange={(e) => set("email", e.target.value)} /></Field>
@@ -98,7 +98,7 @@ export function StoreForm({ profile, checkout }: { profile: StoreProfile; checko
 
           <div>
             <h3 className="mb-2 text-sm font-semibold text-text">Business address</h3>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Address line 1" htmlFor="a1"><Input id="a1" value={p.address.line1 ?? ""} onChange={(e) => setAddr("line1", e.target.value)} /></Field>
               <Field label="Address line 2" htmlFor="a2"><Input id="a2" value={p.address.line2 ?? ""} onChange={(e) => setAddr("line2", e.target.value)} /></Field>
               <Field label="City" htmlFor="a3"><Input id="a3" value={p.address.city ?? ""} onChange={(e) => setAddr("city", e.target.value)} /></Field>
@@ -108,12 +108,12 @@ export function StoreForm({ profile, checkout }: { profile: StoreProfile; checko
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <ImageField label="Logo" value={p.logoUrl ?? ""} onChange={(v) => set("logoUrl", v)} hint="Transparent PNG, at least 256px wide." />
             <ImageField label="Favicon" value={p.faviconUrl ?? ""} onChange={(v) => set("faviconUrl", v)} hint="Square, 64x64 or larger." />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Field label="Timezone" htmlFor="s-tz">
               <Select id="s-tz" value={p.timezone} onChange={(e) => set("timezone", e.target.value)}>
                 {[...new Set([p.timezone, ...TIMEZONES])].map((t) => <option key={t}>{t}</option>)}
@@ -132,7 +132,7 @@ export function StoreForm({ profile, checkout }: { profile: StoreProfile; checko
 
           <div>
             <h3 className="mb-2 text-sm font-semibold text-text">Social links</h3>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {SOCIAL.map((k) => (
                 <Field key={k} label={k[0].toUpperCase() + k.slice(1)} htmlFor={`soc-${k}`}>
                   <Input id={`soc-${k}`} value={p.social[k] ?? ""} onChange={(e) => setP((s) => ({ ...s, social: { ...s.social, [k]: e.target.value } }))} placeholder="https://" />
@@ -143,7 +143,7 @@ export function StoreForm({ profile, checkout }: { profile: StoreProfile; checko
 
           <div>
             <h3 className="mb-2 text-sm font-semibold text-text">Policy pages</h3>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {POLICIES.map(([k, label]) => (
                 <Field key={k} label={label} htmlFor={`pol-${k}`} hint="A /path on this site or an https:// URL.">
                   <Input id={`pol-${k}`} value={p.policies[k] ?? ""} onChange={(e) => setP((s) => ({ ...s, policies: { ...s.policies, [k]: e.target.value } }))} placeholder={`/pages/${k}`} />
@@ -158,12 +158,12 @@ export function StoreForm({ profile, checkout }: { profile: StoreProfile; checko
         <CardHeader title="Checkout" description="Stored under checkout-config; read with getCheckoutConfig()." actions={<Button loading={busy === "c"} onClick={saveC}>Save checkout</Button>} />
         <CardBody className="space-y-5">
           {cm && <Alert tone={cm.tone}>{cm.text}</Alert>}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Switch label="Allow guest checkout" checked={c.guestCheckout} onChange={(e) => setC({ ...c, guestCheckout: e.target.checked })} />
             <Switch label="Require phone number" checked={c.requirePhone} onChange={(e) => setC({ ...c, requirePhone: e.target.checked })} />
             <Switch label="Let customers add an order note" checked={c.orderNote} onChange={(e) => setC({ ...c, orderNote: e.target.checked })} />
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Field label="Low-stock threshold" htmlFor="c-low" hint="Flag variants at or below this stock.">
               <Input id="c-low" type="number" min={0} value={c.lowStockThreshold} onChange={(e) => setC({ ...c, lowStockThreshold: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />
             </Field>

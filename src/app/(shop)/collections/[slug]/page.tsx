@@ -51,7 +51,7 @@ async function CollectionContent({ params, searchParams }: Props) {
 
 export default function CollectionPage(props: Props) {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-6xl p-6"><CatalogSkeleton /></div>}>
+    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-10 sm:px-6"><CatalogSkeleton /></div>}>
       <CollectionContent {...props} />
     </Suspense>
   );

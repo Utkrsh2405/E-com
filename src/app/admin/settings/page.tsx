@@ -51,7 +51,7 @@ export default async function SettingsIndex() {
       status: !courier.length ? "off" : courier.every(testish) ? "test" : "connected", updated: latest(cat("COURIER")),
     },
     {
-      href: "/admin/settings/email", title: "Email", desc: "Resend, SendGrid or Brevo for sign-in codes and notices.",
+      href: "/admin/settings/email", title: "Email", desc: "Gmail, SMTP, Resend and more, for sign-in codes and order emails.",
       d: "M3 6h18v12H3zM3 7l9 7 9-7",
       status: !email.length ? "off" : email.every((r) => r.provider === "console") ? "test" : "connected", updated: latest(cat("EMAIL")),
     },
@@ -95,7 +95,7 @@ export default async function SettingsIndex() {
         <h1 className="text-2xl font-semibold tracking-tight text-text">Settings</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted">Connect the services your store runs on. Credentials are encrypted at rest and never shown again.</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {cards.map((s) => (
           <Card key={s.href} className="flex h-full flex-col p-5">
             <div className="flex items-start gap-4">

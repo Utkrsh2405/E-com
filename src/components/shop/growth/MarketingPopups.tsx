@@ -55,7 +55,7 @@ function ReminderBar({ cfg }: { cfg: MarketingConfig["reminderBar"] }) {
         : <a href={cfg.href} rel="noopener noreferrer" className="underline-offset-2 hover:underline">{inner}</a>
       ) : inner}
       {cfg.dismissible && (
-        <button type="button" aria-label="Dismiss announcement" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 leading-none hover:bg-black/10" onClick={() => { store.set(key, "1"); setHidden(true); }}>
+        <button type="button" aria-label="Dismiss announcement" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 leading-none hover:bg-current/8" onClick={() => { store.set(key, "1"); setHidden(true); }}>
           <span aria-hidden="true">x</span>
         </button>
       )}

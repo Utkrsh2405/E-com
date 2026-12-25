@@ -185,7 +185,7 @@ export function EditorBody({ image, srcName, alt, onClose, onDone, onUploaded }:
   const overLimit = estimate.bytes !== null && estimate.bytes > MAX_UPLOAD_BYTES;
   return (
     <>
-      <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="grid grid-cols-1 min-h-0 flex-1 gap-4 overflow-y-auto p-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="min-w-0 space-y-2">
           {image.downscaled && <Alert tone="warning">This image was larger than {MAX_SIDE}px and was scaled down before editing.</Alert>}
           <CropStage ww={work.w} wh={work.h} previewRef={preview} crop={crop} onCrop={setCrop} ratio={ratio} zoom={zoom} pan={pan} onPan={setPan} />

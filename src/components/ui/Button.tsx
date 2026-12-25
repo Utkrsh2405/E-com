@@ -6,10 +6,10 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-accent-foreground hover:bg-accent-hover border-transparent",
-  secondary: "bg-surface text-text border-border-strong hover:bg-surface-muted",
+  primary: "bg-accent text-accent-foreground border-transparent shadow-card hover:bg-accent-hover",
+  secondary: "bg-surface text-text border-border-strong shadow-card hover:bg-surface-muted",
   ghost: "bg-transparent text-text border-transparent hover:bg-surface-muted",
-  danger: "bg-danger text-white border-transparent hover:opacity-90",
+  danger: "bg-danger text-danger-foreground border-transparent shadow-card hover:opacity-90",
 };
 const sizes: Record<ButtonSize, string> = {
   sm: "h-8 px-3 text-[13px] gap-1.5",
@@ -19,7 +19,7 @@ const sizes: Record<ButtonSize, string> = {
 
 export function buttonClasses(variant: ButtonVariant = "primary", size: ButtonSize = "md", className?: string) {
   return cn(
-    "inline-flex items-center justify-center rounded-lg border font-medium whitespace-nowrap transition-colors",
+    "inline-flex items-center justify-center rounded-lg border font-medium whitespace-nowrap transition active:translate-y-px",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
     "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
     variants[variant],

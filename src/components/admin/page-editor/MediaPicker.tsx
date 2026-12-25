@@ -450,7 +450,7 @@ function UploadPane({ onUploaded, goLibrary }: { onUploaded: (items: LibItem[]) 
         />
         <p className="text-xs text-muted">JPEG, PNG, WebP, AVIF or GIF, up to 10MB each.</p>
       </div>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <label className="block text-[13px] font-medium">
           Folder
           <Input value={folder} onChange={(e) => setFolder(e.target.value)} maxLength={200} className="mt-1" />

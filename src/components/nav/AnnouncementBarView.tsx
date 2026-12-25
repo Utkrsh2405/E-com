@@ -67,7 +67,7 @@ export function AnnouncementStrip({
           type="button"
           aria-label="Close announcement"
           onClick={onDismiss}
-          className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-1"
+          className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded hover:bg-current/8 focus-visible:outline-2 focus-visible:outline-offset-1"
         >
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />

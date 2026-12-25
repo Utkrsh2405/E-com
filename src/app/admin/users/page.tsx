@@ -70,7 +70,7 @@ async function UsersList({ searchParams }: { searchParams: SP }) {
           </>
         }
       />
-      <form method="get" className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
+      <form method="get" className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6">
         <Input name="q" defaultValue={q} placeholder="Search name or email" aria-label="Search" className="lg:col-span-2" />
         <Select name="type" defaultValue={type} aria-label="User type">
           <option value="staff">Staff</option>

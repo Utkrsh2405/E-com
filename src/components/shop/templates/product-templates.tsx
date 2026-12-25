@@ -20,7 +20,7 @@ export type ProductTemplateProps = {
 
 function Breadcrumbs({ title, type }: { title: string; type: string | null }) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-3 text-xs text-muted">
+    <nav aria-label="Breadcrumb" className="mb-5 text-[13px] text-muted">
       <ol className="flex flex-wrap items-center gap-1">
         <li><Link href="/" className="hover:underline">Home</Link></li>
         <li aria-hidden>/</li>
@@ -38,20 +38,20 @@ function Breadcrumbs({ title, type }: { title: string; type: string | null }) {
   );
 }
 
-const acc = "group border-b border-border py-3";
-const accSum = "flex cursor-pointer list-none items-center justify-between text-sm font-medium";
+const acc = "group border-b border-border py-4";
+const accSum = "flex cursor-pointer list-none items-center justify-between text-[15px] font-medium";
 
 function Info({ product, client, country, rating, hideTitle = false }: ProductTemplateProps & { hideTitle?: boolean }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-7">
       <div>
         <Breadcrumbs title={product.title} type={product.productType} />
         {product.vendor && (
-          <Link href={`/products?vendor=${encodeURIComponent(product.vendor)}`} className="text-xs font-medium uppercase tracking-wide text-muted hover:underline">
+          <Link href={`/products?vendor=${encodeURIComponent(product.vendor)}`} className="text-sm font-medium text-muted hover:underline">
             {product.vendor}
           </Link>
         )}
-        {!hideTitle && <h1 className="mt-1 text-3xl font-semibold leading-tight">{product.title}</h1>}
+        {!hideTitle && <h1 className="mt-1.5 text-3xl font-semibold leading-tight sm:text-4xl">{product.title}</h1>}
         {rating && (
           <a href="#reviews" className="mt-2 inline-block">
             <Stars value={rating.avg} count={rating.count} />
@@ -63,13 +63,13 @@ function Info({ product, client, country, rating, hideTitle = false }: ProductTe
       <div>
         {product.description && (
           <details open className={acc}>
-            <summary className={accSum}>Description <span aria-hidden className="text-muted">⌄</span></summary>
+            <summary className={accSum}>Description <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
             <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted">{product.description}</p>
           </details>
         )}
         {product.metafields.length > 0 && (
           <details className={acc}>
-            <summary className={accSum}>Details <span aria-hidden className="text-muted">⌄</span></summary>
+            <summary className={accSum}>Details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
               {product.metafields.map((m) => (
                 <div key={m.key} className="contents">
@@ -81,11 +81,11 @@ function Info({ product, client, country, rating, hideTitle = false }: ProductTe
           </details>
         )}
         <details className={acc}>
-          <summary className={accSum}>Shipping <span aria-hidden className="text-muted">⌄</span></summary>
+          <summary className={accSum}>Shipping <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
           <p className="mt-2 text-sm text-muted">Delivery cost and timing are estimated above for your location and confirmed at checkout.{client.requiresShipping ? "" : " This item does not require shipping."}</p>
         </details>
         <details className={acc}>
-          <summary className={accSum}>Returns &amp; support <span aria-hidden className="text-muted">⌄</span></summary>
+          <summary className={accSum}>Returns &amp; support <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
           <p className="mt-2 text-sm text-muted">Something wrong with your order? Contact us and quote your order number; eligibility follows the store&apos;s returns policy.</p>
         </details>
       </div>
@@ -96,8 +96,8 @@ function Info({ product, client, country, rating, hideTitle = false }: ProductTe
 export function DefaultProduct(p: ProductTemplateProps) {
   return (
     <ProductStateProvider product={p.client}>
-      <div className="mx-auto max-w-6xl p-4 sm:p-6">
-        <div className="grid gap-8 md:grid-cols-2">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-14">
           <ProductGallery />
           <Info {...p} />
         </div>
@@ -110,8 +110,8 @@ export function DefaultProduct(p: ProductTemplateProps) {
 export function StickyGalleryProduct(p: ProductTemplateProps) {
   return (
     <ProductStateProvider product={p.client}>
-      <div className="mx-auto max-w-6xl p-4 sm:p-6">
-        <div className="grid gap-8 md:grid-cols-[1fr_26rem]">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_26rem]">
           <ProductGallery layout="stack" />
           <div className="md:sticky md:top-6 md:self-start">
             <Info {...p} />
@@ -140,7 +140,7 @@ export function FullBleedHeroProduct(p: ProductTemplateProps) {
           </div>
         </div>
         <div className="mx-auto max-w-5xl p-4 sm:p-6">
-          <div className="grid gap-8 md:grid-cols-[1fr_24rem]">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-[1fr_24rem]">
             <ProductGallery />
             <Info {...p} hideTitle />
           </div>
@@ -154,7 +154,7 @@ export function FullBleedHeroProduct(p: ProductTemplateProps) {
 export function SplitScreenProduct(p: ProductTemplateProps) {
   return (
     <ProductStateProvider product={p.client}>
-      <div className="grid min-h-[80vh] md:grid-cols-2">
+      <div className="grid grid-cols-1 min-h-[80vh] md:grid-cols-2">
         <div className="p-4 sm:p-8">
           <ProductGallery />
         </div>

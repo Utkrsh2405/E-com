@@ -59,7 +59,7 @@ test("container inner layout: columns collapse on mobile by default", () => {
 
 test("backgrounds: color / gradient / image+overlay; theme tokens resolve", () => {
   const color = buildBlockStyles("b_c", styleSchema.parse({ background: { type: "color", color: "primary" } }));
-  assert.match(color.css, /background-color:var\(--theme-primary,#4f46e5\)/);
+  assert.match(color.css, /background-color:var\(--theme-primary,#0f5c4d\)/);
   const dark = buildBlockStyles("b_d", styleSchema.parse({ background: { type: "color", color: "#000" } }));
   assert.match(dark.css, /color:#ffffff/);
   const grad = buildBlockStyles("b_g", styleSchema.parse({ background: { type: "gradient", gradient: { from: "#ff0000", via: "accent", to: "#0000ff", angle: 45 } } }));
@@ -129,7 +129,7 @@ test("resolveColor", () => {
   assert.equal(resolveColor("#ABC"), "#abc");
   assert.equal(resolveColor("muted"), "var(--theme-muted,#f5f5f5)");
   for (const bad of ["red", "#12", "primary ", "var(--x)", "", null, 5]) {
-    assert.equal(resolveColor(bad), bad === "primary " ? "var(--theme-primary,#4f46e5)" : null);
+    assert.equal(resolveColor(bad), bad === "primary " ? "var(--theme-primary,#0f5c4d)" : null);
   }
 });
 

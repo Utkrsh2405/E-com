@@ -20,7 +20,7 @@ export default function PopupsForm({ initial }: { initial: MarketingConfig }) {
 
       <Card>
         <CardHeader title="Email-capture popup" description="Shown once per visitor per frequency window. Subscribers are listed under Marketing > Subscribers." />
-        <CardBody className="grid gap-4 sm:grid-cols-2">
+        <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2"><Switch checked={popup.enabled} onChange={(e) => set("popup", "enabled", e.target.checked)} label="Enable popup" /></div>
           <Field label="Trigger" htmlFor="p-trigger">
             <Select id="p-trigger" value={popup.trigger} onChange={(e) => set("popup", "trigger", e.target.value as typeof popup.trigger)}>
@@ -45,7 +45,7 @@ export default function PopupsForm({ initial }: { initial: MarketingConfig }) {
 
       <Card>
         <CardHeader title="Free-shipping progress bar" description="Slim bar that tracks the cart toward your free-shipping threshold. Use {amount} (remaining) and {threshold}." />
-        <CardBody className="grid gap-4 sm:grid-cols-2">
+        <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2"><Switch checked={bar.enabled} onChange={(e) => set("freeShippingBar", "enabled", e.target.checked)} label="Enable bar" /></div>
           <Field label="Threshold (major units)" htmlFor="b-thr" hint="e.g. 999 for 999.00"><Input id="b-thr" type="number" min={0} step="0.01" value={bar.thresholdPaise / 100} onChange={(e) => set("freeShippingBar", "thresholdPaise", Math.max(0, Math.round(Number(e.target.value) * 100) || 0))} /></Field>
           <Field label="Currency" htmlFor="b-cur" hint="Shown only when the cart is in this currency"><Input id="b-cur" maxLength={3} value={bar.currency} onChange={(e) => set("freeShippingBar", "currency", e.target.value.toUpperCase())} /></Field>
@@ -57,7 +57,7 @@ export default function PopupsForm({ initial }: { initial: MarketingConfig }) {
 
       <Card>
         <CardHeader title="Discount reminder bar" description="Announcement strip reminding shoppers of a code. Use {code} in the text." />
-        <CardBody className="grid gap-4 sm:grid-cols-2">
+        <CardBody className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2"><Switch checked={rem.enabled} onChange={(e) => set("reminderBar", "enabled", e.target.checked)} label="Enable bar" /></div>
           <Field label="Text" htmlFor="r-text"><Input id="r-text" maxLength={160} value={rem.text} onChange={(e) => set("reminderBar", "text", e.target.value)} /></Field>
           <Field label="Code" htmlFor="r-code"><Input id="r-code" maxLength={40} value={rem.code} onChange={(e) => set("reminderBar", "code", e.target.value.toUpperCase())} /></Field>

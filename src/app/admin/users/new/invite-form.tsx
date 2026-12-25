@@ -41,7 +41,7 @@ export function InviteForm({ roles, defaultRoleId }: { roles: RoleOpt[]; default
 
   return (
     <form action={action} className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Full name" htmlFor="iv-name" required error={state?.fieldErrors?.name}>
           <Input id="iv-name" name="name" required maxLength={80} autoComplete="off" />
         </Field>
@@ -58,7 +58,7 @@ export function InviteForm({ roles, defaultRoleId }: { roles: RoleOpt[]; default
       </Field>
       <fieldset>
         <legend className="mb-2 text-[13px] font-medium text-text">Additional roles</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {roles.map((r) => (
             <Checkbox key={r.id} name="extraRoleIds" value={r.id} label={r.name} />
           ))}

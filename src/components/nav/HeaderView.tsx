@@ -12,7 +12,7 @@ import { StorefrontThemeToggle } from "@/components/theme/StorefrontThemeToggle"
 
 export type HeaderSlots = { search?: ReactNode; account?: ReactNode; cart?: ReactNode; country?: ReactNode };
 
-const iconBtn = "inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-black/5";
+const iconBtn = "inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors hover:bg-current/8";
 
 /** Static stand-ins used by the designer preview. */
 export const previewSlots = (cfg: HeaderConfig): HeaderSlots => ({
@@ -26,7 +26,7 @@ function Logo({ cfg }: { cfg: HeaderConfig }) {
   const { imageUrl, text, height } = cfg.logo;
   return (
     <Link href="/" data-region="logo" className="inline-flex shrink-0 items-center font-semibold" aria-label={text || "Home"}>
-      {imageUrl ? <img src={imageUrl} alt={text || "Logo"} style={{ height }} className="w-auto max-w-[200px] object-contain" /> : <span className="text-lg">{text || "Store"}</span>}
+      {imageUrl ? <img src={imageUrl} alt={text || "Logo"} style={{ height }} className="w-auto max-w-[200px] object-contain" /> : <span className="text-xl tracking-tight">{text || "Store"}</span>}
     </Link>
   );
 }
@@ -39,13 +39,13 @@ function DesktopNav({ cfg, items }: { cfg: HeaderConfig; items: NavItem[] }) {
           const mega = findMega(cfg, it.label);
           return (
             <li key={`${it.label}|${it.href}`} className={`group ${mega ? "" : "relative"}`}>
-              <NavLink href={it.href} label={it.label} className="inline-flex min-h-10 items-center hover:opacity-70" />
+              <NavLink href={it.href} label={it.label} className="inline-flex min-h-10 items-center font-medium opacity-80 transition-opacity hover:opacity-100" />
               {mega ? (
-                <div className="absolute inset-x-0 top-full z-40 hidden border-y border-neutral-200 bg-[var(--hdr-bg,var(--background))] text-[var(--hdr-fg,var(--foreground))] shadow-lg group-focus-within:block group-hover:block">
+                <div className="absolute inset-x-0 top-full z-40 hidden border-y border-border bg-[var(--hdr-bg,var(--background))] text-[var(--hdr-fg,var(--foreground))] shadow-float group-focus-within:block group-hover:block">
                   <div className="mx-auto grid max-w-6xl gap-8 p-6 normal-case tracking-normal" style={{ gridTemplateColumns: `repeat(${mega.columns.length + (mega.promo ? 1 : 0)}, minmax(0, 1fr))` }}>
                     {mega.columns.map((col, ci) => (
                       <div key={ci}>
-                        {col.title ? <p className="mb-2 text-xs font-semibold uppercase tracking-wide opacity-60">{col.title}</p> : null}
+                        {col.title ? <p className="mb-2 text-sm font-semibold">{col.title}</p> : null}
                         <ul className="space-y-1.5">
                           {col.links.map((l) => (
                             <li key={`${l.label}|${l.href}`}>
@@ -56,7 +56,7 @@ function DesktopNav({ cfg, items }: { cfg: HeaderConfig; items: NavItem[] }) {
                       </div>
                     ))}
                     {mega.promo ? (
-                      <Link href={mega.promo.href || it.href} className="group/promo block overflow-hidden rounded-lg border border-neutral-200">
+                      <Link href={mega.promo.href || it.href} className="group/promo block overflow-hidden rounded-lg border border-border">
                         {mega.promo.image ? <img src={mega.promo.image} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" /> : null}
                         <span className="block p-3">
                           <span className="block text-sm font-semibold">{mega.promo.title}</span>
@@ -67,10 +67,10 @@ function DesktopNav({ cfg, items }: { cfg: HeaderConfig; items: NavItem[] }) {
                   </div>
                 </div>
               ) : it.children?.length ? (
-                <ul className="absolute left-0 z-40 hidden min-w-44 rounded border border-neutral-200 bg-[var(--hdr-bg,var(--background))] p-2 text-[var(--hdr-fg,var(--foreground))] shadow group-focus-within:block group-hover:block">
+                <ul className="absolute left-0 z-40 hidden min-w-52 rounded-xl border border-border bg-[var(--hdr-bg,var(--surface))] p-2 text-[var(--hdr-fg,var(--foreground))] shadow-float group-focus-within:block group-hover:block">
                   {it.children.map((c) => (
                     <li key={`${c.label}|${c.href}`}>
-                      <NavLink href={c.href} label={c.label} className="block rounded px-2 py-1.5 text-sm normal-case hover:bg-black/5" />
+                      <NavLink href={c.href} label={c.label} className="block rounded-lg px-3 py-2 text-sm normal-case hover:bg-current/8" />
                     </li>
                   ))}
                 </ul>
@@ -110,7 +110,7 @@ export function HeaderView({ config: cfg, items, slots = {}, preview = false }: 
   const pos = overlay ? "absolute inset-x-0 top-0 z-30" : cfg.sticky ? "sticky top-0 z-30" : "relative z-30";
   // Default surface follows the site theme (light or dark) instead of a fixed white, so the menu text is always readable.
   const surface = overlay ? "bg-transparent" : cfg.style.bg ? "" : "bg-[var(--background)] text-[var(--foreground)]";
-  const border = cfg.style.border && !overlay ? "border-b border-neutral-200" : "";
+  const border = cfg.style.border && !overlay ? "border-b border-border" : "";
 
   if (side) {
     const sidePos = cfg.style.sidePosition ?? "left";
@@ -138,7 +138,7 @@ export function HeaderView({ config: cfg, items, slots = {}, preview = false }: 
         <aside
           aria-label="Site"
           data-region="look"
-          className={`hidden md:flex md:h-full md:flex-col md:gap-6 md:overflow-y-auto md:p-4 ${surface} ${cfg.style.border ? (sidePos === "left" ? "border-r border-neutral-200" : "border-l border-neutral-200") : ""} ${SHADOW_CLASS[cfg.style.shadow]} ${FONT_CLASS[cfg.style.font]}`}
+          className={`hidden md:flex md:h-full md:flex-col md:gap-6 md:overflow-y-auto md:p-4 ${surface} ${cfg.style.border ? (sidePos === "left" ? "border-r border-border" : "border-l border-border") : ""} ${SHADOW_CLASS[cfg.style.shadow]} ${FONT_CLASS[cfg.style.font]}`}
           style={{ ...headerCssVars(cfg), width: sideWidth }}
         >
           <Logo cfg={cfg} />
@@ -146,12 +146,12 @@ export function HeaderView({ config: cfg, items, slots = {}, preview = false }: 
             <ul className={`flex flex-col gap-1 text-sm ${cfg.style.uppercaseMenu ? "uppercase tracking-wide" : ""}`}>
               {items.map((it) => (
                 <li key={`${it.label}|${it.href}`}>
-                  <NavLink href={it.href} label={it.label} className="block rounded px-2 py-2 hover:bg-black/5" />
+                  <NavLink href={it.href} label={it.label} className="block rounded px-2 py-2 hover:bg-current/8" />
                   {it.children?.length ? (
-                    <ul className="ml-3 border-l border-neutral-200 pl-2">
+                    <ul className="ml-3 border-l border-border pl-2">
                       {it.children.map((c) => (
                         <li key={`${c.label}|${c.href}`}>
-                          <NavLink href={c.href} label={c.label} className="block rounded px-2 py-1.5 text-xs normal-case opacity-80 hover:bg-black/5" />
+                          <NavLink href={c.href} label={c.label} className="block rounded px-2 py-1.5 text-xs normal-case opacity-80 hover:bg-current/8" />
                         </li>
                       ))}
                     </ul>
@@ -180,7 +180,7 @@ export function HeaderView({ config: cfg, items, slots = {}, preview = false }: 
       )}
       <header data-region="look" className={`relative ${surface} ${border} ${SHADOW_CLASS[cfg.style.shadow]} ${FONT_CLASS[cfg.style.font]}`} style={headerCssVars(cfg)}>
         {center || split ? (
-          <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4">
+          <div className="mx-auto grid min-h-[inherit] max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6">
             <div className="flex items-center justify-start">{split ? navNode : cfg.menuPosition === "left" ? navNode : null}</div>
             <div className="flex flex-col items-center py-2">
               <Logo cfg={cfg} />
@@ -192,7 +192,7 @@ export function HeaderView({ config: cfg, items, slots = {}, preview = false }: 
             </div>
           </div>
         ) : (
-          <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-2">
+          <div className="mx-auto flex min-h-[inherit] max-w-6xl items-center gap-6 px-4 py-2 sm:px-6">
             <Logo cfg={cfg} />
             <div className={`flex flex-1 items-center ${cfg.menuPosition === "left" ? "justify-start" : cfg.menuPosition === "center" ? "justify-center" : "justify-end"}`}>{navNode}</div>
             {actions}

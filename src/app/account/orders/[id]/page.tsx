@@ -1,3 +1,4 @@
+import { formatDay } from "@/lib/dates";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -28,15 +29,15 @@ async function OrderDetail({ params, searchParams }: Props) {
   const notice = cancel && Object.hasOwn(CANCEL_NOTICE, cancel) ? CANCEL_NOTICE[cancel] : null;
   const step = orderStep(order.status, order.shipments.map((s) => s.status));
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title={`Order #${order.number}`}
-        description={`Placed ${order.createdAt.toISOString().slice(0, 10)}`}
+        description={`Placed ${formatDay(order.createdAt)}`}
         actions={<><StatusBadge status={order.status} /><Link href="/account/orders" className="text-[13px] text-accent hover:underline">All orders</Link></>}
       />
       {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
       {step >= 0 && (
-        <ol aria-label="Order progress" className="grid grid-cols-4 gap-2 text-center text-xs">
+        <ol aria-label="Order progress" className="grid grid-cols-4 gap-2 rounded-xl border border-border bg-surface p-5 text-center text-[13px] shadow-card">
           {ORDER_STEPS.map((label, i) => (
             <li key={label} aria-current={i === step ? "step" : undefined} className={i <= step ? "font-semibold text-text" : "text-muted"}>
               <span className={`mb-1.5 block h-1.5 rounded-full ${i <= step ? "bg-accent" : "bg-surface-muted"}`} aria-hidden="true" />
@@ -47,7 +48,7 @@ async function OrderDetail({ params, searchParams }: Props) {
       )}
       <Card>
         <CardHeader title="Items" />
-        <TableWrap>
+        <TableWrap className="rounded-none border-0 shadow-none">
           <Table>
             <THead><Tr><Th>Item</Th><Th className="text-right">Qty</Th><Th className="text-right">Price</Th></Tr></THead>
             <TBody>
@@ -70,7 +71,7 @@ async function OrderDetail({ params, searchParams }: Props) {
           </dl>
         </CardBody>
       </Card>
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Card>
           <CardHeader title="Shipping address" />
           <CardBody className="text-sm">{address.length ? address.map((l, i) => <p key={i}>{l}</p>) : <p className="text-muted">No address on file.</p>}</CardBody>
@@ -80,11 +81,11 @@ async function OrderDetail({ params, searchParams }: Props) {
           <CardBody className="text-sm text-muted">{order.paymentMethod === "cod" ? "Cash on delivery" : (order.paymentMethod ?? "Not specified")}</CardBody>
         </Card>
       </div>
-      <Card id="tracking">
+      <Card id="tracking" className="scroll-mt-24">
         <CardHeader title="Tracking" />
         <CardBody>
           {order.shipments.length === 0 ? (
-            <p className="text-sm text-muted">No shipment yet. You will see tracking here once your order ships.</p>
+            <p className="text-sm text-muted">{orderStep(order.status, []) < 0 ? "This order was cancelled or refunded, so nothing will be shipped." : "No shipment yet. You will see tracking here once your order ships."}</p>
           ) : (
             <ul className="space-y-4">
               {order.shipments.map((s) => (
@@ -106,7 +107,7 @@ async function OrderDetail({ params, searchParams }: Props) {
         </CardBody>
       </Card>
       {canCustomerCancel(order.status, order.shipments.length) && (
-        <details className="rounded-lg border border-border p-4 text-sm">
+        <details id="cancel" className="scroll-mt-24 rounded-xl border border-border bg-surface p-5 text-sm shadow-card">
           <summary className="cursor-pointer font-medium text-danger">Cancel order</summary>
           <p className="my-3 text-muted">This cannot be undone. The items go back into stock.</p>
           <form action={cancelOwnOrder}>

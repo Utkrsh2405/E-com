@@ -10,7 +10,7 @@ type Initial = { id?: string; name: string; countries: string[]; states: string[
 const chip = (on: boolean) =>
   cn(
     "rounded-full border px-2.5 py-1 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-ring",
-    on ? "border-accent bg-accent text-white" : "border-border-strong bg-surface text-text hover:bg-surface-muted",
+    on ? "border-accent bg-accent text-accent-foreground" : "border-border-strong bg-surface text-text hover:bg-surface-muted",
   );
 
 export default function ZoneForm({ initial }: { initial?: Initial }) {
@@ -41,7 +41,7 @@ export default function ZoneForm({ initial }: { initial?: Initial }) {
       {initial?.id && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="countries" value={JSON.stringify(countries)} />
       <input type="hidden" name="states" value={JSON.stringify(indiaOnly ? states : [])} />
-      <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
         <Field label="Zone name" htmlFor={`zn-${initial?.id ?? "new"}`} error={fe.name} required>
           <Input id={`zn-${initial?.id ?? "new"}`} name="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder="e.g. India metros" />
         </Field>

@@ -30,7 +30,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
         actions={<ButtonLink href={`/admin/activity/export?${filterQuery(sp)}`} variant="secondary">Export CSV</ButtonLink>}
       />
 
-      <form method="get" className="mb-5 grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4" role="search" aria-label="Filter activity">
+      <form method="get" className="mb-5 grid grid-cols-1 gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4" role="search" aria-label="Filter activity">
         <Input name="q" defaultValue={f.q} placeholder="Search action or entity id" aria-label="Search" />
         <Input name="user" defaultValue={f.user} placeholder="User email" aria-label="User email" />
         <Input name="action" defaultValue={f.action} placeholder="Action prefix (e.g. product.)" aria-label="Action prefix" />
