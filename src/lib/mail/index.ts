@@ -1,12 +1,12 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getActiveIntegration, listActiveIntegrations } from "@/lib/integrations/store";
-import { sendSmtp, type SmtpConfig } from "./smtp";
+import { gmailSmtp, sendSmtp, type SmtpConfig } from "./smtp";
 import { singleLine, type MailMessage } from "./templates";
 
 export { otpEmail, inviteEmail, passwordChangedEmail } from "./templates";
 export type { MailMessage } from "./templates";
 
-const PROVIDERS = ["resend", "sendgrid", "brevo", "smtp"] as const;
+const PROVIDERS = ["resend", "sendgrid", "brevo", "gmail", "smtp"] as const;
 type Active =
   | { provider: "resend" | "sendgrid" | "brevo"; apiKey: string; fromEmail: string; fromName: string }
   | (SmtpConfig & { provider: "smtp" });
@@ -21,6 +21,11 @@ async function activeProvider(): Promise<Active | null> {
       const fromEmail = String(i.settings.from_email ?? "");
       if (!EMAIL_RE.test(fromEmail)) continue;
       const fromName = singleLine(String(i.settings.from_name ?? ""));
+      if (provider === "gmail") {
+        const smtp = gmailSmtp(fromEmail, i.credentials.password ?? "", fromName);
+        if (!smtp) continue;
+        return { provider: "smtp", ...smtp };
+      }
       if (provider === "smtp") {
         const host = String(i.settings.host ?? "");
         const port = Number(i.settings.port ?? 0);
@@ -60,6 +65,7 @@ async function emailProviderConfigured(): Promise<boolean> {
     return rows.some((i) => {
       if (!(PROVIDERS as readonly string[]).includes(i.provider)) return false;
       if (!EMAIL_RE.test(String(i.settings.from_email ?? ""))) return false;
+      if (i.provider === "gmail") return !!i.credentials.password;
       if (i.provider === "smtp") return !!i.settings.host && !!i.settings.port;
       const apiKey = i.credentials.api_key ?? i.credentials.apiKey ?? "";
       return !!apiKey;

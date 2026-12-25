@@ -1,3 +1,4 @@
+import { responsive } from "@/lib/media/responsive";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ProductDetail } from "@/lib/shop/data";
@@ -130,7 +131,7 @@ export function FullBleedHeroProduct(p: ProductTemplateProps) {
         <div className="relative">
           {hero ? (
             // eslint-disable-next-line @next/next/no-img-element -- admin-configured media hosts
-            <img src={hero.url} alt={hero.alt ?? p.product.title} width={hero.width ?? 1600} height={hero.height ?? 900} fetchPriority="high" className="h-[60vh] w-full object-cover" />
+            <img {...responsive(hero.url)} alt={hero.alt ?? p.product.title} width={hero.width ?? 1600} height={hero.height ?? 900} fetchPriority="high" className="h-[60vh] w-full object-cover" />
           ) : (
             <div className="h-[40vh] w-full bg-surface-muted" />
           )}

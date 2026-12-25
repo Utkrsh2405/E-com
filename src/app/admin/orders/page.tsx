@@ -21,9 +21,8 @@ async function OrdersList({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams;
   const f = parseOrderFilters(sp);
   const where = orderWhere(f, { canSeeCustomer });
-  const views = await getSetting<OrderView[]>(`order-views:${user.id}`, parseViews, []);
-
-  const [orders, total, currencies, payments] = await Promise.all([
+  const [views, orders, total, currencies, payments] = await Promise.all([
+    getSetting<OrderView[]>(`order-views:${user.id}`, parseViews, []),
     db.order.findMany({
       where,
       orderBy: { createdAt: "desc" },

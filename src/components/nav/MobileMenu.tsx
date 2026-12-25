@@ -6,7 +6,6 @@ import { useEffect, useId, useState } from "react";
 import type { NavItem } from "@/lib/navigation/schema";
 import type { HeaderConfig } from "@/lib/site/header-schema";
 import { CloseIcon, MenuIcon } from "./icons";
-import { StorefrontThemeToggle } from "@/components/theme/StorefrontThemeToggle";
 
 const hrefOk = (h: string) => h.startsWith("/") || h.startsWith("#") || h.startsWith("https://");
 
@@ -90,10 +89,6 @@ export function MobileMenu({ items, style, extra }: { items: NavItem[]; style: H
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-4 text-sm">
-            <span className="font-medium">Appearance</span>
-            <StorefrontThemeToggle />
-          </div>
         </nav>
       ) : null}
     </div>

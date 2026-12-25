@@ -18,7 +18,7 @@ export async function resolveBlockData(blocks: Block[]): Promise<RenderCtx> {
         const c = await getCollectionBySlug(slug);
         if (c) products[b.id] = c.products.slice(0, limit);
       } else if (b.type === "ProductGrid") {
-        products[b.id] = (await getActiveProducts()).slice(0, limit);
+        products[b.id] = (await getActiveProducts(limit)).slice(0, limit);
       }
     }),
   );

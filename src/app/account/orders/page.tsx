@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { EmptyState, PageHeader, Pagination, Table, TableWrap, TBody, Td, Th, THead, Tr } from "@/components/ui";
 import { StatusBadge } from "@/components/ui/sales";
 import { formatINR } from "@/lib/shop/format";
+import { canCustomerCancel } from "@/lib/users/order-rules";
 import { listOwnOrders } from "@/lib/users/orders";
 import { requireAccountUser } from "@/lib/users/session";
 
@@ -22,7 +23,7 @@ async function Orders({ searchParams }: { searchParams: Promise<{ page?: string 
       ) : (
         <TableWrap>
           <Table>
-            <THead><Tr><Th>Order</Th><Th>Date</Th><Th>Items</Th><Th>Status</Th><Th className="text-right">Total</Th></Tr></THead>
+            <THead><Tr><Th>Order</Th><Th>Date</Th><Th>Items</Th><Th>Status</Th><Th className="text-right">Total</Th><Th className="text-right">Actions</Th></Tr></THead>
             <TBody>
               {orders.map((o) => (
                 <Tr key={o.id}>
@@ -31,6 +32,12 @@ async function Orders({ searchParams }: { searchParams: Promise<{ page?: string 
                   <Td>{o._count.items}</Td>
                   <Td><StatusBadge status={o.status} /></Td>
                   <Td className="text-right tabular-nums">{formatINR(o.totalPaise)}</Td>
+                  <Td className="whitespace-nowrap text-right">
+                    <Link href={`/account/orders/${o.id}#tracking`} className="text-accent hover:underline">Track</Link>
+                    {canCustomerCancel(o.status, o._count.shipments) && (
+                      <Link href={`/account/orders/${o.id}`} className="ml-3 text-danger hover:underline">Cancel</Link>
+                    )}
+                  </Td>
                 </Tr>
               ))}
             </TBody>

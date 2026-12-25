@@ -820,3 +820,20 @@ model NotFoundLog {
   lastSeenAt DateTime @default(now())
   referrer   String?
 }
+
+// ───────────── Store speed ─────────────
+
+/// One anonymous performance measurement: a real-visitor Web Vital or an API duration. Kept 30 days.
+model PerfSample {
+  id        String   @id @default(cuid())
+  kind      String // "vital" | "api"
+  name      String // LCP, INP... or "GET /api/cart"
+  value     Float // milliseconds (CLS is unitless)
+  path      String // route pattern, never a raw URL
+  device    String? // "mobile" | "desktop" (vitals only)
+  status    Int? // HTTP status (api only)
+  createdAt DateTime @default(now())
+
+  @@index([kind, createdAt])
+  @@index([createdAt])
+}

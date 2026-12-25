@@ -4,6 +4,7 @@ import { getCourierAdapter } from "@/lib/couriers/registry";
 import { emitShipmentDelivered } from "@/lib/events/emitters";
 import { notifyShipmentEvent } from "@/lib/couriers/notify";
 import type { NormalizedTrackingEvent } from "@/lib/couriers/types";
+import { withApiTiming } from "@/lib/speed/timing";
 
 
 const RANK: Record<string, number> = {
@@ -21,7 +22,7 @@ const MAX_BODY_BYTES = 256 * 1024;
 
 type StoredEvent = { status: string; note?: string; at: string };
 
-export async function POST(req: Request, ctx: { params: Promise<{ provider: string }> }) {
+export const POST = withApiTiming("POST /api/webhooks/courier/[provider]", async (req: Request, ctx: { params: Promise<{ provider: string }> }) => {
   const { provider } = await ctx.params;
   const adapter = await getCourierAdapter(provider);
   if (!adapter) return NextResponse.json({ error: "unknown provider" }, { status: 404 });
@@ -96,4 +97,4 @@ export async function POST(req: Request, ctx: { params: Promise<{ provider: stri
   }
 
   return NextResponse.json({ ok: true });
-}
+});

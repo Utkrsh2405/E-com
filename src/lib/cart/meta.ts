@@ -21,7 +21,7 @@ export type CartMeta = z.infer<typeof cartMetaSchema>;
 const PURPOSE = "cart-meta:v1";
 
 function secret() {
-  const s = process.env.CART_SECRET ?? process.env.AUTH_SECRET;
+  const s = process.env.CART_SECRET || process.env.AUTH_SECRET;
   if (!s) throw new Error("CART_SECRET or AUTH_SECRET must be set to sign cart cookies");
   return s;
 }

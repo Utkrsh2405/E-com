@@ -103,7 +103,7 @@ function toCard(p: CardRow): ProductCardData {
   };
 }
 
-export async function getActiveProducts(): Promise<ProductCardData[]> {
+export async function getActiveProducts(limit?: number): Promise<ProductCardData[]> {
   "use cache";
   cacheTag("products");
   cacheLife("minutes");
@@ -111,6 +111,7 @@ export async function getActiveProducts(): Promise<ProductCardData[]> {
     where: { status: "ACTIVE" },
     orderBy: { createdAt: "desc" },
     select: cardSelect,
+    ...(limit && Number.isInteger(limit) && limit > 0 ? { take: limit } : {}),
   });
   return rows.map(toCard);
 }

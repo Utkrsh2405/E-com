@@ -11,7 +11,7 @@ export const cartLinesSchema = z
 export type CartLine = z.infer<typeof cartLinesSchema>[number];
 
 function secret() {
-  const s = process.env.CART_SECRET ?? process.env.AUTH_SECRET;
+  const s = process.env.CART_SECRET || process.env.AUTH_SECRET;
   if (!s) throw new Error("CART_SECRET or AUTH_SECRET must be set to sign cart cookies");
   return s;
 }

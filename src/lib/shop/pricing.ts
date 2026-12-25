@@ -1,5 +1,6 @@
 // Storefront price resolution on top of the markets contract. Server only. Degrades to the legacy INR single-market
 // behaviour when the markets module throws (missing tables, DB outage) so pages never crash.
+import { cache } from "react";
 import type { Market } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { getBaseCurrency, getRequestMarket, isSyntheticMarket, resolveVariantPrice, type ResolvedPrice } from "@/lib/markets";
@@ -32,7 +33,7 @@ export type ShopPricing = {
 };
 
 /** Runtime (cookies/headers): call under Suspense. */
-export async function getShopPricing(): Promise<ShopPricing> {
+export const getShopPricing = cache(async (): Promise<ShopPricing> => {
   let market = FALLBACK;
   let country = "IN";
   let baseCurrency = "INR";
@@ -54,7 +55,7 @@ export async function getShopPricing(): Promise<ShopPricing> {
     }
   }
   return { market, country, baseCurrency, currency: market.currency, digits: currencyDigits(market.currency), taxIncluded: market.includesTax, explicit };
-}
+});
 
 export function priceVariant(
   sp: ShopPricing,

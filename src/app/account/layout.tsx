@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { auth } from "@/auth";
 import { AccountNav } from "@/components/account/AccountNav";
+import { StorefrontThemeScript } from "@/components/theme/StorefrontThemeScript";
+import { WebVitals } from "@/components/analytics/WebVitals";
 import { signOutCustomer } from "@/components/account/actions";
 import { SiteFooter } from "@/components/nav/SiteFooter";
 import { SiteHeader } from "@/components/nav/SiteHeader";
@@ -36,6 +38,8 @@ async function AccountShell({ children }: { children: React.ReactNode }) {
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <StorefrontThemeScript />
+      <WebVitals />
       <Suspense fallback={<div className="h-14 border-b border-neutral-200" />}>
         <SiteHeader />
       </Suspense>

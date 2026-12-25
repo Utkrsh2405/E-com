@@ -1,8 +1,9 @@
 import { apiError, apiJson, authenticateApiKey } from "@/lib/api-keys/auth";
 import { decodeCursor, encodeCursor, parseLimit } from "@/lib/api-keys/tokens";
 import { listCustomers, paginate } from "@/lib/api-keys/v1";
+import { withApiTiming } from "@/lib/speed/timing";
 
-export async function GET(req: Request) {
+export const GET = withApiTiming("GET /api/v1/customers", async (req: Request) => {
   const a = await authenticateApiKey(req, "customers:read");
   if (!a.ok) return a.response;
   const sp = new URL(req.url).searchParams;
@@ -11,4 +12,4 @@ export async function GET(req: Request) {
   const take = parseLimit(sp.get("limit"));
   const rows = await listCustomers({ take, cursor, q: sp.get("q")?.slice(0, 100) || undefined });
   return apiJson(paginate(rows, take, encodeCursor));
-}
+});

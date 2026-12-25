@@ -44,7 +44,7 @@ export function CartLines({ quote, c, compact = false }: { quote: Quote; c: Cart
       {quote.lines.map((l) => (
         <li key={l.variantId} className="flex gap-3 py-4">
           <Link href={`/products/${l.slug}`} className="shrink-0">
-            <ProductImage image={l.image ? { url: l.image, alt: l.title } : null} className={`${compact ? "size-16" : "size-24"} rounded-md`} />
+            <ProductImage sizes="96px" image={l.image ? { url: l.image, alt: l.title } : null} className={`${compact ? "size-16" : "size-24"} rounded-md`} />
           </Link>
           <div className="min-w-0 flex-1">
             <div className="flex justify-between gap-2">

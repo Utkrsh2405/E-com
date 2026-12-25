@@ -1,19 +1,32 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Card, CardBody, CardHeader, PageHeader, Table, TableWrap, TBody, Td, Th, THead, Tr } from "@/components/ui";
+import { Alert, Button, Card, CardBody, CardHeader, PageHeader, Table, TableWrap, TBody, Td, Th, THead, Tr } from "@/components/ui";
 import { KeyValue, StatusBadge } from "@/components/ui/sales";
 import { formatINR } from "@/lib/shop/format";
+import { cancelOwnOrder } from "@/lib/users/order-actions";
+import { canCustomerCancel, ORDER_STEPS, orderStep } from "@/lib/users/order-rules";
 import { addressLines, getOwnOrder, trackingEvents } from "@/lib/users/orders";
 import { requireAccountUser } from "@/lib/users/session";
 
-async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ cancel?: string }> };
+
+const CANCEL_NOTICE: Record<string, { tone: "success" | "danger"; text: string }> = {
+  ok: { tone: "success", text: "Your order has been cancelled." },
+  denied: { tone: "danger", text: "This order can no longer be cancelled here. Please contact us." },
+  busy: { tone: "danger", text: "Too many attempts. Please wait a few minutes and try again." },
+};
+
+async function OrderDetail({ params, searchParams }: Props) {
   const user = await requireAccountUser();
   const { id } = await params;
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) notFound();
   const order = await getOwnOrder(user, id);
   if (!order) notFound();
   const address = addressLines(order.shippingAddress);
+  const { cancel } = await searchParams;
+  const notice = cancel && Object.hasOwn(CANCEL_NOTICE, cancel) ? CANCEL_NOTICE[cancel] : null;
+  const step = orderStep(order.status, order.shipments.map((s) => s.status));
   return (
     <div className="max-w-3xl space-y-6">
       <PageHeader
@@ -21,6 +34,17 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
         description={`Placed ${order.createdAt.toISOString().slice(0, 10)}`}
         actions={<><StatusBadge status={order.status} /><Link href="/account/orders" className="text-[13px] text-accent hover:underline">All orders</Link></>}
       />
+      {notice && <Alert tone={notice.tone}>{notice.text}</Alert>}
+      {step >= 0 && (
+        <ol aria-label="Order progress" className="grid grid-cols-4 gap-2 text-center text-xs">
+          {ORDER_STEPS.map((label, i) => (
+            <li key={label} aria-current={i === step ? "step" : undefined} className={i <= step ? "font-semibold text-text" : "text-muted"}>
+              <span className={`mb-1.5 block h-1.5 rounded-full ${i <= step ? "bg-accent" : "bg-surface-muted"}`} aria-hidden="true" />
+              {label}
+            </li>
+          ))}
+        </ol>
+      )}
       <Card>
         <CardHeader title="Items" />
         <TableWrap>
@@ -29,7 +53,7 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
             <TBody>
               {order.items.map((i) => (
                 <Tr key={i.id}>
-                  <Td>{i.title}<span className="ml-2 text-xs text-muted">{i.sku}</span></Td>
+                  <Td>{i.title}</Td>
                   <Td className="text-right tabular-nums">{i.quantity}</Td>
                   <Td className="text-right tabular-nums">{formatINR(i.pricePaise * i.quantity)}</Td>
                 </Tr>
@@ -53,10 +77,10 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
         </Card>
         <Card>
           <CardHeader title="Payment" />
-          <CardBody className="text-sm text-muted">{order.paymentMethod ?? "Not specified"}</CardBody>
+          <CardBody className="text-sm text-muted">{order.paymentMethod === "cod" ? "Cash on delivery" : (order.paymentMethod ?? "Not specified")}</CardBody>
         </Card>
       </div>
-      <Card>
+      <Card id="tracking">
         <CardHeader title="Tracking" />
         <CardBody>
           {order.shipments.length === 0 ? (
@@ -81,14 +105,25 @@ async function OrderDetail({ params }: { params: Promise<{ id: string }> }) {
           )}
         </CardBody>
       </Card>
+      {canCustomerCancel(order.status, order.shipments.length) && (
+        <details className="rounded-lg border border-border p-4 text-sm">
+          <summary className="cursor-pointer font-medium text-danger">Cancel order</summary>
+          <p className="my-3 text-muted">This cannot be undone. The items go back into stock.</p>
+          <form action={cancelOwnOrder}>
+            <input type="hidden" name="id" value={order.id} />
+            <Button type="submit" variant="danger">Yes, cancel order #{order.number}</Button>
+          </form>
+        </details>
+      )}
+      {order.status === "PAID" && <p className="text-sm text-muted">Already paid? To cancel and get a refund, <Link href="/contact" className="text-accent underline">contact us</Link>.</p>}
     </div>
   );
 }
 
-export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default function OrderDetailPage(props: Props) {
   return (
     <Suspense fallback={<p className="text-sm text-muted">Loading order...</p>}>
-      <OrderDetail params={params} />
+      <OrderDetail {...props} />
     </Suspense>
   );
 }

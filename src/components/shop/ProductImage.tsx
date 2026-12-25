@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- media hosts are admin-configured; avoid next/image remotePatterns coupling */
+import { responsive } from "@/lib/media/responsive";
 export function ProductImage({
   image,
   className = "",
@@ -13,11 +14,10 @@ export function ProductImage({
   if (!image) return <div className={`bg-surface-muted ${className}`} aria-hidden />;
   return (
     <img
-      src={image.url}
+      {...responsive(image.url, sizes ?? "(min-width: 1024px) 25vw, 50vw")}
       alt={image.alt ?? ""}
       width={image.width ?? undefined}
       height={image.height ?? undefined}
-      sizes={sizes}
       loading={priority ? "eager" : "lazy"}
       decoding="async"
       fetchPriority={priority ? "high" : "auto"}

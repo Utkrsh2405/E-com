@@ -5,6 +5,7 @@ import { adjustStockAtomic, planAdjust } from "@/lib/inventory/adjust";
 import { logStockChange } from "@/lib/inventory/log";
 import { bustProductCaches } from "@/lib/products/save-core";
 import { audit } from "@/lib/guard";
+import { withApiTiming } from "@/lib/speed/timing";
 
 const body = z
   .object({
@@ -18,7 +19,7 @@ const body = z
   .strict()
   .refine((b) => Boolean(b.variant_id) !== Boolean(b.sku), "Provide exactly one of variant_id or sku");
 
-export async function POST(req: Request) {
+export const POST = withApiTiming("POST /api/v1/inventory/adjust", async (req: Request) => {
   const a = await authenticateApiKey(req, "inventory:write");
   if (!a.ok) return a.response;
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) return apiError(415, "unsupported_media_type", "Send application/json");
@@ -50,4 +51,4 @@ export async function POST(req: Request) {
   await audit(null, "api.inventory.adjust", { type: "ProductVariant", id: v.id }, { keyId: a.auth.keyId, mode: p.data.mode, before: res.before, after: res.after }).catch(() => {});
   bustProductCaches([v.product.slug]);
   return apiJson({ data: { variant_id: v.id, before: res.before, after: res.after, delta: res.delta } });
-}
+});

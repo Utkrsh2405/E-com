@@ -6,6 +6,7 @@ import { clientIp, limitBy } from "@/lib/rate-limit";
 import { productAvailable, searchScore, type CatalogProduct } from "@/lib/shop/catalog-engine";
 import { getSearchableCollections, loadCatalogProducts } from "@/lib/shop/catalog";
 import { getShopPricing } from "@/lib/shop/pricing";
+import { withApiTiming } from "@/lib/speed/timing";
 
 const querySchema = z.object({ q: z.string().trim().min(2).max(100) });
 const idsSchema = z.array(z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)).min(1).max(24);
@@ -29,7 +30,7 @@ function card(p: CatalogProduct, currency: string) {
  * GET /api/search?q=...   predictive search: max 8 products + 4 collections, priced for the shopper's market.
  * GET /api/search?ids=a,b  product cards by id (wishlist / recently viewed on the client), max 24.
  */
-export async function GET(req: Request) {
+export const GET = withApiTiming("GET /api/search", async (req: Request) => {
   const url = new URL(req.url);
   const ip = clientIp(await headers());
   const idsParam = url.searchParams.get("ids");
@@ -64,4 +65,4 @@ export async function GET(req: Request) {
   const needle = q.toLowerCase();
   const cols = collections.filter((c) => c.title.toLowerCase().includes(needle)).slice(0, 4).map((c) => ({ title: c.title, slug: c.slug }));
   return NextResponse.json({ products, collections: cols }, { headers: NO_STORE });
-}
+});

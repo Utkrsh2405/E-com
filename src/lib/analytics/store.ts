@@ -3,8 +3,8 @@
 
 type Cmd = (string | number)[];
 
-const REDIS_URL = () => (process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL)?.replace(/\/$/, "");
-const REDIS_TOKEN = () => process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
+const REDIS_URL = () => (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL)?.replace(/\/$/, "");
+const REDIS_TOKEN = () => process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 
 export const ACTIVE_WINDOW_MS = 5 * 60_000;
 export const CART_WINDOW_MS = 30 * 60_000;

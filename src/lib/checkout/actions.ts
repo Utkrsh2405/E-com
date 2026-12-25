@@ -30,7 +30,7 @@ class DiscountError extends Error {}
 class GiftCardError extends Error {}
 
 async function baseUrl(): Promise<string> {
-  const env = process.env.APP_URL ?? process.env.NEXT_PUBLIC_APP_URL;
+  const env = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL;
   if (env) return env.replace(/\/$/, "");
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";

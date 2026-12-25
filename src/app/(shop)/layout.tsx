@@ -7,11 +7,13 @@ import { ThemeStyle } from "@/components/blocks/ThemeStyle";
 import MarketingHost from "@/components/shop/growth/MarketingHost";
 import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
 import { StorefrontThemeScript } from "@/components/theme/StorefrontThemeScript";
+import { WebVitals } from "@/components/analytics/WebVitals";
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <StorefrontThemeScript />
+      <WebVitals />
       <Suspense fallback={null}>
         <TrackingScripts />
       </Suspense>

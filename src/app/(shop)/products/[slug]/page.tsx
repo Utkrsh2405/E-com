@@ -43,11 +43,19 @@ async function ProductContent({ params, searchParams }: Props) {
   const sp = await searchParams;
   const variantParam = Array.isArray(sp.variant) ? sp.variant[0] : sp.variant;
 
-  const pricing = await getShopPricing();
-  const session = await auth().catch(() => null);
-  const signedIn = !!session?.user?.id;
-  const wishlistIds = signedIn ? await getWishlistIds() : [];
-  const [summary, reviewSample] = await Promise.all([getReviewSummary(product.id), getReviews(product.id, 1)]);
+  // Independent lookups run together so the page waits for the slowest one, not the sum of all of them.
+  const [pricing, { signedIn, wishlistIds }, summary, reviewSample, templateId] = await Promise.all([
+    getShopPricing(),
+    auth()
+      .catch(() => null)
+      .then(async (session) => {
+        const signedIn = !!session?.user?.id;
+        return { signedIn, wishlistIds: signedIn ? await getWishlistIds() : [] };
+      }),
+    getReviewSummary(product.id),
+    getReviews(product.id, 1),
+    resolveTemplateId(product.templateId, "product"),
+  ]);
   const rating = summary.count > 0 ? { avg: summary.average, count: summary.count } : null;
 
   const client = buildClientProduct(product, pricing, { signedIn, wishlisted: wishlistIds.includes(product.id), requestedVariant: variantParam });
@@ -68,7 +76,6 @@ async function ProductContent({ params, searchParams }: Props) {
     reviews: reviewSample.map((r) => ({ author: r.authorName, rating: r.rating, title: r.title, body: r.body, date: r.createdAt })),
   });
 
-  const templateId = await resolveTemplateId(product.templateId, "product");
   const below = (
     <Suspense fallback={null}>
       <ProductExtras product={product} signedIn={signedIn} wishlistIds={wishlistIds} currentVariant={selected ? { id: selected.id, pricePaise: selected.price.pricePaise } : null} />

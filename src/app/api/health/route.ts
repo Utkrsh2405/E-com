@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
+import { withApiTiming } from "@/lib/speed/timing";
 
 // Smoke-check endpoint for deploys: no secrets, no stack traces, never cached.
 const HEADERS = { "Cache-Control": "no-store, max-age=0" };
@@ -28,7 +29,7 @@ async function check(): Promise<{ up: boolean; setupNeeded: boolean }> {
   }
 }
 
-export async function GET() {
+export const GET = withApiTiming("GET /api/health", async () => {
   await connection();
   const r = await check();
   return NextResponse.json(
@@ -41,4 +42,4 @@ export async function GET() {
     },
     { status: r.up ? 200 : 503, headers: HEADERS },
   );
-}
+});

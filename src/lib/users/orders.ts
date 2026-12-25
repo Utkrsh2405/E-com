@@ -15,7 +15,7 @@ export async function listOwnOrders(user: U, page: number, take: number) {
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * take,
       take,
-      select: { id: true, number: true, status: true, totalPaise: true, createdAt: true, _count: { select: { items: true } } },
+      select: { id: true, number: true, status: true, totalPaise: true, createdAt: true, _count: { select: { items: true, shipments: true } } },
     }),
     db.order.count({ where }),
   ]);

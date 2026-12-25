@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- media hosts are admin-configured */
+import { responsive } from "@/lib/media/responsive";
 import Link from "next/link";
 import { memo, type CSSProperties, type ReactNode } from "react";
 import { z } from "zod";
@@ -111,8 +112,9 @@ const HeroBanner: BlockDef<HeroProps> = {
       <div className={`relative flex items-center overflow-hidden bg-neutral-900 text-white ${h}`}>
         {img && (
           <img
-            src={img}
+            {...responsive(img)}
             alt={p.image.alt}
+            fetchPriority="high"
             className="absolute inset-0 h-full w-full"
             style={{ opacity: (100 - p.overlay) / 100, objectFit: p.imageFit, objectPosition: objectPos(p.focalPoint) }}
           />
@@ -438,7 +440,7 @@ const ImageWithText: BlockDef<ImgTextProps> = {
         <div className={p.side === "right" ? "md:order-2" : ""}>
           {img ? (
             <img
-              src={img}
+              {...responsive(img, "(min-width: 768px) 50vw, 100vw")}
               alt={p.image.alt}
               loading="lazy"
               className="w-full rounded-lg"
@@ -521,7 +523,7 @@ const ImageGallery: BlockDef<GalleryProps> = {
             const fig = (
               <figure>
                 <img
-                  src={safeHref(im.url)!}
+                  {...responsive(safeHref(im.url)!, "(min-width: 768px) 33vw, 100vw")}
                   alt={im.alt}
                   loading="lazy"
                   className="w-full rounded-lg"

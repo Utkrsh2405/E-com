@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { STORE_THEME_ATTR, STORE_THEME_KEY, isThemePref, themeAttr, type ThemePref } from "@/lib/theme";
 
 function readPref(): ThemePref {
@@ -50,42 +50,37 @@ function useStorefrontTheme(): [ThemePref, (p: ThemePref) => void, boolean] {
   return [pref, set, ready];
 }
 
-const LABEL: Record<ThemePref, string> = { system: "System", light: "Light", dark: "Dark" };
-const ORDER: ThemePref[] = ["system", "light", "dark"];
+const DARK_QUERY = "(prefers-color-scheme: dark)";
 
-function Glyph({ pref, className }: { pref: ThemePref; className?: string }) {
-  // One icon per state: a monitor for "system", a sun for "light", a moon for "dark".
-  const path =
-    pref === "light"
-      ? "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-13v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"
-      : pref === "dark"
-        ? "M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"
-        : "M4 5h16v11H4V5Zm5 15h6m-3-4v4";
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d={path} />
-    </svg>
-  );
+function subscribeSystem(cb: () => void) {
+  const m = window.matchMedia(DARK_QUERY);
+  m.addEventListener("change", cb);
+  return () => m.removeEventListener("change", cb);
 }
 
+const SUN = "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-13v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4";
+const MOON = "M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z";
+
 /**
- * Compact icon-cycle toggle for the storefront header (desktop + mobile drawer): cycles
- * System -> Light -> Dark -> System. Fixed size up front so there is no layout shift while the
- * persisted preference loads (it defaults to "system" render, then syncs after mount).
+ * Light/dark switch for the storefront header. Until the visitor picks one, the store follows the device setting.
+ * Shows the mode you would switch TO (moon while light, sun while dark).
  */
 export function StorefrontThemeToggle({ className = "inline-flex" }: { className?: string }) {
   const [pref, set, ready] = useStorefrontTheme();
-  const next = ORDER[(ORDER.indexOf(pref) + 1) % ORDER.length];
+  const systemDark = useSyncExternalStore(subscribeSystem, () => window.matchMedia(DARK_QUERY).matches, () => false);
+  const dark = ready && (pref === "dark" || (pref === "system" && systemDark));
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
   return (
     <button
       type="button"
-      onClick={() => set(next)}
-      aria-pressed={ready && pref !== "system"}
-      aria-label={`Theme: ${LABEL[pref]}. Switch to ${LABEL[next]}`}
-      title={`Theme: ${LABEL[pref]} (click for ${LABEL[next]})`}
+      onClick={() => set(dark ? "light" : "dark")}
+      aria-label={label}
+      title={label}
       className={`${className} h-10 w-10 shrink-0 items-center justify-center rounded-md hover:bg-black/5`}
     >
-      <Glyph pref={pref} className="h-5 w-5" />
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+        <path d={dark ? SUN : MOON} />
+      </svg>
     </button>
   );
 }

@@ -92,7 +92,7 @@ export function HeaderView({ config: cfg, items, slots = {}, preview = false }: 
       {slots.country}
       {slots.account}
       {slots.cart}
-      {preview ? null : <StorefrontThemeToggle className="hidden @3xl:inline-flex" />}
+      {preview ? null : <StorefrontThemeToggle />}
       {preview ? (
         <span data-region="menu" className="inline-flex">
           {mobileMenu}

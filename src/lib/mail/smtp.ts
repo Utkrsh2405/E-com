@@ -10,6 +10,13 @@ export type SmtpConfig = {
   fromName: string;
 };
 
+/** Gmail's fixed SMTP settings. Google shows app passwords in groups of four, so spaces are removed. */
+export function gmailSmtp(address: string, appPassword: string, fromName: string): SmtpConfig | null {
+  const password = appPassword.replace(/\s+/g, "");
+  if (!password) return null;
+  return { host: "smtp.gmail.com", port: 587, secure: "starttls", username: address, password, fromEmail: address, fromName };
+}
+
 export async function sendSmtp(c: SmtpConfig, msg: MailMessage): Promise<{ ok: boolean; error?: string }> {
   try {
     const nodemailer = await import("nodemailer");

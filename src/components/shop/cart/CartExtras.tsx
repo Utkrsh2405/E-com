@@ -194,7 +194,7 @@ export function Upsell({ quote, c }: { quote: Quote; c: CartController }) {
       <ul className="space-y-3">
         {shown.map((i) => (
           <li key={i.variantId} className="flex items-center gap-3">
-            <ProductImage image={i.image ? { url: i.image, alt: i.title } : null} className="size-14 rounded-md" />
+            <ProductImage sizes="96px" image={i.image ? { url: i.image, alt: i.title } : null} className="size-14 rounded-md" />
             <div className="min-w-0 flex-1 text-sm">
               <Link href={`/products/${i.slug}`} className="block truncate font-medium hover:underline">
                 {i.title}

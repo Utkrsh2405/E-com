@@ -42,7 +42,9 @@ const rowSelect = {
 export async function listProducts(p: ListParams) {
   const where = buildWhere(p);
   const skip = (p.page - 1) * p.size;
-  const total = await db.product.count({ where });
+  // Started now and awaited with the rows, so the two queries overlap.
+  const totalQuery = db.product.count({ where }).then((n) => n);
+  totalQuery.catch(() => {}); // surfaced by the await below
 
   let rows;
   if (p.sort === "price" || p.sort === "stock") {
@@ -62,7 +64,7 @@ export async function listProducts(p: ListParams) {
     ];
     rows = await db.product.findMany({ where, orderBy, skip, take: p.size, select: rowSelect });
   }
-  return { rows, total };
+  return { rows, total: await totalQuery };
 }
 
 export type ProductListRow = Awaited<ReturnType<typeof listProducts>>["rows"][number];

@@ -6,12 +6,13 @@ import { logStockChange } from "@/lib/inventory/log";
 import { emitOrderPaid } from "@/lib/events/emitters";
 import { onOrderConfirmed } from "@/lib/tracking/order-events";
 import type { NormalizedPaymentEvent } from "@/lib/payments/types";
+import { withApiTiming } from "@/lib/speed/timing";
 
 
 const MAX_BODY = 256 * 1024;
 const json = (body: Record<string, unknown>, status = 200) => Response.json(body, { status });
 
-export async function POST(req: Request, ctx: { params: Promise<{ provider: string }> }) {
+export const POST = withApiTiming("POST /api/webhooks/payments/[provider]", async (req: Request, ctx: { params: Promise<{ provider: string }> }) => {
   const { provider } = await ctx.params;
   if (!isPaymentProvider(provider) || provider === "cod") return json({ error: "Not found" }, 404);
 
@@ -51,7 +52,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ provider: stri
     // 500 so the provider retries; settle is idempotent.
     return json({ error: "Processing failed" }, 500);
   }
-}
+});
 
 /** Money arrived for an order that was already cancelled/restocked: refund it automatically. */
 async function refundOrphanCapture(provider: string, txnId: string): Promise<void> {

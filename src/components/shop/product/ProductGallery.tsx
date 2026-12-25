@@ -1,5 +1,6 @@
 "use client";
 
+import { responsive } from "@/lib/media/responsive";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useProductState } from "./ProductState";
 
@@ -54,7 +55,7 @@ export function ProductGallery({ layout = "thumbs", className = "" }: { layout?:
     return (
       <div className={`space-y-3 ${className}`}>
         {images.map((im, i) => (
-          <img key={im.id} src={im.url} alt={im.alt ?? product.title} width={im.width ?? 1200} height={im.height ?? 1500} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="aspect-[4/5] w-full rounded-lg object-cover" />
+          <img key={im.id} {...responsive(im.url, "(min-width: 768px) 50vw, 100vw")} alt={im.alt ?? product.title} width={im.width ?? 1200} height={im.height ?? 1500} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="aspect-[4/5] w-full rounded-lg object-cover" />
         ))}
       </div>
     );
@@ -77,7 +78,7 @@ export function ProductGallery({ layout = "thumbs", className = "" }: { layout?:
       >
         <img
           key={cur.id}
-          src={cur.url}
+          {...responsive(cur.url, "(min-width: 768px) 50vw, 100vw")}
           alt={cur.alt ?? product.title}
           width={cur.width ?? 1200}
           height={cur.height ?? 1200}
@@ -101,7 +102,7 @@ export function ProductGallery({ layout = "thumbs", className = "" }: { layout?:
           {images.map((im, i) => (
             <li key={im.id} className="shrink-0">
               <button type="button" onClick={() => setIndex(i)} aria-label={`Show image ${i + 1}`} aria-current={i === index} className={`block overflow-hidden rounded-md border-2 ${i === index ? "border-text" : "border-transparent hover:border-border-strong"}`}>
-                <img src={im.url} alt="" width={72} height={72} loading="lazy" decoding="async" className="h-16 w-16 object-cover sm:h-[72px] sm:w-[72px]" />
+                <img {...responsive(im.url, "72px")} alt="" width={72} height={72} loading="lazy" decoding="async" className="h-16 w-16 object-cover sm:h-[72px] sm:w-[72px]" />
               </button>
             </li>
           ))}

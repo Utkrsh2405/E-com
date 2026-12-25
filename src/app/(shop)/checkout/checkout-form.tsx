@@ -220,7 +220,7 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
         {q.lines.filter((l) => l.qty > 0).map((l) => (
           <li key={l.variantId} className="flex items-center gap-3 text-sm">
             <div className="relative shrink-0">
-              <ProductImage image={l.image ? { url: l.image, alt: l.title } : null} className="size-14 rounded-md border border-neutral-200" />
+              <ProductImage sizes="96px" image={l.image ? { url: l.image, alt: l.title } : null} className="size-14 rounded-md border border-neutral-200" />
               <span className="absolute -right-2 -top-2 grid size-5 place-items-center rounded-full bg-neutral-700 text-[11px] text-white">{l.qty}</span>
             </div>
             <div className="min-w-0 flex-1">

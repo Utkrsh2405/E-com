@@ -139,6 +139,11 @@ export const PROVIDERS: readonly ProviderDef[] = [
     settings: [FROM_EMAIL("Must be a verified sender."), FROM_NAME],
   },
   {
+    provider: "gmail", category: "EMAIL", label: "Gmail", description: "Send from your Gmail or Google Workspace address. Needs a Google app password (turn on 2-Step Verification, then create one at myaccount.google.com/apppasswords).",
+    credentials: [cred("password", "App password (16 letters, not your normal password)")],
+    settings: [FROM_EMAIL("Your full Gmail address. Mail is sent from this address."), FROM_NAME],
+  },
+  {
     provider: "smtp", category: "EMAIL", label: "SMTP server", description: "Send via any SMTP server (your own mail server or a provider's SMTP endpoint).",
     credentials: [cred("username", "Username", false, false), cred("password", "Password", true, false)],
     settings: [

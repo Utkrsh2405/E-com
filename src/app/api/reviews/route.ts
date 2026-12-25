@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getReviews, REVIEWS_PAGE_SIZE } from "@/lib/reviews/data";
 import { clientIp, limitBy } from "@/lib/rate-limit";
+import { withApiTiming } from "@/lib/speed/timing";
 
 const schema = z.object({
   productId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
@@ -10,7 +11,7 @@ const schema = z.object({
 });
 
 /** GET /api/reviews?productId=&page= -> approved reviews (public, rate-limited). Plain text only. */
-export async function GET(req: Request) {
+export const GET = withApiTiming("GET /api/reviews", async (req: Request) => {
   if (!(await limitBy("reviews:list", clientIp(await headers()), 120, 60))) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   }
@@ -19,4 +20,4 @@ export async function GET(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
   const reviews = await getReviews(parsed.data.productId, parsed.data.page);
   return NextResponse.json({ reviews, hasMore: reviews.length === REVIEWS_PAGE_SIZE }, { headers: { "Cache-Control": "public, max-age=60, s-maxage=60" } });
-}
+});

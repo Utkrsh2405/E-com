@@ -17,7 +17,9 @@ function activeHref(pathname: string, groups: NavGroup[]): string | null {
 }
 
 const SB_KEY = "admin-sidebar-collapsed";
-const GROUPS_KEY = "admin-sidebar-groups";
+// Groups the user has opened. Everything else stays folded so the menu fits on one screen.
+const GROUPS_KEY = "admin-sidebar-open";
+const DEFAULT_OPEN = '["Overview"]';
 
 function subscribeGroups(cb: () => void) {
   window.addEventListener("admin-sbg-change", cb);
@@ -30,9 +32,9 @@ function subscribeGroups(cb: () => void) {
 const subscribeNever = () => () => {};
 const readGroups = () => {
   try {
-    return localStorage.getItem(GROUPS_KEY) ?? "[]";
+    return localStorage.getItem(GROUPS_KEY) ?? DEFAULT_OPEN;
   } catch {
-    return "[]";
+    return DEFAULT_OPEN;
   }
 };
 function parseGroups(raw: string): string[] {
@@ -96,20 +98,20 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
   const current = activeHref(pathname, groups);
   const ref = useRef<HTMLElement>(null);
   const { collapsed, toggle } = useRailCollapsed();
-  const rawGroups = useSyncExternalStore(subscribeGroups, readGroups, () => "[]");
-  const closedGroups = useMemo(() => parseGroups(rawGroups), [rawGroups]);
+  const rawGroups = useSyncExternalStore(subscribeGroups, readGroups, () => DEFAULT_OPEN);
+  const openGroups = useMemo(() => parseGroups(rawGroups), [rawGroups]);
   const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
   const currentGroup = groups.find((g) => g.items.some((i) => i.href === current))?.label;
 
-  // The group holding the current page is re-opened on load and whenever navigation enters it.
+  // The group holding the current page is opened on load and whenever navigation enters it.
   useEffect(() => {
     if (!currentGroup) return;
-    const closed = parseGroups(readGroups());
-    if (closed.includes(currentGroup)) writeGroups(closed.filter((x) => x !== currentGroup));
+    const opened = parseGroups(readGroups());
+    if (!opened.includes(currentGroup)) writeGroups([...opened, currentGroup]);
   }, [currentGroup]);
   const toggleGroup = (label: string) => {
-    const closed = parseGroups(readGroups());
-    writeGroups(closed.includes(label) ? closed.filter((x) => x !== label) : [...closed, label]);
+    const opened = parseGroups(readGroups());
+    writeGroups(opened.includes(label) ? opened.filter((x) => x !== label) : [...opened, label]);
   };
 
   // Ctrl/Cmd+B toggles the desktop rail (ignored while typing so editor "bold" keeps working).
@@ -204,7 +206,7 @@ export function Sidebar({ groups, open, onClose }: { groups: NavGroup[]; open: b
 
         <nav aria-label="Admin navigation" className="flex-1 space-y-3 overflow-y-auto overflow-x-hidden px-3 py-4">
           {groups.map((g, gi) => {
-            const isOpen = !closedGroups.includes(g.label);
+            const isOpen = openGroups.includes(g.label);
             const listId = `sb-group-${gi}`;
             return (
             <div key={g.label} className="sb-group">
