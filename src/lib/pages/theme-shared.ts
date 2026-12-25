@@ -22,6 +22,12 @@ export const FONT_STACKS = {
   verdana: "Verdana, Geneva, sans-serif",
   trebuchet: "Trebuchet MS, Helvetica, sans-serif",
   mono: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+  fraunces: "var(--font-fraunces,Georgia), Georgia, serif",
+  playfair: "var(--font-playfair,Georgia), Georgia, serif",
+  bricolage: "var(--font-bricolage,system-ui), system-ui, sans-serif",
+  space: "var(--font-space,system-ui), system-ui, sans-serif",
+  outfit: "var(--font-outfit,system-ui), system-ui, sans-serif",
+  nunito: "var(--font-nunito,system-ui), system-ui, sans-serif",
 } as const;
 export type FontKey = keyof typeof FONT_STACKS;
 export const FONT_KEYS = Object.keys(FONT_STACKS) as FontKey[];
@@ -34,6 +40,12 @@ export const FONT_LABELS: Record<FontKey, string> = {
   verdana: "Verdana (sans-serif)",
   trebuchet: "Trebuchet (sans-serif)",
   mono: "Monospace",
+  fraunces: "Fraunces (soft serif)",
+  playfair: "Playfair (elegant serif)",
+  bricolage: "Bricolage (characterful sans)",
+  space: "Space Grotesk (technical sans)",
+  outfit: "Outfit (geometric sans)",
+  nunito: "Nunito (friendly, rounded)",
 };
 
 export const BUTTON_STYLES = ["square", "rounded", "pill"] as const;

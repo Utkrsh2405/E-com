@@ -195,13 +195,14 @@ const HEADING_SIZE: Record<string, string> = {
   xl: "text-[2.25em]",
   "2xl": "text-[3em]",
   "3xl": "text-[3.75em]",
+  "4xl": "text-[5em]",
 };
 const WEIGHT: Record<string, string> = { normal: "font-normal", medium: "font-medium", semibold: "font-semibold", bold: "font-bold", extrabold: "font-extrabold" };
 
 const headingSchema = blockSchema({
   text: text(500, "Your heading"),
   level: z.enum(["h1", "h2", "h3", "h4", "h5", "h6"]).default("h2"),
-  size: z.enum(["auto", "sm", "md", "lg", "xl", "2xl", "3xl"]).default("auto"),
+  size: z.enum(["auto", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"]).default("auto"),
   weight: z.enum(["normal", "medium", "semibold", "bold", "extrabold"]).default("semibold"),
   color: optColor,
   align: z.enum(["inherit", "left", "center", "right"]).default("inherit"),
@@ -220,7 +221,7 @@ export const Heading: BlockDef<HeadingProps> = {
   fields: [
     { name: "text", label: "Text", kind: "text", max: 500, required: true, inline: true },
     { name: "level", label: "Heading level", kind: "select", options: ["h1", "h2", "h3", "h4", "h5", "h6"], default: "h2", help: "Semantic tag for SEO / accessibility." },
-    { name: "size", label: "Size", kind: "select", options: ["auto", "sm", "md", "lg", "xl", "2xl", "3xl"], optionLabels: { auto: "Match level" }, default: "auto" },
+    { name: "size", label: "Size", kind: "select", options: ["auto", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"], optionLabels: { auto: "Match level" }, default: "auto" },
     { name: "weight", label: "Weight", kind: "select", options: ["normal", "medium", "semibold", "bold", "extrabold"], default: "semibold" },
     { name: "color", label: "Color", kind: "color", help: "Hex or theme color (primary, secondary, accent, background, text, muted). Empty = inherit." },
     { name: "align", label: "Alignment", kind: "select", options: ["inherit", "left", "center", "right"], default: "inherit" },
@@ -231,7 +232,7 @@ export const Heading: BlockDef<HeadingProps> = {
     const size = p.size === "auto" ? HEADING_AUTO[p.level] : (HEADING_SIZE[p.size] ?? HEADING_AUTO[p.level]);
     return (
       <div className={box(ctx, "max-w-6xl")}>
-        <Tag className={`${size} ${WEIGHT[p.weight]} leading-tight ${TEXT_ALIGN_CLS[p.align]}`} style={{ color: colorStyle(p.color) }}>
+        <Tag className={`${size} ${WEIGHT[p.weight]} ${p.size === "4xl" ? "leading-[1.02]" : "leading-tight"} ${TEXT_ALIGN_CLS[p.align]}`} style={{ color: colorStyle(p.color) }}>
           {p.text}
         </Tag>
       </div>
@@ -285,13 +286,14 @@ const BTN_STYLE: Record<string, string> = {
   secondary: "bg-[color:var(--theme-secondary,#171717)] text-white hover:opacity-90",
   outline: "border border-[color:var(--theme-primary,#0f5c4d)] text-brand hover:bg-current/8",
   ghost: "text-brand hover:bg-current/8",
+  light: "bg-white text-neutral-900 hover:bg-neutral-200",
 };
 const BTN_SIZE: Record<string, string> = { sm: "px-3 py-1.5 text-sm", md: "px-5 py-2.5 text-sm", lg: "px-7 py-3.5 text-base" };
 
 const buttonSchema = blockSchema({
   label: text(60, "Shop now"),
   link: optionalUrlField.default("/products"),
-  buttonStyle: z.enum(["primary", "secondary", "outline", "ghost"]).default("primary"),
+  buttonStyle: z.enum(["primary", "secondary", "outline", "ghost", "light"]).default("primary"),
   size: z.enum(["sm", "md", "lg"]).default("md"),
   fullWidth: z.boolean().default(false),
   icon: z.enum(["", ...FEATURE_ICONS] as [string, ...string[]]).default(""),
@@ -312,7 +314,7 @@ export const ButtonBlock: BlockDef<ButtonProps> = {
   fields: [
     { name: "label", label: "Label", kind: "text", max: 60, required: true, inline: true },
     { name: "link", label: "Link", kind: "url" },
-    { name: "buttonStyle", label: "Style", kind: "select", options: ["primary", "secondary", "outline", "ghost"], default: "primary" },
+    { name: "buttonStyle", label: "Style", kind: "select", options: ["primary", "secondary", "outline", "ghost", "light"], default: "primary" },
     { name: "size", label: "Size", kind: "select", options: ["sm", "md", "lg"], default: "md" },
     { name: "fullWidth", label: "Full width", kind: "boolean", default: false },
     { name: "icon", label: "Icon", kind: "select", options: ["", ...FEATURE_ICONS], optionLabels: { "": "None" }, default: "" },

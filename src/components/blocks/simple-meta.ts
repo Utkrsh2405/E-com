@@ -233,12 +233,19 @@ export const SIMPLE_META: Record<string, SimpleBlockMeta> = {
     group: "Information",
     fields: [{ name: "heading", label: "Heading" }, { name: "columns", label: "What you are comparing" }, { name: "rows", label: "Features" }],
   },
+  ContactForm: {
+    name: "Contact form",
+    description: "Lets visitors send you a message. It arrives in your store's email.",
+    icon: "mail",
+    group: "Information",
+    fields: [{ name: "heading", label: "Heading" }, { name: "text", label: "Text" }],
+  },
   NewsletterSignup: {
     name: "Email signup",
     description: "Invite visitors to join your newsletter.",
     icon: "megaphone",
     group: "Banners",
-    fields: [{ name: "heading", label: "Heading" }, { name: "text", label: "Text" }, { name: "action", label: "Form address", help: "The web address your email service gives you for its signup form." }, { name: "buttonLabel", label: "Button text" }],
+    fields: [{ name: "heading", label: "Heading" }, { name: "text", label: "Text" }, { name: "action", label: "Form address", help: "Leave empty to save signups in your store (Admin > Marketing), or paste the address your email service gives you." }, { name: "buttonLabel", label: "Button text" }],
   },
   Accordion: {
     name: "Expandable sections",

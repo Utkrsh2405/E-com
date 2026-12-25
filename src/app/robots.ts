@@ -4,7 +4,7 @@ import { parseRobots } from "@/lib/seo/robots";
 import { DEFAULT_ROBOTS_BODY, siteUrl } from "@/lib/seo/schema";
 
 // Private pages that must never be crawled, regardless of the editable robots.txt body.
-const PRIVATE_PATHS = ["/admin", "/admin-login", "/login", "/signup", "/account", "/setup"];
+const PRIVATE_PATHS = ["/admin", "/admin-login", "/login", "/signup", "/account", "/setup", "/template-preview"];
 
 function withPrivatePaths(r: MetadataRoute.Robots): MetadataRoute.Robots {
   const rules = (Array.isArray(r.rules) ? r.rules : [r.rules]).map((rule) => {

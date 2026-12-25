@@ -139,7 +139,7 @@ export function FooterView({
     <div className="@container">
       <footer
         data-region="look"
-        className={`mt-20 ${bg ? "" : "bg-canvas"} ${cfg.style.border ? "border-t border-border" : ""}`}
+        className={`${bg ? "" : "mt-20 bg-canvas"} ${cfg.style.border ? "border-t border-border" : ""}`}
         style={{ ...(bg ? { backgroundColor: bg } : {}), ...(fg ? { color: fg } : {}) }}
       >
         <div className={`mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 ${center ? "text-center" : ""}`}>

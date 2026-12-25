@@ -251,6 +251,8 @@ export function buildBlockStyles(id: string, style: Partial<StyleProps> | undefi
 
   const rules: string[] = [];
   if (base.length) rules.push(`${S}{${base.join(";")}}`);
+  // Full width with side padding set to 0 means edge to edge: drop the content box's own gutter too.
+  if (s.width === "full" && s.spacing?.paddingLeft === 0 && s.spacing?.paddingRight === 0) rules.push(`${S}>div{padding-left:0;padding-right:0}`);
   if (inner) rules.push(`.${innerClass(cls)}{${innerDecls(inner).join(";")}}`);
 
   const media = (bp: number, key: "tablet" | "mobile") => {

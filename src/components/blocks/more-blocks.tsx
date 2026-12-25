@@ -8,6 +8,7 @@ import type { FieldSpec } from "./fields";
 import { FEATURE_ICONS, FeatureIconSvg } from "./icons";
 import { Markdown } from "./markdown";
 import { NewsletterForm } from "./client-widgets";
+import { StoreContactForm, StoreNewsletterForm } from "./store-forms";
 import { isSafeUrl, optionalUrlField, parseVideoUrl, safeHref } from "./safe";
 import { blockSchema, imageSchema, linkSchema, text } from "./shared";
 
@@ -540,13 +541,14 @@ const newsletterSchema = blockSchema({
   fieldName: z.string().trim().refine((v) => FIELD_NAME_RE.test(v), "Letters, numbers, - and _ only").default("email"),
   consent: text(200, "We respect your privacy. Unsubscribe any time."),
   tone: z.enum(["plain", "card"]).default("card"),
+  buttonLook: z.enum(["brand", "light"]).default("brand"),
 });
 type NewsletterProps = z.output<typeof newsletterSchema>;
 
 export const NewsletterSignup: BlockDef<NewsletterProps> = {
   type: "NewsletterSignup",
   label: "Newsletter signup",
-  description: "Email field and button that posts to your email provider's form address.",
+  description: "Email field and button. Saves to your store's subscriber list, or posts to your email provider if you add its form address.",
   category: "Content",
   icon: "mail",
   legacyPad: "py-12",
@@ -557,23 +559,29 @@ export const NewsletterSignup: BlockDef<NewsletterProps> = {
     { name: "text", label: "Text", kind: "textarea", max: 400 },
     { name: "placeholder", label: "Placeholder", kind: "text", max: 60 },
     { name: "buttonLabel", label: "Button text", kind: "text", max: 40 },
-    { name: "action", label: "Form address (POST URL)", kind: "url", help: "From Mailchimp, Klaviyo, ConvertKit, etc. Must start with https://. Leave empty to show a preview only." },
+    { name: "action", label: "Form address (POST URL)", kind: "url", help: "From Mailchimp, Klaviyo, ConvertKit, etc. Must start with https://. Leave empty to save signups in your store." },
     { name: "fieldName", label: "Email field name", kind: "text", max: 32, default: "email", help: "Usually email (Mailchimp: EMAIL)." },
     { name: "consent", label: "Small print", kind: "text", max: 200 },
     { name: "tone", label: "Look", kind: "select", options: ["plain", "card"], default: "card" },
+    { name: "buttonLook", label: "Button color", kind: "select", options: ["brand", "light"], optionLabels: { brand: "Brand color", light: "White (for dark or colored backgrounds)" }, default: "brand" },
   ],
   render: (p, ctx) => {
+    const btn = `${p.buttonLook === "light" ? BTN.replace(PRIMARY, "bg-white text-neutral-900") : BTN} cursor-pointer`;
     const action = /^https:\/\//i.test(p.action) ? safeHref(p.action) : null;
     return (
       <div className={box(ctx, "max-w-2xl")}>
         <div className={`text-center ${p.tone === "card" ? "rounded-2xl bg-current/5 p-8 ring-1 ring-current/10" : ""}`}>
           {p.heading && <h2 className="text-2xl font-semibold">{p.heading}</h2>}
           {p.text && <p className="mt-2 opacity-75">{p.text}</p>}
+          {!action && !ctx.editing ? (
+            <StoreNewsletterForm id={`${ctx.id}-email`} placeholder={p.placeholder} buttonLabel={p.buttonLabel || "Subscribe"} buttonClass={btn} />
+          ) : (
           <NewsletterForm action={action} className="mx-auto mt-5 flex max-w-md flex-col gap-2 sm:flex-row">
             <label className="sr-only" htmlFor={`${ctx.id}-email`}>Email address</label>
             <input id={`${ctx.id}-email`} type="email" name={p.fieldName} required placeholder={p.placeholder} autoComplete="email" className="min-w-0 flex-1 rounded-lg border border-current/25 bg-transparent px-4 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-1" />
-            <button type={action ? "submit" : "button"} className={`${BTN} cursor-pointer`}>{p.buttonLabel}</button>
+            <button type={action ? "submit" : "button"} className={btn}>{p.buttonLabel}</button>
           </NewsletterForm>
+          )}
           {p.consent && <p className="mt-3 text-xs opacity-60">{p.consent}</p>}
         </div>
       </div>
@@ -858,6 +866,37 @@ export const ContactMap: BlockDef<ContactProps> = {
       </div>
     );
   },
+};
+
+/* ---------- Contact form ---------- */
+
+const contactFormSchema = blockSchema({ heading: text(200), text: text(400) });
+type ContactFormProps = z.output<typeof contactFormSchema>;
+
+export const ContactFormBlock: BlockDef<ContactFormProps> = {
+  type: "ContactForm",
+  label: "Contact form",
+  description: "Name, email and message. Sends to your store's email address.",
+  category: "Content",
+  icon: "mail",
+  legacyPad: "py-12",
+  schema: contactFormSchema,
+  defaults: contactFormSchema.parse({ heading: "Send us a message" }),
+  fields: [
+    { name: "heading", label: "Heading", kind: "text", max: 200 },
+    { name: "text", label: "Text", kind: "textarea", max: 400 },
+  ],
+  render: (p, ctx) => (
+    <div className={box(ctx, "max-w-2xl")}>
+      <div className="rounded-2xl bg-surface p-6 text-left text-text shadow-float sm:p-8">
+        {p.heading && <h2 className="text-2xl font-semibold">{p.heading}</h2>}
+        {p.text && <p className="mt-2 text-muted">{p.text}</p>}
+        <div className={p.heading || p.text ? "mt-6" : ""}>
+          <StoreContactForm disabled={ctx.editing} />
+        </div>
+      </div>
+    </div>
+  ),
 };
 
 /* ---------- Video + text split ---------- */

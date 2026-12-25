@@ -10,7 +10,7 @@ import { CustomCode as CustomCodeFrame } from "./custom-code";
 import { FEATURE_ICONS, FeatureIconSvg } from "./icons";
 import { Markdown } from "./markdown";
 import { ButtonBlock, Divider, Heading, ImageBlock, Section, TextBlock, VideoBlock } from "./new-blocks";
-import { AccordionBlock, BenefitsStrip, BlogPostsGrid, ComparisonTable, ContactMap, LogoCloud, NewsletterSignup, PricingTable, ProductSpotlight, StatsCounters, TeamMembers, Timeline, TrustBadges, VideoTextSplit } from "./more-blocks";
+import { AccordionBlock, BenefitsStrip, BlogPostsGrid, ComparisonTable, ContactFormBlock, ContactMap, LogoCloud, NewsletterSignup, PricingTable, ProductSpotlight, StatsCounters, TeamMembers, Timeline, TrustBadges, VideoTextSplit } from "./more-blocks";
 import { BeforeAfter, CountdownTimer, CouponBanner, ImageHotspots, MarqueeTicker, SocialFeed, TabsBlock, TestimonialSlider } from "./advanced-blocks";
 import { optionalUrlField, parseVideoUrl, safeHref } from "./safe";
 import {
@@ -892,6 +892,7 @@ export const BLOCK_REGISTRY: Record<string, BlockDef<never>> = {
   ProductSpotlight,
   BlogPostsGrid,
   ContactMap,
+  ContactForm: ContactFormBlock,
   VideoTextSplit,
   TrustBadges,
   BenefitsStrip,

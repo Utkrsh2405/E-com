@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { themeFontVariables } from "./theme-fonts";
 import "./globals.css";
 import { getSeoDefaults } from "@/lib/seo/data";
 import { JsonLd, organizationJsonLd } from "@/lib/seo/jsonld";
@@ -27,7 +28,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${themeFontVariables} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <JsonLd data={org} />

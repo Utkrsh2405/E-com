@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BlockRenderer } from "@/components/blocks/registry";
+import { BlockRenderer, type Block } from "@/components/blocks/registry";
+import { flatten } from "@/components/blocks/tree";
 import { resolveBlockData } from "@/lib/pages/data";
 import { getPublishedPage } from "@/lib/pages/queries";
 import { PAGE_SLUG_RE } from "@/lib/pages/schema";
@@ -10,9 +11,11 @@ import { pageMetadata } from "@/lib/pages/seo-metadata";
 
 type Props = { params: Promise<{ slug: string }> };
 
-function titleFor(slug: string, blocks: { type: string; props: Record<string, unknown> }[]) {
-  const hero = blocks.find((b) => b.type === "HeroBanner");
-  const h = typeof hero?.props.heading === "string" ? hero.props.heading : "";
+/** Page title for search engines: the main heading, wherever it sits in the layout. */
+function titleFor(slug: string, blocks: Block[]) {
+  const all = flatten(blocks);
+  const main = all.find((b) => b.type === "HeroBanner")?.props.heading ?? all.find((b) => b.type === "Heading" && b.props.level === "h1")?.props.text;
+  const h = typeof main === "string" ? main : "";
   return h || slug.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 }
 

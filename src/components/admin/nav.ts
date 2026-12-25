@@ -57,6 +57,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Online store",
     icon: "store",
     items: [
+      { href: "/admin/design/templates", label: "Templates", icon: "store", permission: "pages:write", description: "Twenty ready-made shop designs" },
       { href: "/admin/design", label: "Design", icon: "palette", permission: "pages:write", description: "Theme and appearance" },
       { href: "/admin/design/header-footer", label: "Header and footer", icon: "layers", permission: "settings:manage", description: "Design the header and footer" },
       { href: "/admin/design/announcement", label: "Announcement bar", icon: "megaphone", permission: "settings:manage", description: "A short message at the top of every page" },
