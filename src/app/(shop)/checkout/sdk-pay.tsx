@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { checkoutText as t } from "@/lib/checkout/locale";
 import type { SdkPayment } from "@/lib/checkout/types";
 
 type RazorpayCtor = new (opts: Record<string, unknown>) => { open(): void };
@@ -27,7 +28,7 @@ export function SdkPay({ payment }: { payment: SdkPayment }) {
   const open = useCallback(async () => {
     setError(null);
     if (payment.provider !== "razorpay") {
-      setError("This payment method is not supported in the browser.");
+      setError(t("unsupportedPayment"));
       return;
     }
     try {
@@ -43,11 +44,11 @@ export function SdkPay({ payment }: { payment: SdkPayment }) {
         handler: () => {
           window.location.href = payment.successUrl;
         },
-        modal: { ondismiss: () => setError("Payment was not completed.") },
+        modal: { ondismiss: () => setError(t("incompletePayment")) },
       });
       rzp.open();
     } catch {
-      setError("Could not load the payment window. Please retry.");
+      setError(t("paymentWindowError"));
     }
   }, [payment]);
 
@@ -59,13 +60,13 @@ export function SdkPay({ payment }: { payment: SdkPayment }) {
 
   return (
     <div className="space-y-3">
-      <p>Complete your payment to confirm your order.</p>
+      <p>{t("finishPayment")}</p>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <button onClick={() => void open()} className="rounded-lg bg-accent px-5 py-2.5 text-accent-foreground">
-        Pay now
+        {t("payNow")}
       </button>
       <p className="text-sm text-muted">
-        Already paid? <a className="underline" href={payment.successUrl}>View your order</a>
+        {t("alreadyPaid")} <a className="underline" href={payment.successUrl}>{t("viewOrder")}</a>
       </p>
     </div>
   );

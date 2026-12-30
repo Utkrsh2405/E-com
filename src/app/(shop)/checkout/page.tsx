@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { checkoutText as t } from "@/lib/checkout/locale";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { readCartLines } from "@/lib/cart/cart";
@@ -9,7 +10,7 @@ import { quoteCheckout } from "@/lib/checkout/actions";
 import { EventOnMount } from "@/components/tracking/EventOnMount";
 import { CheckoutForm, type SavedAddress, type Prefill } from "./checkout-form";
 
-export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
+export const metadata: Metadata = { title: t("title"), robots: { index: false } };
 
 async function loadCustomer(): Promise<{ prefill: Prefill; addresses: SavedAddress[] }> {
   const empty = { prefill: { email: "", name: "", phone: "" }, addresses: [] as SavedAddress[] };
@@ -40,9 +41,9 @@ async function CheckoutContent() {
   const lines = await readCartLines();
   const empty = (
     <div className="rounded-2xl border border-dashed border-border-strong px-6 py-20 text-center">
-      <p className="text-lg font-medium">Your cart is empty</p>
+      <p className="text-lg font-medium">{t("emptyCart")}</p>
       <Link href="/products" className="mt-6 inline-block rounded-lg bg-accent px-5 py-3 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover">
-        Continue shopping
+        {t("continueShopping")}
       </Link>
     </div>
   );
@@ -74,8 +75,8 @@ async function CheckoutContent() {
 export default function CheckoutPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-28 pt-10 sm:px-6 md:pb-10">
-      <h1 className="mb-8 text-3xl font-semibold sm:text-4xl">Checkout</h1>
-      <Suspense fallback={<p className="text-muted">Loading checkout...</p>}>
+      <h1 className="mb-8 text-3xl font-semibold sm:text-4xl">{t("title")}</h1>
+      <Suspense fallback={<p className="text-muted">{t("loading")}</p>}>
         <CheckoutContent />
       </Suspense>
     </div>
