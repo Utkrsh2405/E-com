@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useCallback, useEffect, useId, useRef, useState } from "react";
+import { checkoutText as t } from "@/lib/checkout/locale";
 import { applyDiscountCode, removeDiscountCode } from "@/lib/cart/actions";
 import { captureCheckoutEmail, lookupPincodeInfo, placeOrder, quoteCheckout, type CheckoutQuote } from "@/lib/checkout/actions";
 import { COUNTRY_OPTIONS, INDIAN_STATE_OPTIONS, matchIndianState } from "@/lib/checkout/geo";
@@ -114,7 +115,7 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
         paymentMethod: over.method ?? (pm || undefined),
         giftCode: (over.gift ?? giftCode) || undefined,
         email: EMAIL_RE.test(email) ? email : undefined,
-      }).catch(() => ({ error: "Could not update your totals. Check your connection." }));
+      }).catch(() => ({ error: t("updateError") }));
       if (id !== seq.current) return;
       setQuoting(false);
       if ("error" in r && !("quote" in r)) {
@@ -162,7 +163,7 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
         const st = matchIndianState(r.state);
         if (st) setRegion(st);
         if (r.city && !city) setCity(r.city);
-        setPinInfo({ pin, text: `${r.city ? r.city + ", " : ""}${r.state}` });
+        setPinInfo({ pin, text: r.city ? t("cityState", { city: r.city, state: r.state }) : r.state });
       })
       .catch(() => {});
     return () => {
@@ -188,35 +189,39 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
 
   // Inline validation (mirrors the server schema; the server remains authoritative).
   const errs: Record<string, string | undefined> = {
-    email: EMAIL_RE.test(email) ? undefined : "Enter a valid email",
-    name: name.trim().length >= 2 ? undefined : "Enter your full name",
-    phone: normalizePhone(phone, country) ? undefined : isIN ? "Enter a valid 10-digit mobile number" : "Enter a valid phone number (7-15 digits)",
-    line1: line1.trim().length >= 3 ? undefined : "Enter your address",
-    city: city.trim().length >= 2 ? undefined : "Enter your city",
-    state: region.trim().length >= 2 ? undefined : "Enter your state / region",
-    postalCode: validPostal(pin, country) ? undefined : isIN ? "Enter a valid 6-digit pincode" : "Enter a valid postal code",
+    email: EMAIL_RE.test(email) ? undefined : t("invalidEmail"),
+    name: name.trim().length >= 2 ? undefined : t("invalidName"),
+    phone: normalizePhone(phone, country) ? undefined : isIN ? t("invalidMobile") : t("invalidPhone"),
+    line1: line1.trim().length >= 3 ? undefined : t("invalidAddress"),
+    city: city.trim().length >= 2 ? undefined : t("invalidCity"),
+    state: region.trim().length >= 2 ? undefined : t("invalidRegion"),
+    postalCode: validPostal(pin, country) ? undefined : isIN ? t("invalidPincode") : t("invalidPostalCode"),
   };
   const shown = (k: string) => state.fieldErrors?.[k] ?? (touched[k] ? errs[k] : undefined);
   const invalid = Object.values(errs).some(Boolean);
 
   if (state.sdk) return <SdkPay payment={state.sdk} />;
 
-  if (!q) return <p role="alert" className="text-danger">{quoteError ?? "Could not load checkout."}</p>;
+  if (!q) return <p role="alert" className="text-danger">{quoteError ?? t("loadError")}</p>;
   const free = q.totals.totalPaise === 0;
   const canPay = !pending && !quoting && !invalid && (free || !!pm) && (!q.shipping.required || !!rateId);
-  const payLabel = pending ? "Placing order..." : free ? "Place order" : pm === "cod" ? `Place order - ${formatMoney(q.totals.totalPaise, q.currency)}` : `Pay ${formatMoney(q.totals.totalPaise, q.currency)}`;
+  const payLabel = pending
+    ? t("placingOrder")
+    : free
+      ? t("placeOrder")
+      : t(pm === "cod" ? "placeOrderTotal" : "payTotal", { amount: formatMoney(q.totals.totalPaise, q.currency) });
 
   const applyCode = async () => {
     if (!codeInput.trim()) return;
     const r = await applyDiscountCode(codeInput);
-    setCodeMsg(r.ok ? null : (r.message ?? "That code can't be applied."));
+    setCodeMsg(r.ok ? null : (r.message ?? t("discountError")));
     if (r.ok) setCodeInput("");
     await requote();
   };
 
   const summary = (
     <div className="space-y-4">
-      <ul className="space-y-3" aria-label="Order items">
+      <ul className="space-y-3" aria-label={t("items")}>
         {q.lines.filter((l) => l.qty > 0).map((l) => (
           <li key={l.variantId} className="flex items-center gap-3 text-sm">
             <div className="relative shrink-0">
@@ -234,29 +239,29 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
       <div>
         <div className="flex gap-2">
           <input
-            aria-label="Discount code"
+            aria-label={t("discountCode")}
             value={codeInput}
             onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
             onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), void applyCode())}
-            placeholder="Discount code"
+            placeholder={t("discountCode")}
             maxLength={40}
             autoComplete="off"
             className={`${input} min-w-0 flex-1 uppercase placeholder:normal-case`}
           />
           <button type="button" onClick={applyCode} disabled={!codeInput.trim() || quoting} className="rounded-lg border border-border-strong bg-surface text-text transition-colors hover:bg-surface-muted px-4 text-sm font-medium disabled:opacity-50">
-            Apply
+            {t("apply")}
           </button>
         </div>
         {codeMsg && <p role="alert" className="mt-1 text-sm text-danger">{codeMsg}</p>}
         {q.rejected.map((r) => (
-          <p key={r.code} role="alert" className="mt-1 text-sm text-danger">{r.code}: {r.reason}</p>
+          <p key={r.code} role="alert" className="mt-1 text-sm text-danger">{t("rejectedCode", { code: r.code, reason: r.reason })}</p>
         ))}
         {q.codes.length > 0 && (
-          <ul className="mt-2 flex flex-wrap gap-2" aria-label="Applied discount codes">
+          <ul className="mt-2 flex flex-wrap gap-2" aria-label={t("appliedCodes")}>
             {q.codes.map((k) => (
               <li key={k} className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
                 {k}
-                <button type="button" aria-label={`Remove code ${k}`} onClick={async () => { await removeDiscountCode(k); await requote(); }} className="ml-1 hover:text-danger">
+                <button type="button" aria-label={t("removeCode", { code: k })} onClick={async () => { await removeDiscountCode(k); await requote(); }} className="ml-1 hover:text-danger">
                   &times;
                 </button>
               </li>
@@ -267,29 +272,29 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
       <div>
         <div className="flex gap-2">
           <input
-            aria-label="Gift card code"
+            aria-label={t("giftCode")}
             value={giftInput}
             onChange={(e) => setGiftInput(e.target.value.toUpperCase())}
             onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), giftInput.trim() && setGiftCode(giftInput.trim()))}
-            placeholder="Gift card code"
+            placeholder={t("giftCode")}
             maxLength={40}
             autoComplete="off"
             className={`${input} min-w-0 flex-1 uppercase placeholder:normal-case`}
           />
           <button type="button" onClick={() => { setGiftCode(giftInput.trim()); }} disabled={!giftInput.trim() || quoting} className="rounded-lg border border-border-strong bg-surface text-text transition-colors hover:bg-surface-muted px-4 text-sm font-medium disabled:opacity-50">
-            Apply
+            {t("apply")}
           </button>
         </div>
         {q.giftCardError && <p role="alert" className="mt-1 text-sm text-danger">{q.giftCardError}</p>}
         {q.giftCard && (
           <p className="mt-1 text-sm text-success">
-            Gift card {q.giftCard.code.slice(0, 4)}... applied: {formatMoney(q.giftCard.appliedPaise, q.currency)}{" "}
-            <button type="button" className="underline" onClick={() => { setGiftCode(""); setGiftInput(""); }}>Remove</button>
+            {t("giftApplied", { prefix: q.giftCard.code.slice(0, 4), amount: formatMoney(q.giftCard.appliedPaise, q.currency) })}{" "}
+            <button type="button" className="underline" onClick={() => { setGiftCode(""); setGiftInput(""); }}>{t("remove")}</button>
           </p>
         )}
       </div>
       <Totals quote={q} final />
-      {q.currency !== "INR" && <p className="text-xs text-muted">Prices for {q.marketName || q.country} are shown and charged in {q.currency}.</p>}
+      {q.currency !== "INR" && <p className="text-xs text-muted">{t("currencyNotice", { market: q.marketName || q.country, currency: q.currency })}</p>}
     </div>
   );
 
@@ -301,40 +306,40 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
 
         <details className="rounded-xl border border-border bg-surface p-4 text-text shadow-card md:hidden">
           <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
-            <span>Order summary ({q.itemCount})</span>
+            <span>{t("summaryCount", { count: q.itemCount })}</span>
             <span className="tabular-nums">{formatMoney(q.totals.totalPaise, q.currency)}</span>
           </summary>
           <div className="mt-4">{summary}</div>
         </details>
 
-        <Section step={1} title="Contact">
-          <Field label="Email" error={shown("email")}>
+        <Section step={1} title={t("contact")}>
+          <Field label={t("email")} error={shown("email")}>
             {(p) => (
               <input {...p} name="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => touch("email")} className={input} />
             )}
           </Field>
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="marketingConsent" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} className="mt-0.5 size-4" />
-            <span>Email me with news and offers (you can unsubscribe any time)</span>
+            <span>{t("marketing")}</span>
           </label>
         </Section>
 
-        <Section step={2} title="Shipping address">
+        <Section step={2} title={t("shippingAddress")}>
           {addresses.length > 0 && (
-            <Field label="Saved addresses">
+            <Field label={t("savedAddresses")}>
               {(p) => (
                 <select {...p} defaultValue="" onChange={(e) => fillSaved(e.target.value)} className={input}>
-                  <option value="">Use a saved address...</option>
+                  <option value="">{t("selectAddress")}</option>
                   {addresses.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.line1}, {a.city} {a.postalCode}
+                      {t("savedAddress", { line1: a.line1, city: a.city, postalCode: a.postalCode })}
                     </option>
                   ))}
                 </select>
               )}
             </Field>
           )}
-          <Field label="Country / region" error={state.fieldErrors?.country}>
+          <Field label={t("country")} error={state.fieldErrors?.country}>
             {(p) => (
               <select {...p} name="country" autoComplete="country" value={country} onChange={(e) => { setCountry(e.target.value); setRegion(""); }} className={input}>
                 {COUNTRY_OPTIONS.map((o) => (
@@ -345,22 +350,22 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
               </select>
             )}
           </Field>
-          <Field label="Full name" error={shown("name")}>
+          <Field label={t("fullName")} error={shown("name")}>
             {(p) => <input {...p} name="name" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} onBlur={() => touch("name")} className={input} />}
           </Field>
-          <Field label={isIN ? "Mobile number" : "Phone"} error={shown("phone")}>
+          <Field label={isIN ? t("mobile") : t("phone")} error={shown("phone")}>
             {(p) => (
               <input {...p} name="phone" type="tel" inputMode="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => touch("phone")} className={input} />
             )}
           </Field>
-          <Field label="Address" error={shown("line1")}>
+          <Field label={t("address")} error={shown("line1")}>
             {(p) => <input {...p} name="line1" autoComplete="address-line1" required value={line1} onChange={(e) => setLine1(e.target.value)} onBlur={() => touch("line1")} className={input} />}
           </Field>
-          <Field label="Apartment, suite, etc. (optional)">
+          <Field label={t("addressExtra")}>
             {(p) => <input {...p} name="line2" autoComplete="address-line2" value={line2} onChange={(e) => setLine2(e.target.value)} className={input} />}
           </Field>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label={isIN ? "Pincode" : "Postal code"} error={shown("postalCode")} hint={isIN && pinInfo?.pin === pin ? pinInfo.text : undefined}>
+            <Field label={isIN ? t("pincode") : t("postalCode")} error={shown("postalCode")} hint={isIN && pinInfo?.pin === pin ? pinInfo.text : undefined}>
               {(p) => (
                 <input
                   {...p}
@@ -376,15 +381,15 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
                 />
               )}
             </Field>
-            <Field label="City" error={shown("city")}>
+            <Field label={t("city")} error={shown("city")}>
               {(p) => <input {...p} name="city" autoComplete="address-level2" required value={city} onChange={(e) => setCity(e.target.value)} onBlur={() => touch("city")} className={input} />}
             </Field>
           </div>
-          <Field label={isIN ? "State" : "State / region"} error={shown("state")}>
+          <Field label={isIN ? t("state") : t("region")} error={shown("state")}>
             {(p) =>
               isIN ? (
                 <select {...p} name="state" autoComplete="address-level1" required value={region} onChange={(e) => setRegion(e.target.value)} onBlur={() => touch("state")} className={input}>
-                  <option value="">Select state</option>
+                  <option value="">{t("selectState")}</option>
                   {INDIAN_STATE_OPTIONS.map((s) => (
                     <option key={s} value={s}>
                       {s}
@@ -398,14 +403,14 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
           </Field>
         </Section>
 
-        <Section step={3} title="Delivery method">
+        <Section step={3} title={t("delivery")}>
           {!q.shipping.required ? (
-            <p className="text-sm text-muted">Nothing in your order needs shipping.</p>
+            <p className="text-sm text-muted">{t("noShipping")}</p>
           ) : q.shipping.options.length === 0 ? (
-            <p role="alert" className="text-sm text-danger">We don&apos;t deliver to this address yet. Try a different country or pincode.</p>
+            <p role="alert" className="text-sm text-danger">{t("noDelivery")}</p>
           ) : (
             <fieldset className="space-y-2" aria-busy={quoting}>
-              <legend className="sr-only">Delivery method</legend>
+              <legend className="sr-only">{t("delivery")}</legend>
               {q.shipping.options.map((o) => (
                 <label key={o.rateId} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 text-sm transition-colors ${rateId === o.rateId ? "border-accent bg-accent-soft/50 ring-1 ring-accent" : "border-border-strong"}`}>
                   <input type="radio" name="shippingRateId" value={o.rateId} checked={rateId === o.rateId} onChange={() => { setRateId(o.rateId); void requote({ rate: o.rateId }); }} />
@@ -413,7 +418,7 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
                     <span className="block font-medium">{o.name}</span>
                     {o.etaText && <span className="block text-muted">{o.etaText}</span>}
                   </span>
-                  <span className="tabular-nums">{o.pricePaise === 0 ? "Free" : formatMoney(o.pricePaise, q.currency)}</span>
+                  <span className="tabular-nums">{o.pricePaise === 0 ? t("free") : formatMoney(o.pricePaise, q.currency)}</span>
                 </label>
               ))}
             </fieldset>
@@ -421,20 +426,20 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
           {state.fieldErrors?.shippingRateId && <p role="alert" className="text-sm text-danger">{state.fieldErrors.shippingRateId}</p>}
         </Section>
 
-        <Section step={4} title="Payment">
+        <Section step={4} title={t("payment")}>
           {free ? (
-            <p className="text-sm text-muted">Nothing to pay: your order is fully covered.</p>
+            <p className="text-sm text-muted">{t("fullyCovered")}</p>
           ) : methods.length === 0 ? (
-            <p role="alert" className="text-sm text-danger">No payment methods are available for this destination.</p>
+            <p role="alert" className="text-sm text-danger">{t("noMethods")}</p>
           ) : (
             <fieldset className="space-y-2" aria-busy={quoting}>
-              <legend className="sr-only">Payment method</legend>
+              <legend className="sr-only">{t("method")}</legend>
               {methods.map((m) => (
                 <label key={m.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 text-sm transition-colors ${pm === m.id ? "border-accent bg-accent-soft/50 ring-1 ring-accent" : "border-border-strong"}`}>
                   <input type="radio" name="paymentMethod" value={m.id} checked={pm === m.id} onChange={() => { setPm(m.id); void requote({ method: m.id }); }} />
                   <span className="flex-1 font-medium">{m.label}</span>
                   {m.id === "cod" && q.shipping.options.find((o) => o.rateId === rateId)?.codFeePaise ? (
-                    <span className="text-muted">+{formatMoney(q.shipping.options.find((o) => o.rateId === rateId)!.codFeePaise, q.currency)} fee</span>
+                    <span className="text-muted">{t("paymentFee", { amount: formatMoney(q.shipping.options.find((o) => o.rateId === rateId)!.codFeePaise, q.currency) })}</span>
                   ) : null}
                 </label>
               ))}
@@ -447,8 +452,8 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
         </Section>
 
         <label className="block text-sm">
-          <span className="mb-1 block font-medium">Order note (optional)</span>
-          <textarea name="note" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} className={input} placeholder="Delivery instructions, gift message..." />
+          <span className="mb-1 block font-medium">{t("orderNote")}</span>
+          <textarea name="note" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} className={input} placeholder={t("notePlaceholder")} />
         </label>
 
         {(state.error || quoteError) && (
@@ -460,21 +465,21 @@ export function CheckoutForm({ initial, prefill, addresses }: Props) {
         </button>
 
         <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-muted">
-          <li>Secure checkout</li>
-          <li>Prices recalculated on our servers</li>
-          <li>Easy returns</li>
+          <li>{t("secure")}</li>
+          <li>{t("recalculated")}</li>
+          <li>{t("returns")}</li>
         </ul>
 
         {/* Mobile: sticky pay bar */}
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface p-3 md:hidden">
           <button disabled={!canPay} form="checkout-form" className="w-full rounded-lg bg-accent px-5 py-3.5 text-base font-medium text-accent-foreground disabled:opacity-50">
-            {quoting ? "Updating totals..." : payLabel}
+            {quoting ? t("updating") : payLabel}
           </button>
         </div>
       </form>
 
-      <aside className="hidden h-fit rounded-2xl border border-border bg-surface p-6 text-text shadow-card md:sticky md:top-24 md:block" aria-label="Order summary">
-        <h2 className="mb-4 text-lg font-semibold">Order summary</h2>
+      <aside className="hidden h-fit rounded-2xl border border-border bg-surface p-6 text-text shadow-card md:sticky md:top-24 md:block" aria-label={t("orderSummary")}>
+        <h2 className="mb-4 text-lg font-semibold">{t("orderSummary")}</h2>
         {summary}
       </aside>
     </div>
